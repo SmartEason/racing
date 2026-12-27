@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>跑山 136</title>
+<meta name="claude:search" content="3D 機車跑山網頁遊戲，賽道取自台中太平到南投國姓的縣道 136 真實路線與地形。玩家選路線、機車與天色，用鍵盤、手把或觸控壓車過彎，計時、賺獎金並與自己的幽靈車比快。Motorcycle mountain road racing game, Taiwan Route 136.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="view"></div>
+
+<main id="menu" class="scr">
+  <header><div class="shield" aria-hidden="true">136</div><div><h1>跑山 136</h1><p>台中太平 — 赤崁頂 — 南投國姓</p></div><b id="wallet"></b></header>
+  <section class="panel">
+    <h2>路線</h2><div id="courses" class="list"></div><p id="cDesc" class="note"></p>
+    <h2>機車</h2><div id="bikes" class="bikes"></div><div class="bd"><p id="bDesc" class="note"></p><div id="bBars" class="bars"></div></div>
+    <h2>天色</h2><div id="times" class="seg"></div>
+    <h2>騎法</h2><div id="asst" class="seg"></div><p id="aDesc" class="note"></p>
+    <h2>畫質</h2><div id="qual" class="seg"></div>
+    <div class="links"><button id="traf" class="mini"></button><button data-set="keys" class="mini">按鍵設定</button><button data-set="gfx" class="mini">畫質與 FPS</button></div>
+  </section>
+  <footer><canvas id="mprof" aria-label="縣道 136 全線海拔剖面"></canvas><div class="go"><span id="mBest"></span><button id="go">發動</button></div></footer>
+  <p class="keys" id="keyhint"></p>
+  <p class="cred">路線資料 © OpenStreetMap contributors｜地形 Terrain Tiles。遊戲情境為虛構，真實道路請遵守速限、勿跨越雙黃線。</p>
+</main>
+
+<div id="hud" class="scr">
+  <div class="tl"><div class="shield s">136</div><div><b id="km"></b><span id="alt"></span></div></div>
+  <div class="tc"><div id="time">0:00.00</div><div class="sub"><span id="hName"></span><span id="hBest"></span></div>
+    <div id="cue"><svg id="cueA" viewBox="0 0 64 64"><path id="cueP" d=""/></svg><div><b id="cueT"></b><span id="cueV"></span></div><i id="cueS"></i></div></div>
+  <canvas id="map" aria-label="路線小地圖"></canvas>
+  <div class="score"><span>本趟賺到</span><b id="money">$0</b></div>
+  <div id="line" role="status"></div>
+  <div id="cd"></div><div id="pop" class="pop"></div>
+  <canvas id="prof" aria-label="海拔進度"></canvas>
+  <div class="lean"><svg viewBox="-60 -62 120 70"><path d="M-50 0A50 50 0 0 1 50 0" class="arc"/><path d="M-36.7 -34A50 50 0 0 0 -50 0M36.7 -34A50 50 0 0 1 50 0" class="arc hot"/><g id="leanN"><path d="M0 4V-44" /><circle r="5"/></g></svg><b id="leanV">0°</b></div>
+  <div class="dash"><div class="ped" aria-hidden="true"><i class="b"><u id="pgB"></u></i><i class="b"><u id="pgR"></u></i><i><u id="pgT"></u></i></div><div class="g" id="gear">1</div><div class="sp"><b id="spd">0</b><span>km/h</span></div><div class="rb"><i id="rpm"></i></div></div>
+  <div class="tools"><button id="bCam" aria-label="切換視角">視角</button><button id="bPause" aria-label="暫停">暫停</button></div>
+  <div id="aids"></div>
+  <div class="touch"><p><button id="tD" aria-label="退檔">退檔</button><button id="tU" aria-label="進檔">進檔</button></p><div><button id="tL" aria-label="左壓車">◀</button><button id="tR" aria-label="右壓車">▶</button></div><div><button id="tB">煞車</button><button id="tG">油門</button></div></div>
+</div>
+
+<div id="pause"><div class="card"><h2>路邊休息</h2><button id="bResume" class="pri">繼續騎</button><button id="bRestart">重新出發</button><button id="bSet">設定</button><button id="snd">音效 開</button><button id="bQuit">回選單</button></div></div>
+
+<div id="result" class="scr"><div class="card wide"><p id="rTitle"></p><div class="rt"><div id="rMedal" class="medal"></div><div><div id="rTime"></div><p id="rRank"></p></div></div><p id="rAsk"></p><p id="rBest"></p><p id="rMoney"></p><dl id="rStat"></dl><p id="rGold"></p><div class="row"><button id="rAgain" class="pri">再跑一趟</button><button id="rMenu">回選單</button></div></div></div>
+
+<div id="settings" class="modal" role="dialog" aria-label="設定"><div id="sbox" class="card"></div></div>
+
+<div id="intro" class="modal" role="dialog" aria-labelledby="introT"><div class="card"><h2 id="introT">你想怎麼騎？</h2><p>之後可以在選單的「騎法」隨時更改，也能逐項自訂。</p><div id="introCards"></div></div></div>
+
+<div id="load"><div class="shield">136</div><p id="ltx">正在鋪設 136 縣道…</p><div class="lb"><i id="lbar"></i></div></div>
+<script src="lib/three.min.js"></script>
+<script src="js/data136.js"></script>
+<script src="js/track.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/world.js"></script>
+<script src="js/bike.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/input.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/traffic.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

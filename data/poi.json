@@ -1,0 +1,5425 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.7",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-27T18:57:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 60655896,
+  "lat": 24.0414269,
+  "lon": 120.8578436,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2632952",
+    "is_in": "Nantou County, Taiwan",
+    "is_in:zh": "台灣南投縣",
+    "name": "國姓鄉",
+    "name:de": "Guoxing",
+    "name:en": "Guoxing Township",
+    "name:hak": "Koet-siang-hiông",
+    "name:ja": "国姓郷",
+    "name:ko": "궈싱향",
+    "name:nan": "Kok-sèng-hiong",
+    "name:nan-Hant": "國姓鄉",
+    "name:nan-Latn-pehoeji": "Kok-sèng-hiong",
+    "name:nan-Latn-tailo": "Kok-sīng-hiong",
+    "name:vi": "Quốc Tính",
+    "name:zh": "國姓鄉",
+    "place": "town",
+    "population": "19098",
+    "postal_code": "544",
+    "source": "GNS",
+    "wikidata": "Q708664",
+    "wikipedia": "zh:國姓鄉"
+  }
+},
+{
+  "type": "node",
+  "id": 1620265556,
+  "lat": 24.0656800,
+  "lon": 120.7276400,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9191526",
+    "name": "番石榴園",
+    "name:en": "Fanshiliuyuan",
+    "name:zh": "番石榴園",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2112345723,
+  "lat": 24.1391361,
+  "lon": 120.7526097,
+  "tags": {
+    "ele": "480",
+    "name": "三汀山",
+    "name:en": "Santingshan",
+    "name:zh": "三汀山",
+    "name:zh-Bopo": "ㄙㄢㄊㄧㄥㄕㄢ",
+    "name:zh-Hans": "三汀山",
+    "name:zh-Hant": "三汀山",
+    "name:zh-Latn-pinyin": "sāntīngshān",
+    "natural": "peak",
+    "wikidata": "Q31598085"
+  }
+},
+{
+  "type": "node",
+  "id": 2154236727,
+  "lat": 24.0467400,
+  "lon": 120.7766020,
+  "tags": {
+    "ele": "484.8",
+    "name": "霧峰奧山",
+    "name:en": "Wufengaoshan",
+    "name:zh": "霧峰奧山",
+    "name:zh-Bopo": "ㄨˋㄈㄥㄠˋㄕㄢ",
+    "name:zh-Hans": "雾峰奥山",
+    "name:zh-Hant": "霧峰奧山",
+    "name:zh-Latn-pinyin": "wùfēngàoshān",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 2183337389,
+  "lat": 24.1082978,
+  "lon": 120.7799962,
+  "tags": {
+    "name": "蝙蝠洞",
+    "name:en": "Bat hole",
+    "name:zh": "蝙蝠洞",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734237,
+  "lat": 24.1264100,
+  "lon": 120.7765200,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188392",
+    "name": "中坑",
+    "name:en": "Zhongkeng",
+    "name:zh": "中坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734239,
+  "lat": 24.0866700,
+  "lon": 120.7868200,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2632293",
+    "name": "乾溪口",
+    "name:en": "Ganxikou",
+    "name:zh": "乾溪口",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734240,
+  "lat": 24.1290200,
+  "lon": 120.7505600,
+  "tags": {
+    "name": "內城",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734241,
+  "lat": 24.1249000,
+  "lon": 120.7432700,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10163705",
+    "name": "内湖",
+    "name:en": "Neihu",
+    "name:zh": "内湖",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734242,
+  "lat": 24.1182500,
+  "lon": 120.8041600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2634781",
+    "name": "內茅埔",
+    "name:en": "Neimaobu",
+    "name:zh": "內茅埔",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734244,
+  "lat": 24.1024200,
+  "lon": 120.7761000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2639862",
+    "name": "土地公崁",
+    "name:en": "Tudigongkan",
+    "name:zh": "土地公崁",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734246,
+  "lat": 24.1191500,
+  "lon": 120.7931300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188386",
+    "name": "坪頂",
+    "name:en": "Pingding",
+    "name:zh": "坪頂",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734247,
+  "lat": 24.0739600,
+  "lon": 120.7771300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2637785",
+    "name": "大湖",
+    "name:en": "Dahu",
+    "name:zh": "大湖",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734248,
+  "lat": 24.1187700,
+  "lon": 120.7377300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10163629",
+    "name": "新坪",
+    "name:en": "Xinping",
+    "name:zh": "新坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734249,
+  "lat": 24.1226700,
+  "lon": 120.8135200,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188419",
+    "name": "樟樹湖",
+    "name:en": "Zhangshuhu",
+    "name:zh": "樟樹湖",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734250,
+  "lat": 24.1092800,
+  "lon": 120.7509900,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9190987",
+    "name": "潭底",
+    "name:en": "Tandi",
+    "name:zh": "潭底",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734251,
+  "lat": 24.0958100,
+  "lon": 120.7453300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9190991",
+    "name": "牛角坑",
+    "name:en": "Niujiaokeng",
+    "name:zh": "牛角坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734255,
+  "lat": 24.1297100,
+  "lon": 120.7687100,
+  "tags": {
+    "name": "苦苓腳",
+    "name:en": "Kulingjiao",
+    "name:zh": "苦苓腳",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734256,
+  "lat": 24.1071800,
+  "lon": 120.7755400,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188398",
+    "name": "茄苳脚",
+    "name:en": "Qiedongjiao",
+    "name:zh": "茄苳脚",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734257,
+  "lat": 24.1170100,
+  "lon": 120.7991400,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2639960",
+    "name": "外茅埔",
+    "name:en": "Waimaobu",
+    "name:zh": "外茅埔",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734258,
+  "lat": 24.1079574,
+  "lon": 120.7801045,
+  "tags": {
+    "name": "蝙蝠洞",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734259,
+  "lat": 24.1166600,
+  "lon": 120.7652800,
+  "tags": {
+    "name": "長埒",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336734260,
+  "lat": 24.1267500,
+  "lon": 120.7463600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2639238",
+    "name": "頭汴街仔",
+    "name:en": "Toubianjiezi",
+    "name:zh": "頭汴街仔",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767592,
+  "lat": 24.0977000,
+  "lon": 120.7688900,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188399",
+    "name": "中竹林",
+    "name:en": "Zhongzhulin",
+    "name:zh": "中竹林",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767601,
+  "lat": 24.1218600,
+  "lon": 120.7797900,
+  "tags": {
+    "name": "內暗坑",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767602,
+  "lat": 24.1042600,
+  "lon": 120.8023600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2634721",
+    "name": "內竹腳",
+    "name:en": "Neizhujiao",
+    "name:zh": "內竹腳",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767603,
+  "lat": 24.1384600,
+  "lon": 120.7879000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2634726",
+    "name": "内險",
+    "name:en": "Neixian",
+    "name:zh": "内險",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767611,
+  "lat": 24.1049900,
+  "lon": 120.7350700,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9190988",
+    "name": "土地公坑",
+    "name:en": "Tudigongkeng",
+    "name:zh": "土地公坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767614,
+  "lat": 24.1143000,
+  "lon": 120.7808600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2635978",
+    "name": "埔鹽林",
+    "name:en": "Buyanlin",
+    "name:zh": "埔鹽林",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767617,
+  "lat": 24.0944300,
+  "lon": 120.7754100,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2637623",
+    "name": "大尖脚",
+    "name:en": "Dajianjiao",
+    "name:zh": "大尖脚",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767619,
+  "lat": 24.1101800,
+  "lon": 120.7780300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188385",
+    "name": "大彎角",
+    "name:en": "Dawanjiao",
+    "name:zh": "大彎角",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767620,
+  "lat": 24.1186800,
+  "lon": 120.8135600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132208",
+    "name": "大湖桶",
+    "name:en": "Dahutong",
+    "name:zh": "大湖桶",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767621,
+  "lat": 24.1301800,
+  "lon": 120.7907700,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188405",
+    "name": "小中坑",
+    "name:en": "Xiaozhongkeng",
+    "name:zh": "小中坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767623,
+  "lat": 24.1373900,
+  "lon": 120.7938600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132200",
+    "name": "小内險",
+    "name:en": "Xiaoneixian",
+    "name:zh": "小内險",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767627,
+  "lat": 24.1288100,
+  "lon": 120.7576800,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9190980",
+    "name": "小牛稠",
+    "name:en": "Xiaoniuchou",
+    "name:zh": "小牛稠",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767630,
+  "lat": 24.0942200,
+  "lon": 120.7379400,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9190989",
+    "name": "山脚巷",
+    "name:en": "Shanjiaoxiang",
+    "name:zh": "山脚巷",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767636,
+  "lat": 24.0999300,
+  "lon": 120.8106000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188378",
+    "name": "樹頭寮",
+    "name:en": "Shutouliao",
+    "name:zh": "樹頭寮",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767637,
+  "lat": 24.0796300,
+  "lon": 120.7984500,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188262",
+    "name": "清水坑",
+    "name:en": "Qingshuikeng",
+    "name:zh": "清水坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767638,
+  "lat": 24.0730200,
+  "lon": 120.8211600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188270",
+    "name": "清水林",
+    "name:en": "Qingshuilin",
+    "name:zh": "清水林",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767642,
+  "lat": 24.0827600,
+  "lon": 120.8007300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188376",
+    "name": "濁水坑",
+    "name:en": "Zhuoshuikeng",
+    "name:zh": "濁水坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767645,
+  "lat": 24.0940500,
+  "lon": 120.7837800,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2635278",
+    "name": "炮子林",
+    "name:en": "Paozilin",
+    "name:zh": "炮子林",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767649,
+  "lat": 24.1081700,
+  "lon": 120.7604700,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2640033",
+    "name": "王公潭",
+    "name:en": "Wanggongtan",
+    "name:zh": "王公潭",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767653,
+  "lat": 24.1004800,
+  "lon": 120.7851100,
+  "tags": {
+    "name": "番寮",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767654,
+  "lat": 24.0735800,
+  "lon": 120.7637400,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2635172",
+    "name": "盤垵子",
+    "name:en": "Pan'anzi",
+    "name:zh": "盤垵子",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767655,
+  "lat": 24.1311700,
+  "lon": 120.7470800,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2636933",
+    "name": "石壁子",
+    "name:en": "Shibizi",
+    "name:zh": "石壁子",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767659,
+  "lat": 24.0922900,
+  "lon": 120.8190500,
+  "tags": {
+    "name": "石灰水",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767666,
+  "lat": 24.1145200,
+  "lon": 120.7656700,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188393",
+    "name": "福利社",
+    "name:en": "Fulishe",
+    "name:zh": "福利社",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767668,
+  "lat": 24.0734500,
+  "lon": 120.7693100,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188258",
+    "name": "苦苓脚",
+    "name:en": "Kulingjiao",
+    "name:zh": "苦苓脚",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767669,
+  "lat": 24.1302300,
+  "lon": 120.8007700,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188416",
+    "name": "談車坪",
+    "name:en": "Tancheping",
+    "name:zh": "談車坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767670,
+  "lat": 24.0795400,
+  "lon": 120.8181500,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188271",
+    "name": "赤嵌頭",
+    "name:en": "Chiqiantou",
+    "name:zh": "赤嵌頭",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767672,
+  "lat": 24.0899700,
+  "lon": 120.8079400,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132190",
+    "name": "金瓜寮",
+    "name:en": "Jingualiao",
+    "name:zh": "金瓜寮",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767675,
+  "lat": 24.0592000,
+  "lon": 120.7967400,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188260",
+    "name": "銀票坑",
+    "name:en": "Yinpiaokeng",
+    "name:zh": "銀票坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767678,
+  "lat": 24.0581300,
+  "lon": 120.8038200,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188261",
+    "name": "風吹下",
+    "name:en": "Fengchuixia",
+    "name:zh": "風吹下",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767682,
+  "lat": 24.0991500,
+  "lon": 120.8200000,
+  "tags": {
+    "name": "駱駝坑",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767685,
+  "lat": 24.0591100,
+  "lon": 120.7879400,
+  "tags": {
+    "name": "鴨潭",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767686,
+  "lat": 24.1069700,
+  "lon": 120.7833900,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2633909",
+    "name": "鹿肚石坑",
+    "name:en": "Ludushikeng",
+    "name:zh": "鹿肚石坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2336767687,
+  "lat": 24.1239200,
+  "lon": 120.7546800,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9190979",
+    "name": "龍市仔",
+    "name:en": "Longshizi",
+    "name:zh": "龍市仔",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2376719743,
+  "lat": 24.1386264,
+  "lon": 120.7526690,
+  "tags": {
+    "alt_name": "埤頭山",
+    "ele": "486",
+    "name": "埤頭山",
+    "name:zh": "埤頭山",
+    "name:zh-Bopo": "ㄆㄧˊㄊㄡˊㄕㄢ",
+    "name:zh-Hans": "埤头山",
+    "name:zh-Hant": "埤頭山",
+    "name:zh-Latn-pinyin": "pítóushān",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 2482523467,
+  "lat": 24.1293760,
+  "lon": 120.8588350,
+  "tags": {
+    "alt_name": "頭拒山",
+    "ele": "1127.7",
+    "name": "頭櫃山",
+    "natural": "peak",
+    "source": "NLSC",
+    "wikidata": "Q31595577"
+  }
+},
+{
+  "type": "node",
+  "id": 2482543245,
+  "lat": 24.1379851,
+  "lon": 120.8178011,
+  "tags": {
+    "ele": "995.2",
+    "name": "暗影山",
+    "name:en": "Anyingshan",
+    "name:zh": "暗影山",
+    "name:zh-Bopo": "ㄢˋㄧㄥˇㄕㄢ",
+    "name:zh-Hans": "暗影山",
+    "name:zh-Hant": "暗影山",
+    "name:zh-Latn-pinyin": "ànyǐngshān",
+    "natural": "peak",
+    "source": "NLSC",
+    "wikidata": "Q31606814"
+  }
+},
+{
+  "type": "node",
+  "id": 2482605262,
+  "lat": 24.1028541,
+  "lon": 120.7499408,
+  "tags": {
+    "ele": "437.4",
+    "name": "車籠山",
+    "name:en": "Chelongshan",
+    "name:zh": "車籠山",
+    "name:zh-Bopo": "ㄔㄜㄌㄨㄥˊㄕㄢ",
+    "name:zh-Hans": "车笼山",
+    "name:zh-Hant": "車籠山",
+    "name:zh-Latn-pinyin": "chēlóngshān",
+    "natural": "peak",
+    "source": "NLSC",
+    "wikidata": "Q31606542"
+  }
+},
+{
+  "type": "node",
+  "id": 2482625497,
+  "lat": 24.0749541,
+  "lon": 120.8289530,
+  "tags": {
+    "ele": "1205.1",
+    "name": "大橫屏山",
+    "name:en": "Dahengpingshan",
+    "name:zh": "大橫屏山",
+    "name:zh-Bopo": "ㄉㄚˋㄏㄥˊㄆㄧㄥˊㄕㄢ",
+    "name:zh-Hans": "大横屏山",
+    "name:zh-Hant": "大橫屏山",
+    "name:zh-Latn-pinyin": "dàhéngpíngshān",
+    "natural": "peak",
+    "source": "NLSC",
+    "wikidata": "Q10936081"
+  }
+},
+{
+  "type": "node",
+  "id": 2482640566,
+  "lat": 24.1144101,
+  "lon": 120.7418637,
+  "tags": {
+    "ele": "225.98",
+    "name": "番子路山",
+    "name:en": "Fanzilushan",
+    "name:zh": "番子路山",
+    "name:zh-Bopo": "ㄈㄢㄗ˙ㄌㄨˋㄕㄢ",
+    "name:zh-Hans": "番子路山",
+    "name:zh-Hant": "番子路山",
+    "name:zh-Latn-pinyin": "fānzilùshān",
+    "natural": "peak",
+    "was:natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 2482640665,
+  "lat": 24.1206878,
+  "lon": 120.7610479,
+  "tags": {
+    "ele": "323.2",
+    "name": "龜舌子山",
+    "name:en": "Guishezishan",
+    "name:zh": "龜舌子山",
+    "name:zh-Bopo": "ㄍㄨㄟㄕㄜˊㄗ˙ㄕㄢ",
+    "name:zh-Hans": "龟舌子山",
+    "name:zh-Hant": "龜舌子山",
+    "name:zh-Latn-pinyin": "guīshézishān",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 2482641263,
+  "lat": 24.0608780,
+  "lon": 120.8610751,
+  "tags": {
+    "ele": "660.00",
+    "name": "水長流下山",
+    "name:en": "Shuizhangliuxiashan",
+    "name:zh": "水長流下山",
+    "name:zh-Bopo": "ㄕㄨㄟˇㄓㄤˇㄌㄧㄡˊㄒㄧㄚˋㄕㄢ",
+    "name:zh-Hans": "水长流下山",
+    "name:zh-Hant": "水長流下山",
+    "name:zh-Latn-pinyin": "shuǐzhǎngliúxiàshān",
+    "natural": "peak",
+    "was:natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 2482643443,
+  "lat": 24.0918364,
+  "lon": 120.8115093,
+  "tags": {
+    "ele": "650.00",
+    "name": "制波山",
+    "name:en": "Zhiboshan",
+    "name:zh": "制波山",
+    "name:zh-Bopo": "ㄓˋㄅㄛㄕㄢ",
+    "name:zh-Hans": "制波山",
+    "name:zh-Hant": "制波山",
+    "name:zh-Latn-pinyin": "zhìbōshān",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 2482643444,
+  "lat": 24.0338649,
+  "lon": 120.7653490,
+  "tags": {
+    "ele": "431.6",
+    "name": "南北坑山",
+    "name:en": "Nanbeikengshan",
+    "name:zh": "南北坑山",
+    "name:zh-Bopo": "ㄋㄢˊㄅㄟˇㄎㄥㄕㄢ",
+    "name:zh-Hans": "南北坑山",
+    "name:zh-Hant": "南北坑山",
+    "name:zh-Latn-pinyin": "nánběikēngshān",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 2518365625,
+  "lat": 24.1277500,
+  "lon": 120.7485167,
+  "tags": {
+    "name": "采蜂林蜜蜂生態教育農場",
+    "name:en": "Beekeeping forest bee ecological education farm",
+    "name:zh": "采蜂林蜜蜂生態教育農場",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782047,
+  "lat": 24.0465400,
+  "lon": 120.7308600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10163632",
+    "name": "内暗坑",
+    "name:en": "Nei'ankeng",
+    "name:zh": "内暗坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782051,
+  "lat": 24.0375300,
+  "lon": 120.7726600,
+  "tags": {
+    "name": "北坑",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782052,
+  "lat": 24.0677000,
+  "lon": 120.7515900,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132252",
+    "name": "北坑巷",
+    "name:en": "Beikengxiang",
+    "name:zh": "北坑巷",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782054,
+  "lat": 24.0680000,
+  "lon": 120.7254100,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9191524",
+    "name": "北溝坑",
+    "name:en": "Beigoukeng",
+    "name:zh": "北溝坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782058,
+  "lat": 24.0473100,
+  "lon": 120.7657100,
+  "tags": {
+    "name": "南坑巷",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782059,
+  "lat": 24.0564167,
+  "lon": 120.7533167,
+  "tags": {
+    "name": "中坑巷",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782066,
+  "lat": 24.0376600,
+  "lon": 120.7694000,
+  "tags": {
+    "name": "小石門",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782067,
+  "lat": 24.0543667,
+  "lon": 120.7275333,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9191518",
+    "name": "尖後",
+    "name:en": "Jianhou",
+    "name:zh": "尖後",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782076,
+  "lat": 24.0707000,
+  "lon": 120.7356300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10163087",
+    "name": "暗坑",
+    "name:en": "Ankeng",
+    "name:zh": "暗坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782078,
+  "lat": 24.0629300,
+  "lon": 120.7397900,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10163088",
+    "name": "桐林",
+    "name:en": "Tonglin",
+    "name:zh": "桐林",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782082,
+  "lat": 24.0749500,
+  "lon": 120.7357100,
+  "tags": {
+    "name": "牛角坑",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782085,
+  "lat": 24.0360300,
+  "lon": 120.7705200,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188254",
+    "name": "石門",
+    "name:en": "Shimen",
+    "name:zh": "石門",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782091,
+  "lat": 24.0362400,
+  "lon": 120.7371700,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9191529",
+    "name": "舖袋子",
+    "name:en": "Pudaizi",
+    "name:zh": "舖袋子",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782094,
+  "lat": 24.0318200,
+  "lon": 120.7299600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9191633",
+    "name": "車坪溜",
+    "name:en": "Chepingliu",
+    "name:zh": "車坪溜",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782096,
+  "lat": 24.0377400,
+  "lon": 120.7520200,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2637144",
+    "name": "雙溪嘴",
+    "name:en": "Shaungxizui",
+    "name:zh": "雙溪嘴",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2567782097,
+  "lat": 24.0403200,
+  "lon": 120.7458000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2628113",
+    "name": "青桐林",
+    "name:en": "Qingtonglin",
+    "name:zh": "青桐林",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2571583883,
+  "lat": 24.1329300,
+  "lon": 120.8782300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188499",
+    "name": "二櫃",
+    "name:en": "Ergui",
+    "name:zh": "二櫃",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2571584029,
+  "lat": 24.1290200,
+  "lon": 120.8421900,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188441",
+    "name": "溪頭",
+    "name:en": "Xitou",
+    "name:zh": "溪頭",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2571584080,
+  "lat": 24.1352900,
+  "lon": 120.8592200,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188460",
+    "name": "頭櫃",
+    "name:en": "Tougui",
+    "name:zh": "頭櫃",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 3213464608,
+  "lat": 24.1069715,
+  "lon": 120.7474703,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "土地公廟"
+  }
+},
+{
+  "type": "node",
+  "id": 3268864831,
+  "lat": 24.1039585,
+  "lon": 120.7512016,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "天佑宮"
+  }
+},
+{
+  "type": "node",
+  "id": 3268910973,
+  "lat": 24.1071511,
+  "lon": 120.7612466,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "福德祠&三官大帝"
+  }
+},
+{
+  "type": "node",
+  "id": 4157079515,
+  "lat": 24.0626241,
+  "lon": 120.8588380,
+  "tags": {
+    "ele": "729.9",
+    "name": "水長流山",
+    "name:en": "Shuizhangliushan",
+    "name:zh": "水長流山",
+    "name:zh-Bopo": "ㄕㄨㄟˇㄓㄤˇㄌㄧㄡˊㄕㄢ",
+    "name:zh-Hans": "水长流山",
+    "name:zh-Hant": "水長流山",
+    "name:zh-Latn-pinyin": "shuǐzhǎngliúshān",
+    "natural": "peak",
+    "source": "NLSC",
+    "wikidata": "Q31621918"
+  }
+},
+{
+  "type": "node",
+  "id": 4178232815,
+  "lat": 24.0462280,
+  "lon": 120.8718740,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188281",
+    "name": "上坪",
+    "name:en": "Shangping",
+    "name:zh": "上坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178232816,
+  "lat": 24.0738470,
+  "lon": 120.8786120,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188292",
+    "name": "上店",
+    "name:en": "Shangdian",
+    "name:zh": "上店",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178232820,
+  "lat": 24.0400300,
+  "lon": 120.8661350,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188183",
+    "name": "上石門",
+    "name:en": "Shangshimen",
+    "name:zh": "上石門",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178232830,
+  "lat": 24.0472780,
+  "lon": 120.8661540,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188280",
+    "name": "下坪",
+    "name:en": "Xiaping",
+    "name:zh": "下坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178232860,
+  "lat": 24.0456240,
+  "lon": 120.8608600,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188276",
+    "name": "下石門",
+    "name:en": "Xiashimen",
+    "name:zh": "下石門",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178242247,
+  "lat": 24.0672850,
+  "lon": 120.8757960,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2632877",
+    "name": "公館",
+    "name:en": "Gongguan",
+    "name:nan": "Kong-koán",
+    "name:nan-Hant": "公館",
+    "name:nan-Latn-pehoeji": "Kong-koán",
+    "name:nan-Latn-tailo": "Kong-kuán",
+    "name:zh": "公館",
+    "name:zh-Bopo": "ㄍㄨㄥㄍㄨㄢˇ",
+    "name:zh-Hans": "公馆",
+    "name:zh-Hant": "公館",
+    "name:zh-Latn-pinyin": "gōngguǎn",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178244914,
+  "lat": 24.0315890,
+  "lon": 120.8696050,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188182",
+    "name": "十二灣",
+    "name:en": "Shi'erwan",
+    "name:zh": "十二灣",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178244929,
+  "lat": 24.0424560,
+  "lon": 120.8112930,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188264",
+    "name": "半路店",
+    "name:en": "Banludian",
+    "name:zh": "半路店",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178244969,
+  "lat": 24.0413590,
+  "lon": 120.8469570,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132257",
+    "name": "四角林",
+    "name:en": "Sijiaolin",
+    "name:zh": "四角林",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178248457,
+  "lat": 24.0481230,
+  "lon": 120.8643050,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2637596",
+    "name": "大旗",
+    "name:en": "Daqi",
+    "name:zh": "大旗",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178248477,
+  "lat": 24.0548640,
+  "lon": 120.8526450,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188278",
+    "name": "大草堀",
+    "name:en": "Dacaoku",
+    "name:zh": "大草堀",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178251937,
+  "lat": 24.0333610,
+  "lon": 120.8786880,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188175",
+    "name": "岩頂",
+    "name:en": "Yanding",
+    "name:zh": "岩頂",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178256144,
+  "lat": 24.0442290,
+  "lon": 120.8495000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188274",
+    "name": "旗洞",
+    "name:en": "Qidong",
+    "name:zh": "旗洞",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178256145,
+  "lat": 24.0580040,
+  "lon": 120.8523810,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132254",
+    "name": "旗洞巷",
+    "name:en": "Qidongxiang",
+    "name:zh": "旗洞巷",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178258721,
+  "lat": 24.0397610,
+  "lon": 120.8100040,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188263",
+    "name": "梅子脚",
+    "name:en": "Meizijiao",
+    "name:zh": "梅子脚",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178258781,
+  "lat": 24.0704480,
+  "lon": 120.8759650,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2637185",
+    "name": "水長流",
+    "name:en": "Shuichangliu",
+    "name:zh": "水長流",
+    "place": "village",
+    "source": "GNS",
+    "wikidata": "Q55698051",
+    "wikipedia": "zh:水長流"
+  }
+},
+{
+  "type": "node",
+  "id": 4178261114,
+  "lat": 24.0359321,
+  "lon": 120.8261827,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2628022",
+    "alt_name": "清涼",
+    "alt_name:en": "Erzhai",
+    "alt_name:zh": "清涼",
+    "name": "二寨",
+    "name:en": "Erzhai",
+    "name:zh": "二寨",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178263794,
+  "lat": 24.0535400,
+  "lon": 120.8732540,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188282",
+    "name": "瓦窯",
+    "name:en": "Wayao",
+    "name:zh": "瓦窯",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178263852,
+  "lat": 24.0421100,
+  "lon": 120.8616790,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188316",
+    "name": "石門",
+    "name:en": "Shimen",
+    "name:nan": "Tsio̍h-mn̂g",
+    "name:zh": "石門",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178263885,
+  "lat": 24.0328500,
+  "lon": 120.8552640,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188184",
+    "name": "竹坑",
+    "name:en": "Zhukeng",
+    "name:zh": "竹坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178263886,
+  "lat": 24.0339070,
+  "lon": 120.8490350,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2628601",
+    "name": "竹坑口",
+    "name:en": "Zhukengkou",
+    "name:nan": "Tek-khiⁿ-kháu",
+    "name:nan-Hant": "竹坑口",
+    "name:nan-Latn-pehoeji": "Tek-khiⁿ-kháu",
+    "name:nan-Latn-tailo": "Tik-khinn-kháu",
+    "name:zh": "竹坑口",
+    "name:zh-Bopo": "ㄓㄨˊㄎㄥㄎㄡˇ",
+    "name:zh-Hans": "竹坑口",
+    "name:zh-Hant": "竹坑口",
+    "name:zh-Latn-pinyin": "zhúkēngkǒu",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178266390,
+  "lat": 24.0422580,
+  "lon": 120.8729380,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188283",
+    "name": "竹子坪",
+    "name:en": "Zhuziping",
+    "name:zh": "竹子坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178266431,
+  "lat": 24.0715950,
+  "lon": 120.8693160,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188288",
+    "name": "老糖廍",
+    "name:en": "Laotangpou",
+    "name:zh": "老糖廍",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178266480,
+  "lat": 24.0623320,
+  "lon": 120.8753310,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188286",
+    "name": "葉厝",
+    "name:en": "Yecuo",
+    "name:zh": "葉厝",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178271440,
+  "lat": 24.0307170,
+  "lon": 120.8074090,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132203",
+    "name": "鹹土坑",
+    "name:en": "Xiantukeng",
+    "name:zh": "鹹土坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178271447,
+  "lat": 24.0512910,
+  "lon": 120.8339450,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132256",
+    "name": "鹿塭",
+    "name:en": "Luwen",
+    "name:zh": "鹿塭",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4178271464,
+  "lat": 24.0319530,
+  "lon": 120.8467730,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132258",
+    "name": "龍吐舌",
+    "name:en": "Longtushe",
+    "name:zh": "龍吐舌",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 4182445235,
+  "lat": 24.0560861,
+  "lon": 120.8278301,
+  "tags": {
+    "ele": "1046.8",
+    "name": "大橫屏山南峰",
+    "name:en": "Dahengpingshannanfeng",
+    "name:zh": "大橫屏山南峰",
+    "name:zh-Bopo": "ㄉㄚˋㄏㄥˊㄆㄧㄥˊㄕㄢㄋㄢˊㄈㄥ",
+    "name:zh-Hans": "大横屏山南峰",
+    "name:zh-Hant": "大橫屏山南峰",
+    "name:zh-Latn-pinyin": "dàhéngpíngshānnánfēng",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 4227551389,
+  "lat": 24.0772880,
+  "lon": 120.7485980,
+  "tags": {
+    "ele": "368",
+    "name": "大占山",
+    "name:en": "Dazhanshan",
+    "name:zh": "大占山",
+    "name:zh-Bopo": "ㄉㄚˋㄓㄢˋㄕㄢ",
+    "name:zh-Hans": "大占山",
+    "name:zh-Hant": "大占山",
+    "name:zh-Latn-pinyin": "dàzhànshān",
+    "natural": "peak",
+    "wikidata": "Q31597195"
+  }
+},
+{
+  "type": "node",
+  "id": 4287410371,
+  "lat": 24.0464170,
+  "lon": 120.7429536,
+  "tags": {
+    "ele": "336",
+    "name": "霧山",
+    "natural": "peak",
+    "wikidata": "Q31623320"
+  }
+},
+{
+  "type": "node",
+  "id": 4297608054,
+  "lat": 24.0909824,
+  "lon": 120.7723069,
+  "tags": {
+    "ele": "434",
+    "man_made": "summit_board",
+    "name": "大尖腳",
+    "name:en": "Dajianjiao",
+    "name:zh": "大尖腳",
+    "name:zh-Bopo": "ㄉㄚˋㄐㄧㄢㄐㄧㄠˇ",
+    "name:zh-Hans": "大尖脚",
+    "name:zh-Hant": "大尖腳",
+    "name:zh-Latn-pinyin": "dàjiānjiǎo",
+    "natural": "peak",
+    "wikidata": "Q31621870"
+  }
+},
+{
+  "type": "node",
+  "id": 4621544323,
+  "lat": 24.0410274,
+  "lon": 120.8232983,
+  "tags": {
+    "alt_name": "岩山",
+    "ele": "818",
+    "name": "二載山",
+    "name:en": "Erzaishan",
+    "name:zh": "二載山",
+    "name:zh-Bopo": "ㄦˋㄗㄞˋㄕㄢ",
+    "name:zh-Hans": "二载山",
+    "name:zh-Hant": "二載山",
+    "name:zh-Latn-pinyin": "èrzàishān",
+    "natural": "peak",
+    "wikidata": "Q31621963"
+  }
+},
+{
+  "type": "node",
+  "id": 4792004418,
+  "lat": 24.1240210,
+  "lon": 120.8779900,
+  "tags": {
+    "distance": "12.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792004419,
+  "lat": 24.1260570,
+  "lon": 120.8782470,
+  "tags": {
+    "distance": "12.000",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792004420,
+  "lat": 24.1282890,
+  "lon": 120.8788030,
+  "tags": {
+    "distance": "11.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015238,
+  "lat": 24.0617480,
+  "lon": 120.8794680,
+  "tags": {
+    "distance": "22.000",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "國姓鄉",
+    "is_in:village": "北港村",
+    "network": "台21線",
+    "operator": "中區養護工程分局埔里工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015239,
+  "lat": 24.0650510,
+  "lon": 120.8766700,
+  "tags": {
+    "distance": "21.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "國姓鄉",
+    "is_in:village": "長流村",
+    "network": "台21線",
+    "operator": "中區養護工程分局埔里工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015240,
+  "lat": 24.0693210,
+  "lon": 120.8757230,
+  "tags": {
+    "distance": "21.000",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "國姓鄉",
+    "is_in:village": "長流村",
+    "network": "台21線",
+    "operator": "中區養護工程分局埔里工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015241,
+  "lat": 24.0737160,
+  "lon": 120.8766230,
+  "tags": {
+    "distance": "20.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "國姓鄉",
+    "is_in:village": "長流村",
+    "network": "台21線",
+    "operator": "中區養護工程分局埔里工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015242,
+  "lat": 24.0778790,
+  "lon": 120.8773740,
+  "tags": {
+    "distance": "20.000",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "國姓鄉",
+    "is_in:village": "長豐村",
+    "network": "台21線",
+    "operator": "中區養護工程分局埔里工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015243,
+  "lat": 24.0802730,
+  "lon": 120.8799110,
+  "tags": {
+    "distance": "19.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "國姓鄉",
+    "is_in:village": "長豐村",
+    "network": "台21線",
+    "operator": "中區養護工程分局埔里工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015322,
+  "lat": 24.1307650,
+  "lon": 120.8793600,
+  "tags": {
+    "distance": "10.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015323,
+  "lat": 24.1318120,
+  "lon": 120.8787620,
+  "tags": {
+    "distance": "10.000",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015324,
+  "lat": 24.1301870,
+  "lon": 120.8758130,
+  "tags": {
+    "distance": "9.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015325,
+  "lat": 24.1299430,
+  "lon": 120.8737200,
+  "tags": {
+    "distance": "9.000",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015326,
+  "lat": 24.1320870,
+  "lon": 120.8761490,
+  "tags": {
+    "distance": "8.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015327,
+  "lat": 24.1354290,
+  "lon": 120.8746150,
+  "tags": {
+    "distance": "8.000",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 4792015328,
+  "lat": 24.1382740,
+  "lon": 120.8755160,
+  "tags": {
+    "distance": "7.500",
+    "highway": "milestone",
+    "highway:TW:dataset": "7040",
+    "is_in:town": "新社區",
+    "is_in:village": "福興村",
+    "network": "台21線",
+    "operator": "中區養護工程分局谷關工務段",
+    "source": "公路局"
+  }
+},
+{
+  "type": "node",
+  "id": 5417901464,
+  "lat": 24.1267831,
+  "lon": 120.7412264,
+  "tags": {
+    "ele": "210",
+    "name": "豬槽山",
+    "name:en": "Zhucaoshan",
+    "name:zh": "豬槽山",
+    "name:zh-Bopo": "ㄓㄨㄘㄠˊㄕㄢ",
+    "name:zh-Hans": "猪槽山",
+    "name:zh-Hant": "豬槽山",
+    "name:zh-Latn-pinyin": "zhūcáoshān",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 5433343580,
+  "lat": 24.0557245,
+  "lon": 120.8362227,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "土地公廟",
+    "religion": "taoist"
+  }
+},
+{
+  "type": "node",
+  "id": 6098310286,
+  "lat": 24.1234697,
+  "lon": 120.7879969,
+  "tags": {
+    "addr:city": "台中市",
+    "addr:country": "TW",
+    "addr:district": "太平區",
+    "addr:full": "41150臺中市太平區頭汴里北田路中坑巷116號",
+    "addr:housenumber": "116",
+    "addr:place": "頭汴里",
+    "addr:postcode": "41150",
+    "addr:street": "北田路中坑巷",
+    "amenity": "place_of_worship",
+    "name": "龍奉宮 普陀山",
+    "name:zh": "龍奉宮",
+    "phone": "+886-4-22791489",
+    "religion": "buddhist",
+    "website": "https://www.facebook.com/tay195104/"
+  }
+},
+{
+  "type": "node",
+  "id": 6098323598,
+  "lat": 24.1233392,
+  "lon": 120.7731329,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "土地公廟",
+    "name:en": "Tudigong Temple",
+    "name:zh": "土地公廟"
+  }
+},
+{
+  "type": "node",
+  "id": 6126073196,
+  "lat": 24.1099248,
+  "lon": 120.7650308,
+  "tags": {
+    "addr:city": "台中市",
+    "addr:country": "TW",
+    "addr:district": "太平區",
+    "addr:full": "41150臺中市太平區頭汴里長龍路二段569號",
+    "addr:housenumber": "569",
+    "addr:place": "頭汴里",
+    "addr:postcode": "411",
+    "addr:street": "長龍路二段",
+    "name": "仲益商行",
+    "name:zh": "仲益商行",
+    "opening_hours": "Mo-Su 08:00-20:00",
+    "phone": "+886-4-2270 5973",
+    "shop": "variety_store"
+  }
+},
+{
+  "type": "node",
+  "id": 6202842010,
+  "lat": 24.0744848,
+  "lon": 120.7748120,
+  "tags": {
+    "name": "大傢伙",
+    "name:en": "Dajiehuo",
+    "name:zh": "大傢伙",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209959,
+  "lat": 24.0834010,
+  "lon": 120.8374400,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132219",
+    "name": "風空",
+    "name:en": "Fengkong",
+    "name:zh": "風空",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209962,
+  "lat": 24.0739760,
+  "lon": 120.8361960,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132220",
+    "name": "後角寮",
+    "name:en": "Houjiaoliao",
+    "name:zh": "後角寮",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209963,
+  "lat": 24.0665420,
+  "lon": 120.8480780,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188273",
+    "name": "猴洞坑",
+    "name:en": "Houdongkeng",
+    "name:zh": "猴洞坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209964,
+  "lat": 24.0535000,
+  "lon": 120.8191180,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188266",
+    "name": "棉子園",
+    "name:en": "Mianziyuan",
+    "name:zh": "棉子園",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209965,
+  "lat": 24.0519900,
+  "lon": 120.8091480,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188267",
+    "name": "大崎脚",
+    "name:en": "Daqijiao",
+    "name:zh": "大崎脚",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209966,
+  "lat": 24.0452370,
+  "lon": 120.8078120,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132206",
+    "name": "牽牛路",
+    "name:en": "Qianniulu",
+    "name:zh": "牽牛路",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209967,
+  "lat": 24.0418550,
+  "lon": 120.8076450,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132205",
+    "name": "中西巷",
+    "name:en": "Zhongxixiang",
+    "name:zh": "中西巷",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209968,
+  "lat": 24.0565620,
+  "lon": 120.8118480,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188268",
+    "name": "乾溪灣",
+    "name:en": "Ganxiwan",
+    "name:zh": "乾溪灣",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209969,
+  "lat": 24.0703960,
+  "lon": 120.8515690,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132224",
+    "name": "長旗巷",
+    "name:en": "Changqixiang",
+    "name:zh": "長旗巷",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209970,
+  "lat": 24.0718090,
+  "lon": 120.8573380,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188279",
+    "name": "試驗寮",
+    "name:en": "Shiyanliao",
+    "name:zh": "試驗寮",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209971,
+  "lat": 24.0669860,
+  "lon": 120.8573410,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132255",
+    "name": "十二粒",
+    "name:en": "Shi'erli",
+    "name:zh": "十二粒",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209977,
+  "lat": 24.0666280,
+  "lon": 120.8168380,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188269",
+    "name": "鹿食水",
+    "name:en": "Lushishui",
+    "name:zh": "鹿食水",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209978,
+  "lat": 24.0708310,
+  "lon": 120.8182880,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132207",
+    "name": "鋤頭盤",
+    "name:en": "Chutoupan",
+    "name:zh": "鋤頭盤",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209979,
+  "lat": 24.0853090,
+  "lon": 120.8491680,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132223",
+    "name": "柴埕",
+    "name:en": "Chaicheng",
+    "name:zh": "柴埕",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209980,
+  "lat": 24.0876070,
+  "lon": 120.8500590,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132246",
+    "name": "菸焙子",
+    "name:en": "Yanbeizi",
+    "name:zh": "菸焙子",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209981,
+  "lat": 24.0815640,
+  "lon": 120.8491010,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132222",
+    "name": "水東流",
+    "name:en": "Shuidongliu",
+    "name:zh": "水東流",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209982,
+  "lat": 24.0787650,
+  "lon": 120.8533280,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132221",
+    "name": "兵仔寮",
+    "name:en": "Bingziliao",
+    "name:zh": "兵仔寮",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209983,
+  "lat": 24.0775760,
+  "lon": 120.8649510,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188301",
+    "name": "碗糕寮",
+    "name:en": "Wangaoliao",
+    "name:zh": "碗糕寮",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207209984,
+  "lat": 24.0869190,
+  "lon": 120.8719320,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132245",
+    "name": "東一巷",
+    "name:en": "Dongyixiang",
+    "name:zh": "東一巷",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210085,
+  "lat": 24.0792900,
+  "lon": 120.8730070,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188305",
+    "name": "老莊",
+    "name:en": "Laozhuang",
+    "name:zh": "老莊",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210100,
+  "lat": 24.1172610,
+  "lon": 120.8538870,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132218",
+    "name": "頭櫃",
+    "name:en": "Tougui",
+    "name:zh": "頭櫃",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210101,
+  "lat": 24.1077190,
+  "lon": 120.8528230,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188375",
+    "name": "燈心堀",
+    "name:en": "Dengxinku",
+    "name:zh": "燈心堀",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210102,
+  "lat": 24.1073020,
+  "lon": 120.8702380,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132229",
+    "name": "東三巷",
+    "name:en": "Dongsanxiang",
+    "name:zh": "東三巷",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210103,
+  "lat": 24.1069470,
+  "lon": 120.8756040,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188367",
+    "name": "三友廍",
+    "name:en": "Sanyoupou",
+    "name:zh": "三友廍",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210104,
+  "lat": 24.0969570,
+  "lon": 120.8550370,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188374",
+    "name": "大茅坪",
+    "name:en": "Damaoping",
+    "name:zh": "大茅坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210105,
+  "lat": 24.0944100,
+  "lon": 120.8402720,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132250",
+    "name": "十八份",
+    "name:en": "Shibafen",
+    "name:zh": "十八份",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210106,
+  "lat": 24.0942220,
+  "lon": 120.8711050,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188373",
+    "name": "三隻寮",
+    "name:en": "Sanzhiliao",
+    "name:zh": "三隻寮",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210111,
+  "lat": 24.1054250,
+  "lon": 120.8129220,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2627845",
+    "name": "利波坑",
+    "name:en": "Libokeng",
+    "name:zh": "利波坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210112,
+  "lat": 24.0952690,
+  "lon": 120.8200880,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188377",
+    "name": "鹿渡坑",
+    "name:en": "Ludukeng",
+    "name:zh": "鹿渡坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210119,
+  "lat": 24.1378200,
+  "lon": 120.8106910,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188417",
+    "name": "焿寮坑",
+    "name:en": "Ganliaokeng",
+    "name:zh": "焿寮坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210718,
+  "lat": 24.0359750,
+  "lon": 120.7221620,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2629534",
+    "name": "峰谷",
+    "name:en": "Fenggu",
+    "name:zh": "峰谷",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210719,
+  "lat": 24.0356040,
+  "lon": 120.7281030,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10163634",
+    "name": "牛城",
+    "name:en": "Niucheng",
+    "name:zh": "牛城",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210723,
+  "lat": 24.1048320,
+  "lon": 120.7207480,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2632636",
+    "name": "光隆",
+    "name:en": "Guanglong",
+    "name:zh": "光隆",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210724,
+  "lat": 24.0832090,
+  "lon": 120.7220420,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2635404",
+    "name": "北坑",
+    "name:en": "Beikeng",
+    "name:zh": "北坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210725,
+  "lat": 24.1030390,
+  "lon": 120.7287300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9191026",
+    "name": "七星仔",
+    "name:en": "Qixingzi",
+    "name:zh": "七星仔",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210726,
+  "lat": 24.0899000,
+  "lon": 120.7310930,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2627683",
+    "name": "竹仔坑",
+    "name:en": "Zhuzikeng",
+    "name:zh": "竹仔坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210761,
+  "lat": 24.0366980,
+  "lon": 120.7528910,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2632443",
+    "name": "本雙溪嘴",
+    "name:en": "Benshuangxizui",
+    "name:zh": "本雙溪嘴",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210766,
+  "lat": 24.1107016,
+  "lon": 120.7657922,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2632448",
+    "name": "焿子寮坪",
+    "name:en": "Ganziliaoping",
+    "name:zh": "焿子寮坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210767,
+  "lat": 24.1303150,
+  "lon": 120.7655830,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188403",
+    "name": "苦苓脚坪",
+    "name:en": "Kulingjiaoping",
+    "name:zh": "苦苓脚坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210768,
+  "lat": 24.1200233,
+  "lon": 120.7557249,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "10132251",
+    "name": "磨仔墩",
+    "name:en": "Mozidun",
+    "name:zh": "磨仔墩",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210769,
+  "lat": 24.0893840,
+  "lon": 120.7495830,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2631703",
+    "name": "黃竹坑",
+    "name:en": "Huangzhukeng",
+    "name:zh": "黃竹坑",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210770,
+  "lat": 24.0794370,
+  "lon": 120.7632590,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "9188259",
+    "name": "廍子坪",
+    "name:en": "Pouziping",
+    "name:zh": "廍子坪",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210773,
+  "lat": 24.1105110,
+  "lon": 120.7305090,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2632637",
+    "name": "車籠埔",
+    "name:en": "Chelongbu",
+    "name:zh": "車籠埔",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210776,
+  "lat": 24.1394520,
+  "lon": 120.7247800,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2635987",
+    "name": "三叉",
+    "name:en": "Sancha",
+    "name:zh": "三叉",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210777,
+  "lat": 24.1395540,
+  "lon": 120.7326980,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2631924",
+    "name": "虎頭山脚",
+    "name:en": "Hutoushanjiao",
+    "name:zh": "虎頭山脚",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210778,
+  "lat": 24.1360750,
+  "lon": 120.7324300,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2639721",
+    "name": "山脚",
+    "name:en": "Shanjiao",
+    "name:zh": "山脚",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210779,
+  "lat": 24.1332000,
+  "lon": 120.7321000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2634696",
+    "name": "腦館仔",
+    "name:en": "Naoguanzi",
+    "name:zh": "腦館仔",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6207210780,
+  "lat": 24.1272350,
+  "lon": 120.7341980,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2627005",
+    "name": "茶寮",
+    "name:en": "Chaliao",
+    "name:zh": "茶寮",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 6273808751,
+  "lat": 24.1137003,
+  "lon": 120.7617846,
+  "tags": {
+    "addr:city": "台中市",
+    "addr:country": "TW",
+    "addr:district": "太平區",
+    "addr:full": "41150臺中市太平區頭汴里長龍路二段596巷7號",
+    "addr:housenumber": "7",
+    "addr:place": "頭汴里",
+    "addr:postcode": "41150",
+    "addr:street": "長龍路二段596巷",
+    "amenity": "place_of_worship",
+    "dedication:principal": "太白金仙",
+    "name": "太平開基太白仙宮",
+    "name:zh": "太平開基太白仙宮",
+    "phone": "+886-4-22777536",
+    "website": "https://www.facebook.com/太平開基太白仙宮-1385746505043606/"
+  }
+},
+{
+  "type": "node",
+  "id": 6926832126,
+  "lat": 24.1221269,
+  "lon": 120.7529601,
+  "tags": {
+    "ele": "170",
+    "name": "五榕山",
+    "name:en": "Wurongshan",
+    "name:zh": "五榕山",
+    "name:zh-Bopo": "ㄨˇㄖㄨㄥˊㄕㄢ",
+    "name:zh-Hans": "五榕山",
+    "name:zh-Hant": "五榕山",
+    "name:zh-Latn-pinyin": "wǔróngshān",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 7252684432,
+  "lat": 24.0346124,
+  "lon": 120.7919348,
+  "tags": {
+    "ele": "693",
+    "name": "桐林山(701峰)",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 7728848844,
+  "lat": 24.0795403,
+  "lon": 120.8169030,
+  "tags": {
+    "addr:city": "台中市",
+    "addr:district": "太平區",
+    "addr:postcode": "411",
+    "amenity": "place_of_worship",
+    "name": "福壽公、地理婆",
+    "name:zh": "福壽公、地理婆"
+  }
+},
+{
+  "type": "node",
+  "id": 7976240135,
+  "lat": 24.1030824,
+  "lon": 120.7711387,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "佛恩寺",
+    "religion": "buddhist"
+  }
+},
+{
+  "type": "node",
+  "id": 8941778851,
+  "lat": 24.1357501,
+  "lon": 120.7873510,
+  "tags": {
+    "ele": "416.8",
+    "name": "小中坑山",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 9406638915,
+  "lat": 24.0859601,
+  "lon": 120.8182000,
+  "tags": {
+    "direction": "-100",
+    "name": "赤崁頂",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 9460457247,
+  "lat": 24.0870526,
+  "lon": 120.7960012,
+  "tags": {
+    "ele": "501.9",
+    "name": "濁水坑山",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 9460457248,
+  "lat": 24.0673123,
+  "lon": 120.8122564,
+  "tags": {
+    "ele": "738.9",
+    "name": "鋤頭盤山",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 9462335737,
+  "lat": 24.1115358,
+  "lon": 120.7915150,
+  "tags": {
+    "alt_name": "三葉山",
+    "ele": "433",
+    "name": "埔鹽藍山",
+    "natural": "peak",
+    "wikidata": "Q31607047"
+  }
+},
+{
+  "type": "node",
+  "id": 9465195969,
+  "lat": 24.0467080,
+  "lon": 120.8386824,
+  "tags": {
+    "ele": "770",
+    "name": "鹽菜甕",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 9465195970,
+  "lat": 24.0448988,
+  "lon": 120.8395780,
+  "tags": {
+    "ele": "750",
+    "name": "鹽菜甕山",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 9465286183,
+  "lat": 24.0425663,
+  "lon": 120.7505198,
+  "tags": {
+    "alt_name": "本雙溪嘴山",
+    "alt_name_1": "北坑山",
+    "ele": "363.2",
+    "name": "青桐林山",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 9465432354,
+  "lat": 24.1087991,
+  "lon": 120.7719290,
+  "tags": {
+    "ele": "309.2",
+    "name": "土地公崁山",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 9466141348,
+  "lat": 24.0516720,
+  "lon": 120.8268984,
+  "tags": {
+    "ele": "1010",
+    "name": "大橫屏山南南峰",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 9492421726,
+  "lat": 24.1049918,
+  "lon": 120.8561402,
+  "tags": {
+    "alt_name": "燈心堀山",
+    "alt_name_1": "三隻龍山",
+    "ele": "991",
+    "name": "燈心堀山",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 9495028966,
+  "lat": 24.0934258,
+  "lon": 120.8100596,
+  "tags": {
+    "ele": "629",
+    "name": "制波坑山",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 9495056027,
+  "lat": 24.1246810,
+  "lon": 120.8318900,
+  "tags": {
+    "ele": "946.9",
+    "name": "小溪頭山",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 9495065010,
+  "lat": 24.0804110,
+  "lon": 120.7804802,
+  "tags": {
+    "ele": "460",
+    "name": "大傢伙",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 9792623903,
+  "lat": 24.1148206,
+  "lon": 120.7714644,
+  "tags": {
+    "ele": "346",
+    "name": "內暗坑山",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 9810642196,
+  "lat": 24.0780333,
+  "lon": 120.7711718,
+  "tags": {
+    "ele": "350",
+    "name": "苦嶺腳",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 9859708762,
+  "lat": 24.1023220,
+  "lon": 120.7200882,
+  "tags": {
+    "name": "德隆里",
+    "name:en": "Delong Village",
+    "name:zh": "德隆里",
+    "place": "village",
+    "population": "5793",
+    "website": "https://tcc10219.weebly.com/",
+    "wikidata": "Q96976004"
+  }
+},
+{
+  "type": "node",
+  "id": 9859708763,
+  "lat": 24.1190668,
+  "lon": 120.7212329,
+  "tags": {
+    "name": "長億里",
+    "place": "village"
+  }
+},
+{
+  "type": "node",
+  "id": 10250448855,
+  "lat": 24.1366095,
+  "lon": 120.8728366,
+  "tags": {
+    "ele": "1016",
+    "name": "二櫃山",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 10300558017,
+  "lat": 24.1033491,
+  "lon": 120.8271463,
+  "tags": {
+    "ele": "1049",
+    "name": "金字凍山主峰",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 10601474165,
+  "lat": 24.0487895,
+  "lon": 120.8768119,
+  "tags": {
+    "ele": "553.6",
+    "name": "上坪山",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 10653419521,
+  "lat": 24.1092299,
+  "lon": 120.7803535,
+  "tags": {
+    "artwork_type": "sculpture",
+    "name": "蝙蝠洞意象雕塑",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 10716518580,
+  "lat": 24.0363171,
+  "lon": 120.8437249,
+  "tags": {
+    "ele": "410",
+    "name": "番子公館",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 10716518581,
+  "lat": 24.0343503,
+  "lon": 120.8386313,
+  "tags": {
+    "ele": "564",
+    "name": "番子公館山",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 10727607863,
+  "lat": 24.0833855,
+  "lon": 120.8287569,
+  "tags": {
+    "ele": "1164",
+    "name": "大橫屏山北峰",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 10856047925,
+  "lat": 24.0891193,
+  "lon": 120.8280420,
+  "tags": {
+    "ele": "1107",
+    "name": "大橫屏山北北峰",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 11380200728,
+  "lat": 24.1147697,
+  "lon": 120.8195057,
+  "tags": {
+    "name": "巨石石洞",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 11380200729,
+  "lat": 24.1149973,
+  "lon": 120.8196224,
+  "tags": {
+    "name": "黑水管",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 11380200730,
+  "lat": 24.1159247,
+  "lon": 120.8196798,
+  "tags": {
+    "name": "神奇洞穴(容納三人)",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 11380200731,
+  "lat": 24.1173136,
+  "lon": 120.8188914,
+  "tags": {
+    "name": "鐵皮工寮",
+    "tourism": "camp_pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 11380200732,
+  "lat": 24.1183073,
+  "lon": 120.8208273,
+  "tags": {
+    "direction": "瀑布",
+    "name": "瀑布",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 11632605247,
+  "lat": 24.1068194,
+  "lon": 120.7792832,
+  "tags": {
+    "name": "休憩平台",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 11851286730,
+  "lat": 24.1103791,
+  "lon": 120.8153890,
+  "tags": {
+    "ele": "633",
+    "name": "大湖桶山",
+    "natural": "peak",
+    "source": "NLSC"
+  }
+},
+{
+  "type": "node",
+  "id": 12272484395,
+  "lat": 24.0308677,
+  "lon": 120.8757188,
+  "tags": {
+    "ele": "740",
+    "name": "炭坑子北峰",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 12468293919,
+  "lat": 24.0749285,
+  "lon": 120.8289429,
+  "tags": {
+    "checkpoint": "hiking",
+    "checkpoint:type": "photo",
+    "description": "小百岳認證 #045 大橫屏山",
+    "ele": "1205",
+    "man_made": "summit_board",
+    "name": "大橫屏山",
+    "name:en": "Dahengpingshan",
+    "name:zh": "大橫屏山",
+    "name:zh-Bopo": "ㄉㄚˋㄏㄥˊㄆㄧㄥˊㄕㄢ",
+    "name:zh-Hans": "大横屏山",
+    "name:zh-Hant": "大橫屏山",
+    "name:zh-Latn-pinyin": "dàhéngpíngshān",
+    "ref": "小百岳#045",
+    "tourism": "checkpoint",
+    "url": "https://www.atunas.com.tw/tw/outdoor/mountains/%E5%A4%A7%E6%A9%AB%E5%B1%8F%E5%B1%B1"
+  }
+},
+{
+  "type": "node",
+  "id": 12638856193,
+  "lat": 24.0791647,
+  "lon": 120.7447243,
+  "tags": {
+    "ele": "344",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 12638865767,
+  "lat": 24.0634552,
+  "lon": 120.7726596,
+  "tags": {
+    "ele": "462",
+    "name": "大湖山",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 12639061434,
+  "lat": 24.0730352,
+  "lon": 120.7462558,
+  "tags": {
+    "ele": "332",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 12661951242,
+  "lat": 24.1039129,
+  "lon": 120.8256101,
+  "tags": {
+    "ele": "1037",
+    "name": "金字凍山",
+    "natural": "peak"
+  }
+},
+{
+  "type": "node",
+  "id": 12734024623,
+  "lat": 24.0864444,
+  "lon": 120.7649071,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "土地公廟"
+  }
+},
+{
+  "type": "node",
+  "id": 13186080171,
+  "lat": 24.0389569,
+  "lon": 120.8551613,
+  "tags": {
+    "name": "內國性",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "way",
+  "id": 197491159,
+  "center": {
+    "lat": 24.1119240,
+    "lon": 120.7232000
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "光德橋"
+  }
+},
+{
+  "type": "way",
+  "id": 200173022,
+  "center": {
+    "lat": 24.1306486,
+    "lon": 120.7350541
+  },
+  "tags": {
+    "bicycle": "designated",
+    "bridge": "yes",
+    "foot": "designated",
+    "highway": "cycleway",
+    "name": "堤頂自行車道景觀橋",
+    "segregated": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 200928709,
+  "center": {
+    "lat": 24.0614872,
+    "lon": 120.7382103
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "track",
+    "name": "桐林三號橋",
+    "surface": "asphalt",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 208037955,
+  "center": {
+    "lat": 24.1087663,
+    "lon": 120.7656485
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "maxspeed": "40",
+    "name": "中埔三橋",
+    "name:en": "Zhongpu Third Bridge",
+    "name:zh": "中埔三橋",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037956,
+  "center": {
+    "lat": 24.1024831,
+    "lon": 120.8051974
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "name": "中埔九橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037957,
+  "center": {
+    "lat": 24.1140175,
+    "lon": 120.7625785
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "maxspeed": "40",
+    "name": "中埔二橋",
+    "name:en": "Zhongpu Second Bridge",
+    "name:zh": "中埔二橋",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037958,
+  "center": {
+    "lat": 24.1081131,
+    "lon": 120.7797217
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "中埔五橋",
+    "name:en": "Zhongpu Fifth Bridge",
+    "name:zh": "中埔五橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037959,
+  "center": {
+    "lat": 24.0999476,
+    "lon": 120.7946713
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "中埔七橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037960,
+  "center": {
+    "lat": 24.0789099,
+    "lon": 120.8194244
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "中埔十二橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037961,
+  "center": {
+    "lat": 24.0736142,
+    "lon": 120.8188472
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "name": "中埔十五橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037962,
+  "center": {
+    "lat": 24.1001863,
+    "lon": 120.8056788
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "name": "中埔十橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037963,
+  "center": {
+    "lat": 24.1055225,
+    "lon": 120.7755813
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "中埔四橋",
+    "name:en": "Zhongpu Fourth Bridge",
+    "name:zh": "中埔四橋",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037968,
+  "center": {
+    "lat": 24.1096166,
+    "lon": 120.7808429
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "長龍橋",
+    "name:en": "Changlong Bridge",
+    "name:zh": "長龍橋",
+    "oneway": "no",
+    "ref": "中100",
+    "ref:en": "TC100",
+    "ref:zh": "中100"
+  }
+},
+{
+  "type": "way",
+  "id": 208037971,
+  "center": {
+    "lat": 24.0635132,
+    "lon": 120.8202338
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "清景橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208037972,
+  "center": {
+    "lat": 24.1239409,
+    "lon": 120.7495141
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "maxspeed": "40",
+    "name": "龍寶橋",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 208063939,
+  "center": {
+    "lat": 24.0834245,
+    "lon": 120.7380550
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "residential",
+    "layer": "1",
+    "name": "竹村橋",
+    "name:en": "Zhucun Bridge",
+    "name:zh": "竹村橋"
+  }
+},
+{
+  "type": "way",
+  "id": 214632068,
+  "center": {
+    "lat": 24.1122115,
+    "lon": 120.7817117
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "長龍二橋",
+    "name:en": "Changlong Second Bridge",
+    "name:zh": "長龍二橋",
+    "ref": "中100",
+    "ref:en": "TC100",
+    "ref:zh": "中100"
+  }
+},
+{
+  "type": "way",
+  "id": 234249621,
+  "center": {
+    "lat": 24.1039486,
+    "lon": 120.7610562
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "name": "南國大橋"
+  }
+},
+{
+  "type": "way",
+  "id": 234249622,
+  "center": {
+    "lat": 24.0820283,
+    "lon": 120.7942921
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "name": "塔湖六號橋",
+    "name:en": "Tahu Road NO.6 Bridge",
+    "name:zh": "塔湖六號橋"
+  }
+},
+{
+  "type": "way",
+  "id": 235077911,
+  "center": {
+    "lat": 24.1162018,
+    "lon": 120.7837700
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "temple",
+    "name": "懷恩堂"
+  }
+},
+{
+  "type": "way",
+  "id": 235077913,
+  "center": {
+    "lat": 24.1199147,
+    "lon": 120.7981754
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "name": "茅埔二號橋",
+    "name:en": "Maopu No.2 Bridge",
+    "name:zh": "茅埔二號橋",
+    "oneway": "no",
+    "ref": "中100",
+    "ref:en": "TC100",
+    "ref:zh": "中100"
+  }
+},
+{
+  "type": "way",
+  "id": 235077914,
+  "center": {
+    "lat": 24.1147996,
+    "lon": 120.7840106
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "residential",
+    "name": "茅埔大橋"
+  }
+},
+{
+  "type": "way",
+  "id": 235077915,
+  "center": {
+    "lat": 24.1170441,
+    "lon": 120.7901756
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "長興橋",
+    "name:en": "Changxing Bridge",
+    "name:zh": "長興橋",
+    "oneway": "yes",
+    "ref": "中100",
+    "ref:en": "TC100",
+    "ref:zh": "中100"
+  }
+},
+{
+  "type": "way",
+  "id": 235157643,
+  "center": {
+    "lat": 24.1157269,
+    "lon": 120.7258578
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "footway",
+    "name": "舊光興隆大橋",
+    "ref": "中102-1",
+    "ref:en": "TC102-1",
+    "ref:zh": "中102-1"
+  }
+},
+{
+  "type": "way",
+  "id": 235308407,
+  "center": {
+    "lat": 24.0619812,
+    "lon": 120.7393524
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "桐林二號橋",
+    "oneway": "no",
+    "start_date": "1970-01",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 235308409,
+  "center": {
+    "lat": 24.0715828,
+    "lon": 120.7324718
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "int_name": "Tonglin Bridge",
+    "layer": "1",
+    "name": "桐林橋",
+    "name:en": "Tonglin Bridge",
+    "name:zh": "桐林橋",
+    "ref": "中108",
+    "ref:en": "TC108",
+    "ref:zh": "中108",
+    "start_date": "1994-06"
+  }
+},
+{
+  "type": "way",
+  "id": 244525055,
+  "center": {
+    "lat": 24.1266529,
+    "lon": 120.7485372
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "內城橋",
+    "name:en": "Neicheng Bridge",
+    "name:zh": "內城橋"
+  }
+},
+{
+  "type": "way",
+  "id": 244525059,
+  "center": {
+    "lat": 24.1263478,
+    "lon": 120.7506183
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "聖和宮"
+  }
+},
+{
+  "type": "way",
+  "id": 300653239,
+  "center": {
+    "lat": 24.0855486,
+    "lon": 120.7239322
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "lanes": "2",
+    "layer": "1",
+    "name": "銀聯一橋",
+    "name:zh": "銀聯一橋"
+  }
+},
+{
+  "type": "way",
+  "id": 320380824,
+  "center": {
+    "lat": 24.1033730,
+    "lon": 120.7615943
+  },
+  "tags": {
+    "addr:city": "台中市",
+    "addr:country": "TW",
+    "addr:district": "太平區",
+    "addr:full": "411台中市太平區長龍路二段南國巷121號",
+    "addr:housenumber": "121",
+    "addr:postcode": "411",
+    "addr:street": "長龍路二段南國巷",
+    "amenity": "place_of_worship",
+    "building": "temple",
+    "name": "南屏山崆崆堂",
+    "religion": "taoist",
+    "website": "https://www.facebook.com/NanPingShanKongKongTang/"
+  }
+},
+{
+  "type": "way",
+  "id": 320461851,
+  "center": {
+    "lat": 24.0951511,
+    "lon": 120.7712477
+  },
+  "tags": {
+    "bridge": "yes",
+    "bridge:structure": "suspension",
+    "highway": "footway",
+    "name": "炮仔林吊橋"
+  }
+},
+{
+  "type": "way",
+  "id": 326769766,
+  "center": {
+    "lat": 24.1161359,
+    "lon": 120.7260269
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "光興隆大橋",
+    "name:en": "Guangxinglong Bridge",
+    "name:zh": "光興隆大橋",
+    "ref": "中102-1",
+    "ref:en": "TC102-1",
+    "ref:zh": "中102-1"
+  }
+},
+{
+  "type": "way",
+  "id": 405236003,
+  "center": {
+    "lat": 24.1160474,
+    "lon": 120.7326718
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "福興橋",
+    "name:zh": "福興橋",
+    "ref": "129",
+    "ref:en": "129",
+    "ref:zh": "129"
+  }
+},
+{
+  "type": "way",
+  "id": 433218610,
+  "center": {
+    "lat": 24.1072762,
+    "lon": 120.7665146
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "name": "草嶺橋",
+    "source:name": "NLSC"
+  }
+},
+{
+  "type": "way",
+  "id": 448082694,
+  "center": {
+    "lat": 24.0644542,
+    "lon": 120.7405749
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "北坑南橋",
+    "oneway": "no",
+    "start_date": "2000-05",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 464701932,
+  "center": {
+    "lat": 24.0861050,
+    "lon": 120.7307172
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "residential",
+    "name": "健民橋"
+  }
+},
+{
+  "type": "way",
+  "id": 472107934,
+  "center": {
+    "lat": 24.1056208,
+    "lon": 120.7269618
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "pedestrian",
+    "name": "菩提心橋"
+  }
+},
+{
+  "type": "way",
+  "id": 520794905,
+  "center": {
+    "lat": 24.1028523,
+    "lon": 120.7289200
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "name": "光隆橋",
+    "name:en": "Guanglong Bridge",
+    "name:zh": "光隆橋",
+    "ref": "129",
+    "ref:en": "129",
+    "ref:zh": "129"
+  }
+},
+{
+  "type": "way",
+  "id": 563981993,
+  "center": {
+    "lat": 24.0875566,
+    "lon": 120.8419061
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "name": "風空橋"
+  }
+},
+{
+  "type": "way",
+  "id": 584731013,
+  "center": {
+    "lat": 24.1172339,
+    "lon": 120.7423289
+  },
+  "tags": {
+    "addr:city": "台中市",
+    "addr:country": "TW",
+    "addr:district": "太平區",
+    "addr:full": "406台中市太平區光興路1266巷160號",
+    "addr:housenumber": "160",
+    "addr:postcode": "406",
+    "addr:street": "光興路1266巷",
+    "building": "yes",
+    "name": "古農莊文物館",
+    "tourism": "museum"
+  }
+},
+{
+  "type": "way",
+  "id": 588600651,
+  "center": {
+    "lat": 24.1293216,
+    "lon": 120.7652001
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "北田三號橋",
+    "name:en": "Lane 260, Beitian Road",
+    "name:zh": "北田三號橋"
+  }
+},
+{
+  "type": "way",
+  "id": 601230711,
+  "center": {
+    "lat": 24.1249104,
+    "lon": 120.7601094
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "name": "北田大橋",
+    "name:en": "Beitian Road",
+    "name:zh": "北田大橋",
+    "ref": "中99",
+    "ref:en": "TC99",
+    "ref:zh": "中99"
+  }
+},
+{
+  "type": "way",
+  "id": 739124479,
+  "center": {
+    "lat": 24.1183325,
+    "lon": 120.7341670
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "光興路1432巷"
+  }
+},
+{
+  "type": "way",
+  "id": 749994249,
+  "center": {
+    "lat": 24.1066664,
+    "lon": 120.7785904
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "footway",
+    "layer": "1",
+    "name": "百蝠橋"
+  }
+},
+{
+  "type": "way",
+  "id": 764228741,
+  "center": {
+    "lat": 24.1141315,
+    "lon": 120.7284763
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "興隆路一段",
+    "name:en": "Section 1, Xinglong Road",
+    "name:zh": "興隆路一段",
+    "ref": "中102-1",
+    "ref:en": "TC102-1",
+    "ref:zh": "中102-1"
+  }
+},
+{
+  "type": "way",
+  "id": 764228743,
+  "center": {
+    "lat": 24.1134137,
+    "lon": 120.7259309
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "太堤東路"
+  }
+},
+{
+  "type": "way",
+  "id": 774659880,
+  "center": {
+    "lat": 24.1196066,
+    "lon": 120.7901062
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "山田路45巷",
+    "name:en": "Lane 45, Shantian Road",
+    "name:zh": "山田路45巷"
+  }
+},
+{
+  "type": "way",
+  "id": 826543704,
+  "center": {
+    "lat": 24.0767165,
+    "lon": 120.7255711
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "residential",
+    "layer": "1",
+    "name": "清元橋",
+    "oneway": "no",
+    "start_date": "1981-12",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 826553072,
+  "center": {
+    "lat": 24.0663147,
+    "lon": 120.7349538
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "茅埔橋",
+    "surface": "unpaved"
+  }
+},
+{
+  "type": "way",
+  "id": 845654662,
+  "center": {
+    "lat": 24.0607167,
+    "lon": 120.7369608
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "南聖橋"
+  }
+},
+{
+  "type": "way",
+  "id": 845950203,
+  "center": {
+    "lat": 24.0601721,
+    "lon": 120.7459362
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "中坑巷"
+  }
+},
+{
+  "type": "way",
+  "id": 846109321,
+  "center": {
+    "lat": 24.0659713,
+    "lon": 120.7477392
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "天時一號橋",
+    "oneway": "no",
+    "source": "MapWithAI",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 846118841,
+  "center": {
+    "lat": 24.0692368,
+    "lon": 120.7327060
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "residential",
+    "layer": "1",
+    "name": "民生橋",
+    "source": "NLSC",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 846297759,
+  "center": {
+    "lat": 24.0730599,
+    "lon": 120.7314473
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "暗坑橋"
+  }
+},
+{
+  "type": "way",
+  "id": 846297768,
+  "center": {
+    "lat": 24.0703857,
+    "lon": 120.7540355
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "length": "21",
+    "name": "霧60號橋",
+    "oneway": "no",
+    "surface": "asphalt",
+    "width": "3.45"
+  }
+},
+{
+  "type": "way",
+  "id": 846297773,
+  "center": {
+    "lat": 24.0670785,
+    "lon": 120.7492339
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "石雅橋"
+  }
+},
+{
+  "type": "way",
+  "id": 846297776,
+  "center": {
+    "lat": 24.0668298,
+    "lon": 120.7492185
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "合作橋"
+  }
+},
+{
+  "type": "way",
+  "id": 846359895,
+  "center": {
+    "lat": 24.0827810,
+    "lon": 120.7379513
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "residential",
+    "layer": "1",
+    "name": "竹村路2巷",
+    "name:en": "Lane 2, Zhucun Road",
+    "name:zh": "竹村路2巷"
+  }
+},
+{
+  "type": "way",
+  "id": 846617359,
+  "center": {
+    "lat": 24.0697948,
+    "lon": 120.7555389
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "澤文橋",
+    "oneway": "no",
+    "source": "digitalglobe",
+    "start_date": "1985-02",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 846617366,
+  "center": {
+    "lat": 24.0665038,
+    "lon": 120.7479401
+  },
+  "tags": {
+    "alt_name:zh": "北坑一號橋",
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "北一橋",
+    "oneway": "no",
+    "start_date": "2015-12",
+    "surface": "asphalt",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 846617368,
+  "center": {
+    "lat": 24.0668637,
+    "lon": 120.7486310
+  },
+  "tags": {
+    "alt_name:zh": "北坑二號橋",
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "北二橋",
+    "note": "新橋於中華民國112年4月7日完工通車",
+    "source": "https://nco.taichung.gov.tw/2325286/post",
+    "start_date": "2023-04-07",
+    "surface": "asphalt",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 846617370,
+  "center": {
+    "lat": 24.0678289,
+    "lon": 120.7577804
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "孟鈴橋",
+    "surface": "asphalt",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 846617372,
+  "center": {
+    "lat": 24.0628374,
+    "lon": 120.7653666
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "正義橋",
+    "start_date": "1972-11",
+    "surface": "asphalt",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 846620624,
+  "center": {
+    "lat": 24.0668779,
+    "lon": 120.7587679
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "自強橋",
+    "oneway": "no",
+    "start_date": "2000-05",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 851330980,
+  "center": {
+    "lat": 24.1072135,
+    "lon": 120.7767827
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "landuse": "religious",
+    "name": "護國清涼寺",
+    "religion": "buddhist"
+  }
+},
+{
+  "type": "way",
+  "id": 851330981,
+  "center": {
+    "lat": 24.1062463,
+    "lon": 120.7760586
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "temple",
+    "name": "護國清涼寺",
+    "religion": "buddhist"
+  }
+},
+{
+  "type": "way",
+  "id": 855309650,
+  "center": {
+    "lat": 24.1182206,
+    "lon": 120.8016482
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "temple",
+    "name": "天圓彌勒院"
+  }
+},
+{
+  "type": "way",
+  "id": 855309657,
+  "center": {
+    "lat": 24.1170213,
+    "lon": 120.7902038
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "長興橋",
+    "name:en": "Changxing Bridge",
+    "name:zh": "長興橋",
+    "oneway": "yes",
+    "ref": "中100",
+    "ref:en": "TC100",
+    "ref:zh": "中100"
+  }
+},
+{
+  "type": "way",
+  "id": 856177070,
+  "center": {
+    "lat": 24.1016018,
+    "lon": 120.7892475
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "name": "中埔六橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 856285870,
+  "center": {
+    "lat": 24.1036383,
+    "lon": 120.7873955
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "中埔橋"
+  }
+},
+{
+  "type": "way",
+  "id": 856287664,
+  "center": {
+    "lat": 24.0741769,
+    "lon": 120.8182374
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "name": "中埔十四橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 856287667,
+  "center": {
+    "lat": 24.0745737,
+    "lon": 120.8174396
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "name": "中埔十三橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 871849869,
+  "center": {
+    "lat": 24.1039468,
+    "lon": 120.7313148
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "七星路",
+    "name:en": "Qixing Road",
+    "name:zh": "七星路"
+  }
+},
+{
+  "type": "way",
+  "id": 905994654,
+  "center": {
+    "lat": 24.1086531,
+    "lon": 120.7668882
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "temple",
+    "name": "北極殿",
+    "religion": "taoist"
+  }
+},
+{
+  "type": "way",
+  "id": 966733853,
+  "center": {
+    "lat": 24.0825393,
+    "lon": 120.7543650
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "竹村路",
+    "name:en": "Zhucun Road",
+    "name:zh": "竹村路",
+    "ref": "中104",
+    "ref:en": "TC104",
+    "ref:zh": "中104"
+  }
+},
+{
+  "type": "way",
+  "id": 966733855,
+  "center": {
+    "lat": 24.0754925,
+    "lon": 120.7736990
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "竹村路",
+    "name:en": "Zhucun Road",
+    "name:zh": "竹村路",
+    "ref": "中104",
+    "ref:en": "TC104",
+    "ref:zh": "中104"
+  }
+},
+{
+  "type": "way",
+  "id": 967450307,
+  "center": {
+    "lat": 24.0804738,
+    "lon": 120.7557626
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "竹村路",
+    "name:en": "Zhucun Road",
+    "name:zh": "竹村路",
+    "ref": "中104",
+    "ref:en": "TC104",
+    "ref:zh": "中104"
+  }
+},
+{
+  "type": "way",
+  "id": 1046836244,
+  "center": {
+    "lat": 24.1034437,
+    "lon": 120.7312415
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "光興路556巷",
+    "name:en": "Lane 556, Guangxing Road",
+    "name:zh": "光興路556巷",
+    "width": "6"
+  }
+},
+{
+  "type": "way",
+  "id": 1046991866,
+  "center": {
+    "lat": 24.1080104,
+    "lon": 120.7222941
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "residential",
+    "layer": "1",
+    "name": "福隆橋",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1046992048,
+  "center": {
+    "lat": 24.1055248,
+    "lon": 120.7237693
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "文化橋",
+    "name:zh": "文化橋"
+  }
+},
+{
+  "type": "way",
+  "id": 1046992681,
+  "center": {
+    "lat": 24.1058953,
+    "lon": 120.7235587
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "德隆路220巷",
+    "service": "alley"
+  }
+},
+{
+  "type": "way",
+  "id": 1046994066,
+  "center": {
+    "lat": 24.1000269,
+    "lon": 120.7206401
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "鳳凰橋",
+    "name:en": "Fenghuang Bridge",
+    "name:zh": "鳳凰橋",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1047547389,
+  "center": {
+    "lat": 24.0951304,
+    "lon": 120.7279145
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "久居橋",
+    "name:en": "Jiuju Bridge",
+    "name:zh": "久居橋",
+    "service": "alley"
+  }
+},
+{
+  "type": "way",
+  "id": 1047547451,
+  "center": {
+    "lat": 24.0946388,
+    "lon": 120.7290848
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "牛角坑橋",
+    "name:zh": "牛角坑橋",
+    "ref": "129",
+    "ref:en": "129",
+    "ref:zh": "129"
+  }
+},
+{
+  "type": "way",
+  "id": 1047549369,
+  "center": {
+    "lat": 24.0951543,
+    "lon": 120.7327689
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "界受橋",
+    "name:zh": "界受橋"
+  }
+},
+{
+  "type": "way",
+  "id": 1047653679,
+  "center": {
+    "lat": 24.0974766,
+    "lon": 120.7450142
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "德利路"
+  }
+},
+{
+  "type": "way",
+  "id": 1047654524,
+  "center": {
+    "lat": 24.0947067,
+    "lon": 120.7339569
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "健民路山腳巷",
+    "name:en": "Shanjiao Lane, Jianmin Road",
+    "name:zh": "健民路山腳巷"
+  }
+},
+{
+  "type": "way",
+  "id": 1051280215,
+  "center": {
+    "lat": 24.1060009,
+    "lon": 120.7235259
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "德隆路238巷",
+    "service": "alley"
+  }
+},
+{
+  "type": "way",
+  "id": 1067851378,
+  "center": {
+    "lat": 24.1058291,
+    "lon": 120.7759166
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "茄苳腳福德祠",
+    "religion": "taoist"
+  }
+},
+{
+  "type": "way",
+  "id": 1067851382,
+  "center": {
+    "lat": 24.0925955,
+    "lon": 120.7815365
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "長龍路二段南國巷",
+    "name:en": "Nanguo Lane, Section 2, Changlong Road",
+    "name:zh": "長龍路二段南國巷"
+  }
+},
+{
+  "type": "way",
+  "id": 1132094985,
+  "center": {
+    "lat": 24.0871123,
+    "lon": 120.7302187
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "int_name": "Jiandong Road",
+    "lanes": "1",
+    "layer": "1",
+    "name": "健東路",
+    "name:en": "Jiandong Road",
+    "name:zh": "健東路",
+    "oneway": "no",
+    "ref": "中104",
+    "ref:en": "TC104",
+    "ref:zh": "中104"
+  }
+},
+{
+  "type": "way",
+  "id": 1135024226,
+  "center": {
+    "lat": 24.0776158,
+    "lon": 120.7403241
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "復興宮",
+    "name:zh": "復興宮"
+  }
+},
+{
+  "type": "way",
+  "id": 1138184912,
+  "center": {
+    "lat": 24.1109195,
+    "lon": 120.7237956
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "水防道路"
+  }
+},
+{
+  "type": "way",
+  "id": 1144569587,
+  "center": {
+    "lat": 24.1135494,
+    "lon": 120.7645464
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "長龍路二段福利巷",
+    "name:en": "Fuli Lane, Section 2, Changlong Road",
+    "name:zh": "長龍路二段福利巷"
+  }
+},
+{
+  "type": "way",
+  "id": 1144569591,
+  "center": {
+    "lat": 24.1090253,
+    "lon": 120.7807745
+  },
+  "tags": {
+    "building": "yes",
+    "information": "visitor_centre",
+    "name": "太平市深度旅遊服務中心",
+    "tourism": "information"
+  }
+},
+{
+  "type": "way",
+  "id": 1144569595,
+  "center": {
+    "lat": 24.1088767,
+    "lon": 120.7805781
+  },
+  "tags": {
+    "building": "yes",
+    "name": "太平酒莊",
+    "shop": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1144572252,
+  "center": {
+    "lat": 24.1081238,
+    "lon": 120.7819104
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "蝙蝠橋"
+  }
+},
+{
+  "type": "way",
+  "id": 1144572257,
+  "center": {
+    "lat": 24.1082373,
+    "lon": 120.8160709
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "長龍路四段135巷"
+  }
+},
+{
+  "type": "way",
+  "id": 1144572260,
+  "center": {
+    "lat": 24.0998891,
+    "lon": 120.7958239
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "name": "中埔八橋",
+    "oneway": "no",
+    "ref": "136",
+    "ref:en": "136",
+    "ref:zh": "136"
+  }
+},
+{
+  "type": "way",
+  "id": 1190158020,
+  "center": {
+    "lat": 24.0882946,
+    "lon": 120.7321565
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "健行路"
+  }
+},
+{
+  "type": "way",
+  "id": 1215499723,
+  "center": {
+    "lat": 24.0821838,
+    "lon": 120.8040511
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "五號橋"
+  }
+},
+{
+  "type": "way",
+  "id": 1275183926,
+  "center": {
+    "lat": 24.1030929,
+    "lon": 120.7254401
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "光德路390巷109弄",
+    "name:en": "Alley 109, Lane 390, Guangde Road",
+    "name:zh": "光德路390巷109弄",
+    "service": "alley"
+  }
+},
+{
+  "type": "way",
+  "id": 1356966333,
+  "center": {
+    "lat": 24.0702398,
+    "lon": 120.7549959
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "民生路（北坑產業道路）",
+    "oneway": "no",
+    "surface": "asphalt",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 1356966335,
+  "center": {
+    "lat": 24.0695576,
+    "lon": 120.7569391
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "民生路（北坑產業道路）",
+    "oneway": "no",
+    "surface": "asphalt",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 1356966337,
+  "center": {
+    "lat": 24.0654713,
+    "lon": 120.7405976
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "民生路（北坑產業道路）",
+    "surface": "asphalt",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 1356966346,
+  "center": {
+    "lat": 24.0653039,
+    "lon": 120.7349738
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "track",
+    "layer": "1",
+    "name": "南坑產業道路",
+    "surface": "concrete",
+    "tracktype": "grade1"
+  }
+},
+{
+  "type": "way",
+  "id": 1356967248,
+  "center": {
+    "lat": 24.0750245,
+    "lon": 120.7261012
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "int_name": "Minsheng Road",
+    "layer": "1",
+    "name": "民生路",
+    "name:en": "Minsheng Road",
+    "name:zh": "民生路",
+    "ref": "中108",
+    "ref:en": "TC108",
+    "ref:zh": "中108",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1577401460,
+  "center": {
+    "lat": 24.1174348,
+    "lon": 120.7969272
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "金龍橋",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1577401461,
+  "center": {
+    "lat": 24.1175990,
+    "lon": 120.8015143
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "寶龍橋",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1577401464,
+  "center": {
+    "lat": 24.1202279,
+    "lon": 120.8069667
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "unclassified",
+    "layer": "1",
+    "name": "樹林橋"
+  }
+},
+{
+  "type": "way",
+  "id": 1577401466,
+  "center": {
+    "lat": 24.1206168,
+    "lon": 120.7976171
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "service",
+    "layer": "1",
+    "name": "石門橋"
+  }
+},
+{
+  "type": "way",
+  "id": 1590300018,
+  "center": {
+    "lat": 24.1297722,
+    "lon": 120.7703353
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "temple",
+    "name": "土地公廟",
+    "religion": "taoist"
+  }
+}
+
+  ]
+}

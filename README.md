@@ -1,0 +1,29 @@
+# 跑山 136
+
+以縣道 136（台中太平—赤崁頂—南投國姓）真實路線與地形製作的 3D 機車跑山網頁遊戲。
+
+- 直接用瀏覽器開 `index.html` 就能玩，不需安裝或架站（需 Chrome / Edge / Safari 新版）。
+- `dist/paoshan136.html` 是打包成單一檔案的版本，方便傳給朋友。改完程式後執行 `python tools/bundle.py` 重新產生。
+
+## 操作（都能在「按鍵設定」改）
+
+W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門、煞車、傾車都只出一半）、↑／↓ 進退檔（手排時）、C 視角、R 扶車、H 喇叭、Esc 暫停。
+
+## 檔案
+
+| 檔案 | 內容 |
+| --- | --- |
+| `js/game.js` | 流程、路線清單、獎金（`PAY`）與壓線判定、鏡頭、HUD、選單 |
+| `js/bike.js` | 三台車的規格（`SPECS`）、模型、騎士姿態 |
+| `js/physics.js` | 前後輪抓地力、煞車、檔位、摔車、AI。改動會影響秒數時，把 `VER` 加一讓舊紀錄失效 |
+| `js/input.js` | 按鍵對應、漸進力道、手把、觸控 |
+| `js/settings.js` | 騎法／按鍵／畫質設定視窗、三種騎法的內容（`PRESETS`） |
+| `js/world.js` | 天色（`TIMES`）、地形、植被、護欄、標誌、建物、地標 |
+| `js/traffic.js` | 車流 |
+| `js/track.js` | 路線與高程解碼、曲率、彎道分析 |
+| `js/textures.js`、`js/audio.js` | 程式產生的貼圖與音效 |
+| `tools/serve.py` | 開發用本機伺服器（不快取） |
+| `tools/simtest.js`、`tools/devtest.js` | 在主控台載入的物理與操作測試 |
+| `tools/build_data.py` | 由 `data/` 重建 `js/data136.js` |
+
+路線資料 © OpenStreetMap contributors（ODbL）。高程取自 Terrain Tiles（AWS Open Data）。3D 引擎 three.js r160（MIT）。

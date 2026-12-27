@@ -1,0 +1,97 @@
+/* 機車物理：前後輪荷重、摩擦圓、ABS/TCS、檔位、摔車；以及 AI 駕駛 */
+(function(){
+const K=window.Bike,T=Track,{clamp,lerp}=T,G=9.81;
+K.VER='v2'; // 物理改版時遞增，舊紀錄即失效
+const _t=new THREE.Vector3();
+const FALL={loose:{slip:Infinity,hit:1.5},std:{slip:.5,hit:1},strict:{slip:.28,hit:.75}};
+// 扭力曲線：轉速比 → 相對扭力（1 = 紅線處的最大馬力扭力）
+const TQ=[[0,.32],[.2,.55],[.4,.84],[.6,1.03],[.78,1.1],[.92,1.03],[1,.93],[1.04,0]];
+const tq=r=>{if(r<=0)return TQ[0][1];for(let i=1;i<TQ.length;i++)if(r<TQ[i][0]){const a=TQ[i-1],b=TQ[i];return lerp(a[1],b[1],(r-a[0])/(b[0]-a[0]))}return 0};
+class Phys{
+  constructor(type,s,dir,opt){this.sp=K.SPECS[type];this.dir=dir;this.opt={assist:0,ab:false,gear:'auto',abs:true,tcs:true,fall:'std',...opt};this.reset(s)}
+  reset(s){const p=T.at(s,{}),d=1.85*this.dir,q=T.pos(s,d,0,new THREE.Vector3());
+    this.v=0;this.lean=0;this.steer=0;this.h=p.h+(this.dir<0?Math.PI:0);this.x=q.x;this.y=q.y;this.z=q.z;this.s=s;this.d=d;this.i=p.i;this.slope=Math.atan(p.g*this.dir);
+    this.pitch=0;this.yaw=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
+    this.slide=0;this.slipF=0;this.slipR=0;this.lockF=false;this.lockR=false;this.spin=false;this.absOn=0;this.tcsOn=0;this.shiftT=0;this.shiftC=0;this.deny=0;this.scrape=0;this.off=false;this.crash=null;this.event=null;this.why='';this.err=0;this.nT=(this.nT||0)+1}
+  vred(g){const G_=this.sp.gears;return this.sp.top/3.6*1.02*G_[G_.length-1]/G_[g]} // 該檔紅線時速
+  // 方向鍵打到底所要求的側向加速度：略低於乾淨路面的純過彎極限
+  acmd(v){const sp=this.sp;return Math.min(Math.tan(sp.lean*Math.PI/180)*G,sp.mu*G*.95,v*v/5.2)}
+  shift(n){const g=this.sp.gears;if(!g||this.crash||this.shiftC>0)return false;const t=this.gear+n;if(t<0||t>=g.length)return false;
+    if(n<0&&this.v>this.vred(t)*1.03){this.deny=.5;return false} // 轉速會爆表，拒絕退檔
+    this.gear=t;this.shiftT=n>0?.13:.09;this.shiftC=.12;return true}
+  step(inp,dt){const sp=this.sp,o=this.opt,dir=this.dir,m=sp.mass,P=T.at(this.s,this._p||(this._p={}));
+    if(this.crash){this.stepCrash(dt);return}
+    this.event=null;const v=this.v,road=Math.abs(this.d)<4.75,mu=road?sp.mu:.62,F=FALL[o.fall]||FALL.std;
+    this.steer+=clamp(clamp(inp.steer||0,-1,1)-this.steer,-14*dt,14*dt);
+    let thr=clamp(inp.thr||0,0,1),bf=clamp(inp.bf??inp.brk??0,0,1),br=clamp(inp.br??(inp.brk??0)*.3,0,1);
+    const hr=P.h+(dir<0?Math.PI:0);let e=hr-this.h;e=Math.atan2(Math.sin(e),Math.cos(e));this.err=e;
+    if(o.ab){const al=T.allowed(this.s,dir,v,sp.mu*G*.6,4.8);if(v>al){const b=clamp((v-al)*.3,0,.8);bf=Math.max(bf,b);br=Math.max(br,b*.3);thr=0}else if(v>al-1.5)thr*=.35}
+    /* --- 前後輪荷重（加減速時重心轉移，懸吊讓轉移慢一拍） --- */
+    const slope=Math.atan(P.g*dir),W=m*G*Math.cos(slope);this.axL+=(this.ax-this.axL)*Math.min(1,dt*9);
+    const Nf=clamp(W*sp.wf-m*(this.axL+G*Math.sin(slope))*sp.hl,W*.02,W*.98),Nr=W-Nf,cf=mu*Nf,cr=mu*Nr;
+    /* --- 側向需求 --- */
+    let want=this.steer*this.acmd(v);
+    if(o.assist>0&&v>1.5){const look=T.at(this.s+dir*v*.28,this._l||(this._l={})),kr=-look.k*dir,free=1-Math.abs(this.steer)*.45;want+=o.assist*free*(v*v*kr-clamp(e,-.6,.6)*v*3.2);
+      if(o.assist>.5){const ln=clamp(this.d*dir-1.85,-3,3);want-=(o.assist-.5)*2*free*ln*.55*Math.min(v,14)*.32}}
+    const lat=m*Math.min(Math.abs(G*Math.tan(this.lean)),mu*G*.98),fyF=lat*Nf/W,fyR=lat*Nr/W;
+    /* --- 引擎 --- */
+    this.shiftT-=dt;this.shiftC-=dt;this.deny=Math.max(0,this.deny-dt);let Fd=0,eb=0,r=0;
+    if(sp.gears){const n=sp.gears.length;r=v/this.vred(this.gear);
+      if(o.gear==='auto'&&this.shiftT<=0&&this.shiftC<=0){const lim=Math.abs(this.lean)>.6?1:.95;if(r>lim&&this.gear<n-1&&thr>.05)this.shift(1);else if(this.gear>0&&r<(thr>.6?.52:bf>.1?.46:.38)&&v<this.vred(this.gear-1)*.92)this.shift(-1);r=v/this.vred(this.gear)}
+      const re=this.gear===0&&thr>.05?Math.max(r,.5):r; // 一檔起步半離合
+      Fd=thr*sp.power/this.vred(this.gear)*tq(re)*(this.shiftT>0?0:1);
+      if(v>.8)eb=m*1.15*Math.min(r,1.15)*Math.pow(this.vred(n-1)/this.vred(this.gear),.4)*(1-Math.min(1,thr*7));
+      let tr=Math.max(sp.idle,r*sp.red);if(this.gear===0&&v<this.vred(0)*.5)tr=Math.max(tr,sp.idle+(sp.red*.5-sp.idle)*thr);if(this.spin)tr=Math.min(sp.red*1.02,tr*1.25);this.rpm=lerp(this.rpm,Math.min(tr,sp.red*1.03),Math.min(1,dt*14))}
+    else{Fd=thr*Math.min(sp.power/Math.max(v,4),m*4.3);if(v>1)eb=m*.55*(1-Math.min(1,thr*7));const t=v<.5&&thr<.05?sp.idle:sp.idle+(sp.red-sp.idle)*clamp(.2+thr*.42+v*3.6/sp.top*.42,0,1);this.rpm=lerp(this.rpm,t,Math.min(1,dt*5))}
+    /* --- 輪胎縱向：ABS / 鎖死 / TCS / 空轉 --- */
+    this.absOn=Math.max(0,this.absOn-dt);this.tcsOn=Math.max(0,this.tcsOn-dt);
+    let xF=bf*1.22*m*G*sp.brake/9.6,xB=br*.5*m*G,latF,latR;const mv=v>2.2;
+    const roomF=Math.sqrt(Math.max(.03*cf*cf,cf*cf-fyF*fyF)),roomR=Math.sqrt(Math.max(.03*cr*cr,cr*cr-fyR*fyR));
+    // 加速時荷重會壓到後輪，判斷空轉要用轉移後的抓地力（直線猛補油是翹孤輪，不是打滑）
+    const NrD=clamp(W*(1-sp.wf)+(Fd+m*G*Math.sin(slope))*sp.hl,W*.3,W*.98),roomD=mu*NrD*Math.sqrt(Math.max(.03,1-Math.pow(lat/(mu*W),2)));
+    if(o.abs){const l=cf*.88;if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
+    else{this.lockF=mv&&(this.lockF?xF>roomF*.8:xF>roomF);this.lockR=mv&&(this.lockR?xB>roomR*.8:xB>roomR);xF=Math.min(xF,cf);xB=Math.min(xB,cr)}
+    if(this.lockF){xF=Math.min(xF,cf*.72);latF=cf*.2}else latF=Math.sqrt(Math.max(0,cf*cf-xF*xF));
+    let xR=Fd;this.spin=false;
+    if(o.tcs){const l=Math.min(roomD*.95,m*(G*sp.wf/sp.hl*.86+G*Math.sin(slope)));if(xR>l){xR=l;if(v>1)this.tcsOn=.12}}else if(xR>roomD&&v>1){this.spin=true;xR=cr*.8}
+    if(this.lockR){xB=Math.min(xB,cr*.72);latR=cr*.3}else{const c=xR>xB?Math.max(cr,mu*clamp(W*(1-sp.wf)+(xR+m*G*Math.sin(slope))*sp.hl,0,W*.98)):cr,x=Math.min(c,Math.abs(xR-xB-eb));latR=this.spin?cr*.35:Math.sqrt(Math.max(0,c*c-x*x))}
+    const amax=(latF+latR)/m; // 煞車或補油後，剩下多少抓地力可以拿來過彎
+    /* --- 打滑累積 → 摔車 --- */
+    const L=Math.abs(this.lean),lo=v>5?Math.max(0,Math.abs(want)-amax*1.12)/G:0;
+    this.slipF=this.lockF?this.slipF+dt*(.22+L*2.5):Math.max(0,this.slipF-dt*3);
+    this.slipR=this.lockR||this.spin?this.slipR+dt*(this.spin?Math.max(0,L-.15)*2.2:.06+L*1.6):Math.max(0,this.slipR-dt*2.5);
+    if(!road&&lo>.1)this.slipF+=dt*(3+lo*2);
+    const wSide=Math.sign(this.lean)||1;
+    if(this.slipF>F.slip||this.slipR>F.slip){this.why=this.slipF>F.slip?(this.lockF?'前輪鎖死':'路肩打滑'):this.spin?'補油太猛，後輪滑掉':'後輪鎖死';this.fall(wSide);this.event='crash';return}
+    const sl=Math.max(clamp(lo*3.2,0,.8),this.lockF||this.lockR?.75:0,this.spin?.65:0);this.slide=lerp(this.slide,sl,Math.min(1,dt*8));
+    const yT=this.lockR||this.spin?-wSide*Math.min(.38,(L>.12?.1:.03)+this.slipR*.7)*(L>.12?1:Math.sin(this.slipR*26)):0;this.yaw=lerp(this.yaw,yT,Math.min(1,dt*7));
+    /* --- 傾角與轉向 --- */
+    const a=clamp(want,-amax,amax),tl=Math.atan(a/G),lr=(2.6*sp.agile+1.1)/(1+v*.012);this.lean+=clamp((tl-this.lean)*7,-lr,lr)*dt;
+    this.alat=clamp(G*Math.tan(this.lean),-amax,amax);if(v>.3)this.h-=this.alat/Math.max(v,2.2)*dt;
+    /* --- 縱向 --- */
+    const cd=sp.power/Math.pow(sp.top/3.6,3)*.9,brakes=xF+xB+eb+m*G*.014;let Fx=xR-cd*v*v-(v>.5||thr>.05?m*G*Math.sin(slope):0);
+    let acc=Fx/m-(road?0:v*.16)-Math.abs(this.alat)*.03*(v>4?1:0)-(this.lockF||this.lockR?0:this.slide*1.2),nv=v+acc*dt;nv=Math.max(0,nv-brakes/m*dt);
+    this.ax=lerp(this.ax,(nv-v)/dt,Math.min(1,dt*20));this.v=nv;this.thr=thr;this.bf=bf;this.br=br;this.brk=Math.max(bf,br);
+    this.x+=Math.sin(this.h)*nv*dt;this.z+=Math.cos(this.h)*nv*dt;this.locate();
+    /* --- 路側碰撞 --- */
+    const sg=this.d>0?1:-1,t=T.side[sg>0?1:0][clamp(this.i,0,T.n-1)],lb=t===3?4.3:t?4.62:6.4,ad=Math.abs(this.d);this.scrape=Math.max(0,this.scrape-dt*3);this.off=ad>4.75;
+    if(ad>lb){const out=Math.sin(e)*dir*sg*this.v;T.pos(this.s,lb*sg,0,_t);this.x=_t.x;this.z=_t.z;this.d=lb*sg;
+      if(out>(t?5.2:7.5)*F.hit){this.why=t===1?'撞上擋土牆':t?'撞上護欄':'衝出路面';this.fall(sg*dir);this.event='crash';return}
+      if(out>0){this.h=hr+dir*sg*.045;this.v*=1-clamp(out*.05+.03,0,.4);this.scrape=1;this.lean*=.4;this.event='hit'}else if(t){this.v*=1-.35*dt;this.scrape=Math.max(this.scrape,.4)}}
+    if(this.s<4||this.s>T.len-4)this.v*=.9;
+    const p=T.pos(this.s,this.d,0,_t);let gy=p.y;if(ad>4.7)gy-=(ad-4.7)*.3;this.y=lerp(this.y,gy,Math.min(1,dt*30));this.slope=lerp(this.slope,slope,Math.min(1,dt*10));
+    const wheelie=Nf<W*.05&&this.ax>4&&v>3;this.pitch=lerp(this.pitch,wheelie?-.2:clamp(-this.axL*.0095,-.08,.1),Math.min(1,dt*(wheelie?3:9)))}
+  stepCrash(dt){const c=this.crash;c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);this.yaw=lerp(this.yaw,0,Math.min(1,dt*4));this.x+=Math.sin(c.h)*this.v*dt;this.z+=Math.cos(c.h)*this.v*dt;this.locate();const lim=4.4;
+    if(Math.abs(this.d)>lim){T.pos(this.s,lim*Math.sign(this.d),0,_t);this.x=_t.x;this.z=_t.z;this.d=lim*Math.sign(this.d);this.v*=.93}
+    this.lean=lerp(this.lean,c.side*1.42,Math.min(1,dt*7));this.pitch=lerp(this.pitch,0,Math.min(1,dt*5));this.thr=this.bf=this.br=this.brk=0;this.rpm=lerp(this.rpm,this.sp.idle,Math.min(1,dt*3));this.y=T.pos(this.s,this.d,0,_t).y+.06}
+  locate(){const q=T.project(this.x,this.z,this.i,this._o||(this._o={}));this.s=q.s;this.d=q.d;this.i=q.i}
+  fall(side){if(this.crash)return;this.crash={t:0,side:side||1,h:this.h};this.slide=0;this.scrape=1}
+}
+K.Phys=Phys;
+/* AI 駕駛：選單示範、獎牌參考時間、測試 */
+K.ai=function(p,skill=.8,lane=1.7){const sp=p.sp,dir=p.dir,v=p.v,L=5+v*.42,t=T.pos(clamp(p.s+dir*L,0,T.len),lane*dir,0,new THREE.Vector3());
+  let al=p.h-Math.atan2(t.x-p.x,t.z-p.z);al=Math.atan2(Math.sin(al),Math.cos(al));const a=v*v*2*Math.sin(al)/L;
+  const dv=T.allowed(p.s,dir,v,Math.min(Math.tan(sp.lean*Math.PI/180),sp.mu*.95)*G*skill,sp.brake*.55)-v;
+  const tl=p.opt.tcs?1:clamp(1.15-Math.abs(p.lean)*1.1,.2,1);
+  return{steer:clamp(a/Math.max(.5,p.acmd(v)),-1,1),thr:dv>0?clamp(dv*.5,0,tl):0,brk:dv<-.3?clamp(-dv*.25,0,.8):0}};
+})();
