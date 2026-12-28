@@ -11,7 +11,7 @@
 <div id="view"></div>
 
 <main id="menu" class="scr">
-  <header><div class="shield" aria-hidden="true">136</div><div><h1>跑山 136</h1><p>台中太平 — 赤崁頂 — 南投國姓</p></div><b id="wallet"></b></header>
+  <header><div class="shield" aria-hidden="true">136</div><div><h1>跑山 136</h1><p>台中太平 — 赤崁頂 — 南投國姓</p></div><button data-garage class="gbtn"><span>車庫</span><b id="wallet"></b></button></header>
   <section class="panel">
     <h2>路線</h2><div id="courses" class="list"></div><p id="cDesc" class="note"></p>
     <h2>機車</h2><div id="bikes" class="bikes"></div><div class="bd"><p id="bDesc" class="note"></p><div id="bBars" class="bars"></div></div>
@@ -45,6 +45,8 @@
 
 <div id="result" class="scr"><div class="card wide"><p id="rTitle"></p><div class="rt"><div id="rMedal" class="medal"></div><div><div id="rTime"></div><p id="rRank"></p></div></div><p id="rAsk"></p><p id="rBest"></p><p id="rMoney"></p><dl id="rStat"></dl><p id="rGold"></p><div class="row"><button id="rAgain" class="pri">再跑一趟</button><button id="rMenu">回選單</button></div></div></div>
 
+<div id="garage" class="scr"><section id="gbox"></section></div>
+
 <div id="settings" class="modal" role="dialog" aria-label="設定"><div id="sbox" class="card"></div></div>
 
 <div id="intro" class="modal" role="dialog" aria-labelledby="introT"><div class="card"><h2 id="introT">你想怎麼騎？</h2><p>之後可以在選單的「騎法」隨時更改，也能逐項自訂。</p><div id="introCards"></div></div></div>
@@ -59,6 +61,7 @@
 <script src="js/physics.js"></script>
 <script src="js/input.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/garage.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/traffic.js"></script>
 <script src="js/game.js"></script>

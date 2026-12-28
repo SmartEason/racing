@@ -70,7 +70,7 @@ W.init=function(sc,q,custom){scene=sc;W.setQuality(q,custom);
   geos.low={broad:treeGeo(1),bamboo:bambooGeo(1),palm:palmGeo(9.5,.11,5,2.5,.9,1),fern:palmGeo(4.6,.13,6,2.7,.55,1),banana:bananaGeo(1)};
   mats.roadStd=mats.road;mats.roadLam=L({map:mats.road.map});mats.road=Q.std?mats.roadStd:mats.roadLam;
   planSites();buildSky();buildFar();
-  W.sun=new THREE.DirectionalLight('#fff',3);W.sun.shadow.bias=-.0006;W.sun.shadow.normalBias=.06;scene.add(W.sun,W.sun.target);
+  W.sun=new THREE.DirectionalLight('#fff',3);W.sun.shadow.bias=-.00012;W.sun.shadow.normalBias=.05;scene.add(W.sun,W.sun.target);
   W.hemi=new THREE.HemisphereLight('#fff','#777',1);scene.add(W.hemi);
   buildCity();
 };

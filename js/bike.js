@@ -9,9 +9,9 @@ K.SPECS={
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function extr(pts,w,bev=.03,seg=3){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],0)),true,'catmullrom',.35).getPoints(pts.length*6),s=new THREE.Shape(c.map(p=>new THREE.Vector2(p.x,p.y)));const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,w-2*bev),bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:seg,curveSegments:8});g.translate(0,0,-(w-2*bev)/2);g.rotateY(-Math.PI/2);return g}
 function limb(a,b,r0,r1,mat,p){const d=b.clone().sub(a),L=d.length(),g=new THREE.CapsuleGeometry(1,1,5,10);const P=g.attributes.position;for(let i=0;i<P.count;i++){let y=P.getY(i),t=y>0?1:0;const r=lerp(r0,r1,t);P.setXYZ(i,P.getX(i)*r,t?L+(y-.5)*r:(y+.5)*r,P.getZ(i)*r)}g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.position.copy(a);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;p.add(m);return m}
-K.build=function(type,ghost){const sp=K.SPECS[type],root=new THREE.Group(),lean=new THREE.Group(),body=new THREE.Group();root.add(lean);lean.add(body);root.rotation.order='YXZ';
+K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group(),lean=new THREE.Group(),body=new THREE.Group();root.add(lean);lean.add(body);root.rotation.order='YXZ';
   const mk=(c,r=.4,m=.1,o={})=>{const q=W_fog(new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,envMap:World.env,envMapIntensity:.8,...o}));if(ghost){q.transparent=true;q.opacity=.32;q.depthWrite=false}return q};
-  const W_fog=World.fog;const paint=mk(sp.body,.24,.15),acc=mk(sp.acc,.3,.1),blk=mk('#15171a',.62,.1),met=mk('#8f959b',.32,.85),tire=mk('#111214',.92,0),disc=mk('#c4c8cc',.3,.9),glass=mk('#1a2630',.08,.3,{transparent:true,opacity:.55}),seat=mk('#1a1a1c',.85,0);
+  const W_fog=World.fog;const pt=skin.paint,hm=skin.helm,paint=mk(pt?pt.color:sp.body,pt?pt.rough:.24,pt?pt.metal:.15),acc=mk(sp.acc,.3,.1),blk=mk('#15171a',.62,.1),met=mk('#8f959b',.32,.85),tire=mk('#111214',.92,0),disc=mk('#c4c8cc',.3,.9),glass=mk('#1a2630',.08,.3,{transparent:true,opacity:.55}),seat=mk('#1a1a1c',.85,0);
   const add=(g,m,x=0,y=0,z=0,p=body)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.castShadow=!ghost;p.add(q);return q};
   const cyl=(a,b,r,m,p=body)=>limb(a,b,r,r,m,p);
   const sc=type==='scooter',sport=type==='sport',wr=sc?.255:.305,tw=sc?.055:sport?.07:.062,fz=sc?.66:.72,rz=sc?-.62:-.68;
@@ -61,9 +61,9 @@ K.build=function(type,ghost){const sp=K.SPECS[type],root=new THREE.Group(),lean=
     }
   // 把手、後照鏡、車牌
   for(const x of[-1,1]){const h=J.hand,a=V(x*h.x*.2,h.y-headP.y-.01,h.z-headP.z+.06);limb(a,V(x*h.x*1.12,h.y-headP.y,h.z-headP.z),.013,.018,blk,steer);if(!ghost){const m=V(x*(h.x*.95+.03),h.y-headP.y+(sport?.2:.24),h.z-headP.z+(sport?.24:.05));limb(V(x*h.x*.75,h.y-headP.y,h.z-headP.z+.02),m,.007,.007,blk,steer);const q=add(new THREE.SphereGeometry(.06,12,8),blk,m.x,m.y,m.z,steer);q.scale.set(1.3,.8,.35)}}
-  if(!ghost){const p=new THREE.Mesh(new THREE.PlaneGeometry(.23,.115),World.fog(new THREE.MeshLambertMaterial({map:Tex.plate(...sp.plate),emissive:'#222'})));p.position.set(0,sc?.56:.63,sc?-.93:-.995);p.rotation.set(.25,Math.PI,0,'YXZ');body.add(p)}
+  if(!ghost){const p=new THREE.Mesh(new THREE.PlaneGeometry(.23,.115),World.fog(new THREE.MeshLambertMaterial({map:Tex.plate(skin.plate||sp.plate[0],sp.plate[1],sp.plate[2]),emissive:'#222'})));p.position.set(0,sc?.56:.63,sc?-.93:-.995);p.rotation.set(.25,Math.PI,0,'YXZ');body.add(p)}
   // 騎士
-  const rider=new THREE.Group();body.add(rider);const jac=mk(type==='scooter'?'#2f3b4a':type==='street'?'#23262b':'#b71f24',.6,.05),jac2=mk(type==='sport'?'#efefec':'#d9a528',.55,.05),pant=mk('#1d2026',.75,0),glove=mk('#0f1012',.7,0),helm=mk(type==='sport'?'#f2f2ef':type==='street'?'#e0762a':'#f2f2ef',.16,.1),visor=mk('#0a0d12',.05,.6);
+  const rider=new THREE.Group();body.add(rider);const jac=mk(type==='scooter'?'#2f3b4a':type==='street'?'#23262b':'#b71f24',.6,.05),jac2=mk(type==='sport'?'#efefec':'#d9a528',.55,.05),pant=mk('#1d2026',.75,0),glove=mk('#0f1012',.7,0),helm=mk(hm?hm.color:type==='street'?'#e0762a':'#f2f2ef',hm?hm.rough:.16,hm?hm.metal:.1),visor=mk('#0a0d12',.05,.6);
   const up=new THREE.Group();up.position.copy(J.hip);rider.add(up);const L=p=>p.clone().sub(J.hip);
   const chest=L(J.chest);limb(V(0,.02,0),chest,.155,.185,jac,up).scale.set(1.12,1,.86);
   const strip=limb(V(0,.1,-.03).lerp(chest,.35),chest.clone().add(V(0,-.02,-.05)),.1,.135,jac2,up);strip.scale.set(.85,1,1.16);

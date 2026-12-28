@@ -17,6 +17,7 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門、煞車�
 | `js/bike.js` | 三台車的規格（`SPECS`）、模型、騎士姿態 |
 | `js/physics.js` | 前後輪抓地力、煞車、檔位、摔車、AI。改動會影響秒數時，把 `VER` 加一讓舊紀錄失效 |
 | `js/input.js` | 按鍵對應、漸進力道、手把、觸控 |
+| `js/garage.js` | 車庫：買車價格（`BIKES`）、改裝效果與價格（`UP`、`LV`）、塗裝與安全帽 |
 | `js/settings.js` | 騎法／按鍵／畫質設定視窗、三種騎法的內容（`PRESETS`） |
 | `js/world.js` | 天色（`TIMES`）、地形、植被、護欄、標誌、建物、地標 |
 | `js/traffic.js` | 車流 |

@@ -8,7 +8,7 @@ const FALL={loose:{slip:Infinity,hit:1.5},std:{slip:.5,hit:1},strict:{slip:.28,h
 const TQ=[[0,.32],[.2,.55],[.4,.84],[.6,1.03],[.78,1.1],[.92,1.03],[1,.93],[1.04,0]];
 const tq=r=>{if(r<=0)return TQ[0][1];for(let i=1;i<TQ.length;i++)if(r<TQ[i][0]){const a=TQ[i-1],b=TQ[i];return lerp(a[1],b[1],(r-a[0])/(b[0]-a[0]))}return 0};
 class Phys{
-  constructor(type,s,dir,opt){this.sp=K.SPECS[type];this.dir=dir;this.opt={assist:0,ab:false,gear:'auto',abs:true,tcs:true,fall:'std',...opt};this.reset(s)}
+  constructor(type,s,dir,opt){this.sp=opt?.spec||K.SPECS[type];this.dir=dir;this.opt={assist:0,ab:false,gear:'auto',abs:true,tcs:true,fall:'std',...opt};this.reset(s)}
   reset(s){const p=T.at(s,{}),d=1.85*this.dir,q=T.pos(s,d,0,new THREE.Vector3());
     this.v=0;this.lean=0;this.steer=0;this.h=p.h+(this.dir<0?Math.PI:0);this.x=q.x;this.y=q.y;this.z=q.z;this.s=s;this.d=d;this.i=p.i;this.slope=Math.atan(p.g*this.dir);
     this.pitch=0;this.yaw=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
@@ -49,7 +49,7 @@ class Phys{
     const roomF=Math.sqrt(Math.max(.03*cf*cf,cf*cf-fyF*fyF)),roomR=Math.sqrt(Math.max(.03*cr*cr,cr*cr-fyR*fyR));
     // 加速時荷重會壓到後輪，判斷空轉要用轉移後的抓地力（直線猛補油是翹孤輪，不是打滑）
     const NrD=clamp(W*(1-sp.wf)+(Fd+m*G*Math.sin(slope))*sp.hl,W*.3,W*.98),roomD=mu*NrD*Math.sqrt(Math.max(.03,1-Math.pow(lat/(mu*W),2)));
-    if(o.abs){const l=cf*.88;if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
+    if(o.abs){const l=cf*(sp.absk||.88);if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
     else{this.lockF=mv&&(this.lockF?xF>roomF*.8:xF>roomF);this.lockR=mv&&(this.lockR?xB>roomR*.8:xB>roomR);xF=Math.min(xF,cf);xB=Math.min(xB,cr)}
     if(this.lockF){xF=Math.min(xF,cf*.72);latF=cf*.2}else latF=Math.sqrt(Math.max(0,cf*cf-xF*xF));
     let xR=Fd;this.spin=false;
