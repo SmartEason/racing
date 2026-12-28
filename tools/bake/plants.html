@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>植物烘焙</title><style>body{background:#456;color:#fff;font:14px sans-serif}canvas{max-width:30%;margin:4px;background:#789}</style><div id="o"></div>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+<script type="module">
+/* 把高面數植物模型從側面拍成去背貼圖（顏色、法線），輸出到伺服器 */
+import * as T from 'three';import{GLTFLoader}from'/three/examples/jsm/loaders/GLTFLoader.js';
+const R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.outputColorSpace=T.LinearSRGBColorSpace;const L=new GLTFLoader();const cache={};
+const load=async n=>cache[n]||(cache[n]=(await L.loadAsync(`/mod/${n}/${n}.gltf`)).scene);
+const mat=(m,c,keep,opt)=>new T.ShaderMaterial({side:T.DoubleSide,uniforms:{t:{value:m.map},c:{value:c},k:{value:keep?1:0},z:{value:new T.Vector2(-1,1)},cl:{value:opt.clip||new T.Vector4(0,0,0,1e6)}},vertexShader:'varying vec2 u;varying vec3 n,w,v;void main(){u=uv;n=normalize(normalMatrix*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 e=viewMatrix*q;v=e.xyz;gl_Position=projectionMatrix*e;}',
+ fragmentShader:`varying vec2 u;varying vec3 n,w,v;uniform sampler2D t;uniform float c,k;uniform vec2 z;uniform vec4 cl;
+ void main(){vec4 a=texture2D(t,u);vec3 g=pow(a.rgb,vec3(1./2.2));if(k>.5&&max(g.r,max(g.g,g.b))<.13)discard;vec3 d=w-cl.xyz;float an=atan(d.y,d.x);if(length(d.xy)>cl.w*(.86+.08*sin(an*5.+1.)+.06*sin(an*11.)))discard;
+ if(c<.5){float q=clamp((v.z-z.x)/(z.y-z.x),0.,1.);gl_FragColor=vec4(g*mix(.42,1.08,pow(q,.8)),1.);}else{vec3 m=normalize(n);if(!gl_FrontFacing)m=-m;gl_FragColor=vec4(m*.5+.5,1.);}}`});
+window.bake=async(name,file,o={})=>{const g=await load(name),S=new T.Scene(),box=new T.Box3(),old=[];const G=o.make?o.make(g):g;S.add(G);G.updateMatrixWorld(true);G.traverse(q=>{if(q.isMesh)q.visible=!o.only||o.only(q)});box.setFromObject(G);const C=box.getCenter(new T.Vector3()),D=box.getSize(new T.Vector3());
+ const cx=o.cx??C.x,cy=o.cy??C.y,w=o.w??Math.max(D.x,o.sq?D.y:0)*1.02,h=o.h??(o.sq?w:D.y*1.02),far=D.length()*2;const cam=new T.OrthographicCamera(-w/2,w/2,h/2,-h/2,.01,far*2);
+ if(o.top){cam.position.set(cx,box.max.y+far*.5,C.z);cam.up.set(0,0,-1);cam.lookAt(cx,C.y,C.z)}else{const a=o.ang||0;cam.position.set(cx+Math.sin(a)*far*.5,(o.cy??(o.base?box.min.y+h/2:cy))+(o.tilt||0)*far*.5,C.z+Math.cos(a)*far*.5);cam.lookAt(cx,o.cy??(o.base?box.min.y+h/2:cy),C.z)}cam.updateMatrixWorld();
+ const W=o.W||1024,H=Math.round(W*h/w);R.setSize(W,H,false);const vb=box.clone().applyMatrix4(cam.matrixWorldInverse);
+ for(const c of[0,1]){G.traverse(q=>{if(!q.isMesh)return;old.push([q,q.userData.m||q.material]);q.userData.m=q.userData.m||q.material;const m=Array.isArray(q.userData.m)?q.userData.m[0]:q.userData.m;q.material=mat(m,c,m.transparent||o.key,o);q.material.uniforms.z.value.set(o.zr?o.zr[0]:vb.min.z,o.zr?o.zr[1]:vb.max.z)});R.setClearColor(0,0);R.clear();R.render(S,cam);const b=await new Promise(r=>R.domElement.toBlob(r,'image/png'));await fetch('/save/'+file+(c?'_nn':'_cc')+'.png',{method:'POST',body:b});if(!c){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();const k=document.createElement('canvas');k.width=300;k.height=300*H/W;k.getContext('2d').drawImage(i,0,0,300,300*H/W);document.getElementById('o').append(k)}}
+ for(const[q,m]of old)q.material=m;S.remove(G);return{file,size:[W,H],box:[D.x,D.y,D.z].map(v=>+v.toFixed(2)),wh:[+w.toFixed(3),+h.toFixed(3)]}};
+window.T=T;window.load=load;window.ready=1;
+</script>

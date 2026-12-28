@@ -17,7 +17,7 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車�
 | 檔案 | 內容 |
 | --- | --- |
 | `js/game.js` | 流程、路線清單、獎金（`PAY`）與壓線判定、鏡頭、HUD、選單 |
-| `js/bike.js` | 三台車的規格（`SPECS`；覺得推頭就加大 `lat`、傾角不夠就加大 `lean`）、模型、騎士姿態、摔車時飛出去的騎士 |
+| `js/bike.js` | 三台車的規格（`SPECS`；覺得推頭就加大 `lat`、傾角不夠就加大 `lean`）、曲面放樣工具（`surf`）、三台車與騎士模型、騎士姿態、摔車時飛出去的騎士 |
 | `js/physics.js` | 前後輪抓地力、煞車、檔位、摔車、AI。改動會影響秒數時，把 `VER` 加一讓舊紀錄失效 |
 | `js/input.js` | 按鍵對應、漸進力道（半力煞車是 `HALF_BRAKE`）、手把、觸控 |
 | `js/garage.js` | 車庫：買車價格（`BIKES`）、改裝效果與價格（`UP`、`LV`）、塗裝與安全帽 |
@@ -26,8 +26,12 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車�
 | `js/traffic.js` | 車流：看到玩家或倒地的人會煞停、碰撞後停車、讓道 |
 | `js/track.js` | 路線與高程解碼、曲率、彎道分析 |
 | `js/textures.js`、`js/audio.js` | 程式產生的貼圖與音效 |
+| `js/assets.js` | 實拍材質、植物、天空與騎士（自動產生）。「順暢」畫質不會載入 |
 | `tools/serve.py` | 開發用本機伺服器（不快取） |
-| `tools/simtest.js`、`devtest.js`、`npctest.js`、`bench.js` | 在主控台載入的物理、操作、車流與效能測試 |
+| `tools/simtest.js`、`devtest.js`、`npctest.js`、`bench.js`、`live.js`、`shots.js` | 在主控台載入的物理、操作、車流、效能測試，以及多角度外觀拼圖（`sheet`） |
+| `tools/make_materials.py`、`make_plants.py`、`make_sky.py`、`tools/bake/`、`build_assets.py` | 把下載的免費素材轉成 `js/assets.js` |
 | `tools/build_data.py` | 由 `data/` 重建 `js/data136.js` |
+
+素材來源與授權見 [CREDITS.md](CREDITS.md)。
 
 路線資料 © OpenStreetMap contributors（ODbL）。高程取自 Terrain Tiles（AWS Open Data）。3D 引擎 three.js r160（MIT）。
