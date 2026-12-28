@@ -1,7 +1,7 @@
 /* 輸入：按鍵綁定、漸進力道、半力鍵、手把、觸控 → 類比值 */
 (function(){
 const I=window.Input={};
-I.ACTIONS=[['gas','油門','KeyW'],['brake','煞車','KeyS'],['rear','後煞（分開時）',''],['left','向左傾','KeyA'],['right','向右傾','KeyD'],['half','半力（按住）','Space'],['up','進檔','ArrowUp'],['down','退檔','ArrowDown'],['cam','切換視角','KeyC'],['reset','扶車','KeyR'],['horn','喇叭','KeyH'],['flash','閃大燈','KeyF'],['mute','音效開關','KeyM']];
+I.ACTIONS=[['gas','油門','KeyW'],['brake','煞車','KeyS'],['rear','後煞（分開時）',''],['left','向左傾','KeyA'],['right','向右傾','KeyD'],['half','半力（按住）','Space'],['up','進檔','ArrowUp'],['down','退檔','ArrowDown'],['cam','切換視角','KeyC'],['reset','扶車','KeyR'],['horn','喇叭','KeyH'],['flash','閃大燈','KeyF'],['light','大燈切換','KeyL'],['mute','音效開關','KeyM']];
 I.defaults=()=>Object.fromEntries(I.ACTIONS.map(a=>[a[0],a[2]]));
 I.map=I.defaults();
 /* 讀取存檔的按鍵；新增的動作若和玩家自訂的鍵衝突，就先留空 */
