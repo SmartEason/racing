@@ -17,15 +17,38 @@ function model(k,r){const g=new THREE.Group(),B=new World.Batch(),M=World.M4,P=W
 X.init=sc=>{scene=sc};
 X.clear=()=>{for(const c of X.list)kill(c);X.list=[]};
 function kill(c){scene.remove(c.g);c.g.traverse(q=>{if(q.isMesh)q.geometry.dispose()})}
-X.update=function(p,dt,range,level){const dir=p.dir;
+/* 方向燈／雙黃燈：四個角的小光點 */
+const sig={};function lamps(k,g){if(k==='cyclist')return null;sig.m=sig.m||new THREE.SpriteMaterial({map:World.mats.lampG.map,color:'#ff9a1a',blending:THREE.AdditiveBlending,depthWrite:false});const{L,W}=KIND[k],o=[];
+  for(const x of[-1,1])for(const z of[-1,1]){const s=new THREE.Sprite(sig.m);s.position.set(x*W*.44,k==='moped'?.75:.8,z*(L/2+.06));s.scale.setScalar(k==='moped'?.45:.75);s.visible=false;s.userData.r=x<0;g.add(s);o.push(s)}return o}
+/* 喇叭或閃大燈：前方 60 公尺內的同向車，隔一下才反應過來並靠邊 */
+X.signal=p=>{let n=0;for(const c of X.list){const g=(c.s-p.s)*p.dir;if(c.dir===p.dir&&g>0&&g<60&&!c.stop){if(!c.yield)c.react=.35+Math.random()*.6;c.yield=9;n++}}return n};
+/* 同向慢車擋在前面（給提示用） */
+X.blocked=p=>X.list.some(c=>{const g=(c.s-p.s)*p.dir;return c.dir===p.dir&&!c.yield&&!c.stop&&g>2&&g<22&&c.v<p.v+2});
+/* 前方 gap 公尺處有個以 ov 移動的障礙（沿該車行進方向，負值＝迎面而來）時，最多能開多快 */
+const safe=(gap,ov,v)=>ov>0?Math.sqrt(ov*ov+9*Math.max(0,gap-2.5)):Math.sqrt(10*Math.max(0,gap*v/(v-ov+.01)-2));
+/* obs：路上的人或倒地的車 [{s,d,v}]，v 為沿里程增加方向的速度 */
+X.update=function(p,dt,range,level,obs=[]){const dir=p.dir;clock+=dt;const blink=clock%.8<.42;
   const want=X.on?level:0;
-  if(X.list.length<want&&Math.random()<dt*1.6){const on=Math.random()<.68,k=POOL[Math.random()*POOL.length|0];const s=p.s+dir*(230+Math.random()*190);const cd=on?-dir:dir;if(s>range[0]&&s<range[1]&&!X.list.some(c=>Math.abs(c.s-s)<28)){const g=model(k,Math.random());g.rotation.order='YXZ';scene.add(g);X.list.push({k,g,s,dir:cd,d:1.9*cd,v:KIND[k].v,...{L:KIND[k].L,W:KIND[k].W},o:{}})}}
-  for(let i=X.list.length-1;i>=0;i--){const c=X.list[i];T.at(c.s,c.o);const up=c.o.g*c.dir;let v=KIND[c.k].v*(c.k==='cyclist'?clamp(1-up*7,.62,2):1);v=Math.min(v,T.allowed(c.s,c.dir,c.v,3.2,2.5));
-    const rel=(p.s-c.s)*c.dir;if(c.dir===dir&&rel<0&&rel>-42)c.pull=1;else if(rel>8)c.pull=0;
-    for(const q of X.list)if(q!==c&&q.dir===c.dir){const g=(q.s-c.s)*c.dir;if(g>0&&g<12)v=Math.min(v,q.v*.9)}
-    c.v=lerp(c.v,v,Math.min(1,dt*2));c.s+=c.v*c.dir*dt;const small=c.W<1;c.d=lerp(c.d,(small?2.9:c.pull?2.75:1.95)*c.dir,Math.min(1,dt*1.1));
-    T.pos(c.s,c.d,0,_v);c.g.position.copy(_v);c.g.rotation.set(-Math.atan(up),c.o.h+(c.dir<0?Math.PI:0),small?clamp(-c.o.k*c.dir*c.v*c.v/9.8,-.4,.4)*-1*-1:0);
+  if(X.list.length<want&&Math.random()<dt*1.6){const on=Math.random()<.68,k=POOL[Math.random()*POOL.length|0];const s=p.s+dir*(230+Math.random()*190);const cd=on?-dir:dir;if(s>range[0]&&s<range[1]&&!X.list.some(c=>Math.abs(c.s-s)<28)){const g=model(k,Math.random());g.rotation.order='YXZ';scene.add(g);X.list.push({k,g,s,dir:cd,d:1.9*cd,v:KIND[k].v,L:KIND[k].L,W:KIND[k].W,o:{},lamp:lamps(k,g),stop:0,yield:0,react:0,hitT:0})}}
+  for(let i=X.list.length-1;i>=0;i--){const c=X.list[i];T.at(c.s,c.o);const up=c.o.g*c.dir,small=c.W<1;let v=KIND[c.k].v*(c.k==='cyclist'?clamp(1-up*7,.62,2):1),B=4;v=Math.min(v,T.allowed(c.s,c.dir,c.v,3.2,2.5));
+    c.hitT=Math.max(0,c.hitT-dt);if(c.react>0)c.react-=dt;else if(c.yield>0){c.yield-=dt;if((p.s-c.s)*c.dir>8)c.yield=0;v*=.62}
+    // 會擋到自己的東西：玩家、摔在地上的人、前車
+    const see=(s,d,vs,len,m)=>{const g=(s-c.s)*c.dir-c.L/2-len;if(g<-1.2||g>75||Math.abs(d-c.d)>c.W/2+m)return;const q=safe(g,vs*c.dir,c.v);if(q<v){v=q;B=9}};
+    see(p.s,p.d,p.v*dir,.9,1.05);for(const o of obs)see(o.s,o.d,o.v,.9,.95);
+    for(const q of X.list)if(q!==c&&(q.dir===c.dir||q.stop))see(q.s,q.d,q.v*q.dir,q.L/2,q.W/2+.1);
+    if(c.stop){v=0;B=9;if(c.stop<99&&(c.stop-=dt)<=0){c.stop=0;c.yield=9;c.react=0}}
+    c.v=Math.max(0,c.v+clamp(v-c.v,-B*dt,2.2*dt));c.s+=c.v*c.dir*dt;
+    const side=c.yield>0&&c.react<=0||c.stop?(small?3.7:3.15):small?2.9:1.95;c.d=lerp(c.d,side*c.dir,Math.min(1,dt*1.3*Math.min(1,c.v/4)));
+    if(c.lamp){const y=c.yield>0&&c.react<=0;for(const s of c.lamp)s.visible=blink&&(c.stop>0||y&&s.userData.r)}
+    T.pos(c.s,c.d,0,_v);c.g.position.copy(_v);c.g.rotation.set(-Math.atan(up),c.o.h+(c.dir<0?Math.PI:0),small?clamp(-c.o.k*c.dir*c.v*c.v/9.8,-.4,.4):0);
     if((c.s-p.s)*dir<-90||Math.abs(c.s-p.s)>480||c.s<6||c.s>T.len-6){kill(c);X.list.splice(i,1)}}};
-/* 碰撞：回傳 {hit,rel,c} 或 null */
-X.check=function(p){for(const c of X.list){if(Math.abs(c.s-p.s)<c.L/2+.85&&Math.abs(c.d-p.d)<c.W/2+.3)return{hit:1,rel:Math.abs(p.v-(c.dir===p.dir?1:-1)*c.v),c}}return null};
+let clock=0;
+/* 碰撞：回傳 {rel,c,first} 或 null */
+X.check=function(p){for(const c of X.list){if(Math.abs(c.s-p.s)<c.L/2+.85&&Math.abs(c.d-p.d)<c.W/2+.3){const first=c.hitT<=0;c.hitT=.8;return{first,rel:Math.abs(p.v-(c.dir===p.dir?1:-1)*c.v),c}}}return null};
+/* 碰撞後停車：對向車停在原地；同向車停幾秒再靠邊開走，免得堵住車道 */
+X.halt=(c,p,hard)=>{c.stop=Math.max(c.stop,hard?c.dir===p.dir?7:99:3)};
+/* 騎士飛過車子上方時，腳下車頂的高度 */
+X.top=o=>{for(const c of X.list)if(c.W>1&&Math.abs(c.s-o.s)<c.L/2+.25&&Math.abs(c.d-o.d)<c.W/2+.25)return Math.abs(c.s-o.s)<c.L*.3?1.45:1;return 0};
+/* 扶車位置：往後退到車道上前後都沒車的地方 */
+X.clearS=(s,dir)=>{const d=1.85*dir;for(let n=0;n<12;n++){const c=X.list.find(c=>Math.abs(c.d-d)<c.W/2+.6&&(c.s-s)*dir>-(c.L/2+1.5)&&(c.s-s)*dir<c.L/2+4);if(!c)break;s=c.s-dir*(c.L/2+4.2)}return clamp(s,8,T.len-8)};
 })();

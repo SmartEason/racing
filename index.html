@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>跑山 136</title>
 <meta name="claude:search" content="3D 機車跑山網頁遊戲，賽道取自台中太平到南投國姓的縣道 136 真實路線與地形。玩家選路線、機車與天色，用鍵盤、手把或觸控壓車過彎，計時、賺獎金並與自己的幽靈車比快。Motorcycle mountain road racing game, Taiwan Route 136.">
-<link rel="stylesheet" href="style.css?v=60874f20">
+<link rel="stylesheet" href="style.css?v=f23ed525">
 </head>
 <body>
 <div id="view"></div>
@@ -35,8 +35,8 @@
   <div id="cd"></div><div id="pop" class="pop"></div>
   <canvas id="prof" aria-label="海拔進度"></canvas>
   <div class="lean"><svg viewBox="-60 -62 120 70"><path d="M-50 0A50 50 0 0 1 50 0" class="arc"/><path d="M-36.7 -34A50 50 0 0 0 -50 0M36.7 -34A50 50 0 0 1 50 0" class="arc hot"/><g id="leanN"><path d="M0 4V-44" /><circle r="5"/></g></svg><b id="leanV">0°</b></div>
-  <div class="dash"><div class="ped" aria-hidden="true"><i class="b"><u id="pgB"></u></i><i class="b"><u id="pgR"></u></i><i><u id="pgT"></u></i></div><div class="g" id="gear">1</div><div class="sp"><b id="spd">0</b><span>km/h</span></div><div class="rb"><i id="rpm"></i></div></div>
-  <div class="tools"><button id="bCam" aria-label="切換視角">視角</button><button id="bPause" aria-label="暫停">暫停</button></div>
+  <div class="dash"><div class="ped" aria-hidden="true"><i class="b"><u id="pgB"></u></i><i class="b"><u id="pgR"></u></i><i><u id="pgT"></u></i></div><svg id="beam" viewBox="0 0 32 24" aria-hidden="true"><path d="M17 3c10 0 13 5 13 9s-3 9-13 9c-2-3-2-15 0-18z"/><path d="M12 5H2M12 10H2M12 15H2M12 20H2"/></svg><div class="g" id="gear">1</div><div class="sp"><b id="spd">0</b><span>km/h</span></div><div class="rb"><i id="rpm"></i></div></div>
+  <div class="tools"><button id="bCam" aria-label="切換視角">視角</button><button id="bHorn">喇叭</button><button id="bPause" aria-label="暫停">暫停</button></div>
   <div id="aids"></div>
   <div class="touch"><p><button id="tD" aria-label="退檔">退檔</button><button id="tU" aria-label="進檔">進檔</button></p><div><button id="tL" aria-label="左壓車">◀</button><button id="tR" aria-label="右壓車">▶</button></div><div><button id="tB">煞車</button><button id="tG">油門</button></div></div>
 </div>
@@ -56,14 +56,14 @@
 <script src="js/data136.js?v=6736b922"></script>
 <script src="js/track.js?v=0af318ee"></script>
 <script src="js/textures.js?v=77e0bba8"></script>
-<script src="js/world.js?v=71d39826"></script>
-<script src="js/bike.js?v=b02ee807"></script>
-<script src="js/physics.js?v=8b2a2218"></script>
-<script src="js/input.js?v=d5a69451"></script>
+<script src="js/world.js?v=569ef4b5"></script>
+<script src="js/bike.js?v=e58aa84b"></script>
+<script src="js/physics.js?v=7e71475e"></script>
+<script src="js/input.js?v=d1cafcdf"></script>
 <script src="js/settings.js?v=6a15b26c"></script>
 <script src="js/garage.js?v=d792b07d"></script>
-<script src="js/audio.js?v=a4caccde"></script>
-<script src="js/traffic.js?v=4632c0c6"></script>
-<script src="js/game.js?v=43ae3a54"></script>
+<script src="js/audio.js?v=6ac66b4b"></script>
+<script src="js/traffic.js?v=da0aa056"></script>
+<script src="js/game.js?v=18769cfd"></script>
 </body>
 </html>

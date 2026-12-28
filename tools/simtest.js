@@ -12,3 +12,6 @@ window.leanTest=(b,opt,steer,inp,v0,sec=2)=>{const S=1/120;const p=new Bike.Phys
  /* 在空曠平面測：暫時關掉路側碰撞與投影 */const loc=p.locate;p.locate=function(){this.s=S0;this.d=0;this.i=Math.round(S0/3)};
  for(let i=0;i<120;i++){p.step({thr:0,brk:0,steer},S);p.v=vt}const l0=Math.abs(p.lean)*57.3,g0=Math.abs(p.alat)/9.81;let mn=9,mx=0,ph=0;while(t<sec&&!p.crash&&p.v>2){p.step({steer,...inp(t)},S);t+=S;mn=Math.min(mn,Math.abs(p.alat)/9.81);mx=Math.max(mx,p.slide)}
  return`${b} 傾${l0.toFixed(0)}° ${g0.toFixed(2)}g → 最低${mn.toFixed(2)}g 滑${mx.toFixed(2)} ${p.crash?'摔('+t.toFixed(2)+'s):'+p.why:'沒摔 末速'+Math.round(p.v*3.6)}`};
+
+/* 推頭測試：固定時速全傾，再加煞車；回傳煞車 0.4 秒後的過彎 g 佔滑行時的比例，以及減速 g */
+window.pushTest=(b,opt,brk,v0=50)=>{const S=1/120,p=new Bike.Phys(b,S0,1,opt);p.v=v0/3.6;p.locate=function(){this.s=S0;this.d=0;this.i=Math.round(S0/3)};const vt=p.v;for(let i=0;i<120;i++){p.step({thr:0,brk:0,steer:1},S);p.v=vt}const g0=Math.abs(p.alat),r0=vt*vt/g0;for(let i=0;i<48;i++)p.step({thr:0,brk,steer:1},S);return`${b} 煞${brk} 保留${Math.round(Math.abs(p.alat)/g0*100)}% 減速${(-p.ax/9.81).toFixed(2)}g 半徑${r0.toFixed(1)}m ${p.crash?p.why:''}`};

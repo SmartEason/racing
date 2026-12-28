@@ -9,24 +9,24 @@
 
 ## 操作（都能在「按鍵設定」改）
 
-W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門、煞車、傾車都只出一半）、↑／↓ 進退檔（手排時）、C 視角、R 扶車、H 喇叭、Esc 暫停。
+W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車出一半、煞車約三成）、↑／↓ 進退檔（手排時）、C 視角、R 扶車、H 喇叭、F 閃大燈、Esc 暫停。前車只有聽到喇叭或看到閃燈才會靠邊讓道。
 
 ## 檔案
 
 | 檔案 | 內容 |
 | --- | --- |
 | `js/game.js` | 流程、路線清單、獎金（`PAY`）與壓線判定、鏡頭、HUD、選單 |
-| `js/bike.js` | 三台車的規格（`SPECS`）、模型、騎士姿態 |
+| `js/bike.js` | 三台車的規格（`SPECS`；覺得推頭就加大 `lat`、傾角不夠就加大 `lean`）、模型、騎士姿態、摔車時飛出去的騎士 |
 | `js/physics.js` | 前後輪抓地力、煞車、檔位、摔車、AI。改動會影響秒數時，把 `VER` 加一讓舊紀錄失效 |
-| `js/input.js` | 按鍵對應、漸進力道、手把、觸控 |
+| `js/input.js` | 按鍵對應、漸進力道（半力煞車是 `HALF_BRAKE`）、手把、觸控 |
 | `js/garage.js` | 車庫：買車價格（`BIKES`）、改裝效果與價格（`UP`、`LV`）、塗裝與安全帽 |
 | `js/settings.js` | 騎法／按鍵／畫質設定視窗、三種騎法的內容（`PRESETS`） |
 | `js/world.js` | 天色（`TIMES`）、地形、植被、護欄、標誌、建物、地標 |
-| `js/traffic.js` | 車流 |
+| `js/traffic.js` | 車流：看到玩家或倒地的人會煞停、碰撞後停車、讓道 |
 | `js/track.js` | 路線與高程解碼、曲率、彎道分析 |
 | `js/textures.js`、`js/audio.js` | 程式產生的貼圖與音效 |
 | `tools/serve.py` | 開發用本機伺服器（不快取） |
-| `tools/simtest.js`、`tools/devtest.js` | 在主控台載入的物理與操作測試 |
+| `tools/simtest.js`、`devtest.js`、`npctest.js`、`bench.js` | 在主控台載入的物理、操作、車流與效能測試 |
 | `tools/build_data.py` | 由 `data/` 重建 `js/data136.js` |
 
 路線資料 © OpenStreetMap contributors（ODbL）。高程取自 Terrain Tiles（AWS Open Data）。3D 引擎 three.js r160（MIT）。

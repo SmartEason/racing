@@ -13,6 +13,7 @@ A.set=function(p,active){if(!c)return;const t=c.currentTime,S=(q,v,k=.04)=>q.set
 const blip=(f,d,t='sine',v=.2,to)=>{if(!c)return;const o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(m);o.start();o.stop(n+d)};
 A.beep=go=>blip(go?1050:620,go?.55:.18,'square',.1);A.good=n=>{blip(660+n*110,.12,'triangle',.16);setTimeout(()=>blip(990+n*110,.2,'triangle',.14),80)};A.bad=()=>blip(200,.25,'sawtooth',.12,110);
 A.horn=()=>{blip(415,.4,'square',.11);blip(520,.4,'square',.09)};
+A.tick=()=>{blip(1900,.03,'square',.05);setTimeout(()=>blip(1500,.03,'square',.05),240)};
 A.crash=()=>{if(!c)return;const s=c.createBufferSource(),g=c.createGain(),b=c.createBiquadFilter(),n=c.currentTime;s.buffer=noiseBuf();b.type='lowpass';b.frequency.setValueAtTime(3800,n);b.frequency.exponentialRampToValueAtTime(200,n+1.1);g.gain.setValueAtTime(.7,n);g.gain.exponentialRampToValueAtTime(.001,n+1.2);s.connect(b);b.connect(g);g.connect(m);s.start();s.stop(n+1.3);blip(90,.5,'sine',.6,35)};
 A.toggle=()=>{A.on=!A.on;if(m)m.gain.value=A.on?.55:0;return A.on};
 })();

@@ -127,6 +127,7 @@ header p{color:var(--dim)}
 .gbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gbar span{flex:1}.gbar button{padding:10px 14px}.gbar input{flex:1;min-width:120px;font:700 20px var(--num);letter-spacing:.05em;padding:8px 12px;border-radius:7px;border:2px solid rgba(244,243,238,.4);background:#101113;color:var(--paper);user-select:text;-webkit-user-select:text}.gbar input:focus{outline:none;border-color:var(--line)}
 @media (max-width:759px){#gbox{top:36%;width:100%;padding:12px 16px;gap:6px}#gbox h2{font-size:22px}.gw{font-size:20px}#gbox .bikes button{padding:5px}.gbtn{padding:6px 10px;font-size:14px}}
 @media (max-height:480px) and (min-width:560px){#gbox{top:0;width:58%;padding:8px 14px;gap:4px}#gbox h2{font-size:20px}#gbox .bikes button{padding:3px;display:flex;justify-content:center;gap:8px;align-items:center}#gbox .bikes b{display:none}#gbox .bikes span{white-space:nowrap;font-size:11px}#gbox .bikes .plate{font-size:13px;padding:5px 6px}#gbox .srow{grid-template-columns:1fr 1fr}#gbox .srow small{display:none}.gbtn{padding:4px 12px;font-size:14px;display:flex;gap:8px}}
+#beam{position:absolute;right:0;bottom:calc(100% + 10px);width:32px;height:24px;fill:none;stroke:var(--paper);stroke-width:2.4;stroke-linecap:round;opacity:.22}#beam.on{stroke:#4db4ff;fill:#4db4ff;opacity:1}
 </style>
 </head>
 <body>
@@ -157,8 +158,8 @@ header p{color:var(--dim)}
   <div id="cd"></div><div id="pop" class="pop"></div>
   <canvas id="prof" aria-label="海拔進度"></canvas>
   <div class="lean"><svg viewBox="-60 -62 120 70"><path d="M-50 0A50 50 0 0 1 50 0" class="arc"/><path d="M-36.7 -34A50 50 0 0 0 -50 0M36.7 -34A50 50 0 0 1 50 0" class="arc hot"/><g id="leanN"><path d="M0 4V-44" /><circle r="5"/></g></svg><b id="leanV">0°</b></div>
-  <div class="dash"><div class="ped" aria-hidden="true"><i class="b"><u id="pgB"></u></i><i class="b"><u id="pgR"></u></i><i><u id="pgT"></u></i></div><div class="g" id="gear">1</div><div class="sp"><b id="spd">0</b><span>km/h</span></div><div class="rb"><i id="rpm"></i></div></div>
-  <div class="tools"><button id="bCam" aria-label="切換視角">視角</button><button id="bPause" aria-label="暫停">暫停</button></div>
+  <div class="dash"><div class="ped" aria-hidden="true"><i class="b"><u id="pgB"></u></i><i class="b"><u id="pgR"></u></i><i><u id="pgT"></u></i></div><svg id="beam" viewBox="0 0 32 24" aria-hidden="true"><path d="M17 3c10 0 13 5 13 9s-3 9-13 9c-2-3-2-15 0-18z"/><path d="M12 5H2M12 10H2M12 15H2M12 20H2"/></svg><div class="g" id="gear">1</div><div class="sp"><b id="spd">0</b><span>km/h</span></div><div class="rb"><i id="rpm"></i></div></div>
+  <div class="tools"><button id="bCam" aria-label="切換視角">視角</button><button id="bHorn">喇叭</button><button id="bPause" aria-label="暫停">暫停</button></div>
   <div id="aids"></div>
   <div class="touch"><p><button id="tD" aria-label="退檔">退檔</button><button id="tU" aria-label="進檔">進檔</button></p><div><button id="tL" aria-label="左壓車">◀</button><button id="tR" aria-label="右壓車">▶</button></div><div><button id="tB">煞車</button><button id="tG">油門</button></div></div>
 </div>
@@ -408,7 +409,7 @@ class Batch{constructor(){this.b=new Map()}
   add(geo,mat,m4,color){let q=this.b.get(mat);if(!q)this.b.set(mat,q={p:[],n:[],u:[],c:[],i:[]});const g=geo,P=g.attributes.position,N=g.attributes.normal,UV=g.attributes.uv,base=q.p.length/3,v=V(),n3=new THREE.Matrix3().getNormalMatrix(m4),c=color?(color.isColor?color:new THREE.Color(color)):null;
     for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m4);q.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i).applyMatrix3(n3).normalize();q.n.push(v.x,v.y,v.z);q.u.push(UV?UV.getX(i):0,UV?UV.getY(i):0);q.c.push(c?c.r:1,c?c.g:1,c?c.b:1)}
     if(g.index)for(let i=0;i<g.index.count;i++)q.i.push(base+g.index.getX(i));else for(let i=0;i<P.count;i++)q.i.push(base+i)}
-  build(group,shadow=true){for(const[mat,q]of this.b){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.c,3));g.setIndex(q.i);const m=new THREE.Mesh(g,mat);m.castShadow=shadow&&!mat.transparent;m.receiveShadow=true;m.userData.own=1;group.add(m)}}}
+  build(group,shadow=true){for(const[mat,q]of this.b){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.c,3));g.setIndex(q.i);const m=new THREE.Mesh(g,mat);m.castShadow=shadow&&!mat.transparent&&mat!==mats.wire;m.receiveShadow=true;m.userData.own=1;group.add(m)}}}
 W.Batch=Batch;
 const BOX=new THREE.BoxGeometry(1,1,1),CYL=new THREE.CylinderGeometry(1,1,1,10),PLANE=new THREE.PlaneGeometry(1,1);
 const M4=(x,y,z,ry=0,sx=1,sy=1,sz=1,rx=0,rz=0)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V(sx,sy,sz));
@@ -638,10 +639,11 @@ W.gate=function(s,dir,t,sub,bg){const G=new THREE.Group(),B=new Batch(),o=T.at(s
 <script>/* 機車規格 + 模型 + 騎士姿態（物理在 physics.js） */
 (function(){
 const K=window.Bike={};const T=Track,{clamp,lerp,sstep}=T;const G=9.81;
+// mu 抓地力（煞車、加速），lat 過彎抓地力倍率（調小會推頭），lean 最大傾角
 K.SPECS={
- scooter:{name:'白牌速克達',cc:'125 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:9.2e3,top:112,mu:1.02,wf:.42,hl:.41,agile:1.25,brake:8.2,lean:46,gears:0,idle:1700,red:9000,cyl:1,desc:'好上手、轉向輕快，上坡要靠慣性',bars:[.32,.95,.7],body:'#e9ecef',acc:'#d8342b'},
- street:{name:'黃牌街車',cc:'400 c.c.',plate:['LGA-136','#f0c21c','#111'],mass:245,power:31e3,top:172,mu:1.12,wf:.48,hl:.43,agile:1.0,brake:9.6,lean:51,gears:[2.9,2.05,1.6,1.32,1.12,.98],idle:1400,red:10800,cyl:2,desc:'出力均衡，136 的萬用解',bars:[.66,.78,.82],body:'#1f5fa8',acc:'#f2f2ee'},
- sport:{name:'紅牌仿賽',cc:'600 c.c.',plate:['ZR-0136','#c8231d','#fff'],mass:262,power:80e3,top:240,mu:1.2,wf:.5,hl:.43,agile:.86,brake:10.4,lean:55,gears:[2.6,2.0,1.65,1.42,1.26,1.13],idle:1500,red:14500,cyl:4,desc:'直線猛、極限高，出彎要溫柔',bars:[1,.62,1],body:'#c81f25',acc:'#16181c'}};
+ scooter:{name:'白牌速克達',cc:'125 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:9.2e3,top:112,mu:1.02,lat:1.3,wf:.42,hl:.41,agile:1.25,brake:8.2,lean:54,gears:0,idle:1700,red:9000,cyl:1,desc:'好上手、轉向輕快，上坡要靠慣性',bars:[.32,.95,.7],body:'#e9ecef',acc:'#d8342b'},
+ street:{name:'黃牌街車',cc:'400 c.c.',plate:['LGA-136','#f0c21c','#111'],mass:245,power:31e3,top:172,mu:1.12,lat:1.3,wf:.48,hl:.43,agile:1.0,brake:9.6,lean:57,gears:[2.9,2.05,1.6,1.32,1.12,.98],idle:1400,red:10800,cyl:2,desc:'出力均衡，136 的萬用解',bars:[.66,.78,.82],body:'#1f5fa8',acc:'#f2f2ee'},
+ sport:{name:'紅牌仿賽',cc:'600 c.c.',plate:['ZR-0136','#c8231d','#fff'],mass:262,power:80e3,top:240,mu:1.2,lat:1.3,wf:.5,hl:.43,agile:.86,brake:10.4,lean:60,gears:[2.6,2.0,1.65,1.42,1.26,1.13],idle:1500,red:14500,cyl:4,desc:'直線猛、極限高，出彎要溫柔',bars:[1,.62,1],body:'#c81f25',acc:'#16181c'}};
 /* ---------- 模型 ---------- */
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function extr(pts,w,bev=.03,seg=3){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],0)),true,'catmullrom',.35).getPoints(pts.length*6),s=new THREE.Shape(c.map(p=>new THREE.Vector2(p.x,p.y)));const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,w-2*bev),bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:seg,curveSegments:8});g.translate(0,0,-(w-2*bev)/2);g.rotateY(-Math.PI/2);return g}
@@ -715,25 +717,49 @@ K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group
   const head=new THREE.Group();const hp=L(J.head);head.position.copy(hp);up.add(head);add(new THREE.SphereGeometry(.145,24,18),helm,0,0,0,head).scale.set(.94,1.02,1.1);const vz=add(new THREE.SphereGeometry(.137,24,12,Math.PI*.18,Math.PI*.64,Math.PI*.36,Math.PI*.25),visor,0,.005,.026,head);vz.scale.set(.98,1.05,1.1);
   add(new THREE.BoxGeometry(.03,.03,.2),jac2,0,.143,-.02,head);
   for(const g of[steer,fw,rw,body,rider,up,arms,head])merge(g);
-  return{root,lean,body,steer,fw,rw,wr,rider,up,arms,head,lampM,tailM,J,spec:sp,type,eye:J.head.clone().add(V(0,.03,.1))}};
+  return{mats:{jac,jac2,pant,glove,helm,visor},root,lean,body,steer,fw,rw,wr,rider,up,arms,head,lampM,tailM,J,spec:sp,type,eye:J.head.clone().add(V(0,.03,.1))}};
 /* 套用姿態 */
 K.pose=function(b,st,dt){b.root.position.set(st.x,st.y,st.z);b.root.rotation.set(-st.slope,st.h+(st.yaw||0),0);
   b.lean.rotation.z=st.lean;b.body.rotation.x=st.pitch||0;b.body.position.y=-(Math.abs(st.pitch||0))*.12+(st.bump||0);
   b.steer.rotation.y=clamp(-(st.lean)*.16-(st.steerVis||0)*.18,-.4,.4);const w=st.v/b.wr*dt;b.fw.rotation.x+=w;b.rw.rotation.x+=w;
-  const hang=b.type==='sport'?.32:b.type==='street'?.2:.1;b.up.rotation.z=lerp(b.up.rotation.z,st.lean*hang,Math.min(1,dt*7));b.up.position.x=lerp(b.up.position.x,b.J.hip.x-st.lean*(b.type==='sport'?.13:.05),Math.min(1,dt*7));b.head.rotation.z=-st.lean*.55;b.head.rotation.y=-st.lean*.35;
+  const hang=b.type==='sport'?.4:b.type==='street'?.28:.16;b.up.rotation.z=lerp(b.up.rotation.z,st.lean*hang,Math.min(1,dt*7));b.up.position.x=lerp(b.up.position.x,b.J.hip.x-st.lean*(b.type==='sport'?.13:.05),Math.min(1,dt*7));b.head.rotation.z=-st.lean*.55;b.head.rotation.y=-st.lean*.35;
   b.up.rotation.x=lerp(b.up.rotation.x,b.type==='scooter'?0:clamp(st.v/60,0,.35)*.5-(st.brk||0)*.12,Math.min(1,dt*4));
   b.tailM.color.set(st.brk>.05?'#ff2a1c':'#8a120e')};
+/* ---------- 摔車時飛出去的騎士 ---------- */
+K.dummy=function(b){const M=b.mats,root=new THREE.Group(),roll=new THREE.Group();root.rotation.order='YXZ';root.add(roll);
+  const ball=(r,m,x,y,z,p,sx=1,sy=1,sz=1)=>{const q=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.castShadow=true;p.add(q)};
+  limb(V(0,0,0),V(0,.48,0),.15,.185,M.jac,roll).scale.set(1.1,1,.8);limb(V(0,.14,-.03),V(0,.44,-.045),.1,.135,M.jac2,roll).scale.set(.85,1,1.05);
+  ball(.145,M.helm,0,.76,.01,roll,.94,1.02,1.1);ball(.125,M.visor,0,.765,.045,roll,.95,.6,1);
+  const joint=(x,y,l1,l2,r0,r1,r2,m,foot)=>{const a=new THREE.Group(),e=new THREE.Group();a.position.set(x,y,0);roll.add(a);limb(V(0,0,0),V(0,-l1,0),r0,r1,m,a);e.position.y=-l1;a.add(e);limb(V(0,0,0),V(0,-l2,0),r1,r2,m,e);foot?ball(.062,M.glove,0,-l2-.03,.05,e,.85,.8,1.8):ball(.05,M.glove,0,-l2-.03,0,e,1,1.3,1);return{a,e,x:Math.sign(x)}};
+  return{root,roll,arms:[-1,1].map(x=>joint(x*.21,.45,.27,.25,.066,.052,.04,M.jac)),legs:[-1,1].map(x=>joint(x*.1,0,.42,.4,.095,.066,.046,M.pant,1)),o:{i:0}}};
+const _q=new THREE.Vector3();
+/* 起飛：hard = 撞上東西（往前翻），否則是滑倒（跟著車滑出去） */
+K.throwDummy=function(D,p,hard){const v=p.crash.v,s=p.crash.side,f=hard?.62:.88,sx=-Math.cos(p.h)*s,sz=Math.sin(p.h)*s;const out=hard?.6:1.6;
+  Object.assign(D,{x:p.x,y:p.y+.95,z:p.z,vx:Math.sin(p.h)*v*f+sx*out,vz:Math.cos(p.h)*v*f+sz*out,vy:hard?Math.min(5.2,2.2+v*.14):1.1,yaw:p.h,phi:hard?.4:.15,w:hard?Math.min(6.5,3+v*.18):2.4,rho:0,lean:p.lean,t:0,gr:false,side:s});D.o.i=p.i;K.stepDummy(D,0)};
+K.stepDummy=function(D,dt,top=0){D.t+=dt;D.vy-=G*dt;D.x+=D.vx*dt;D.y+=D.vy*dt;D.z+=D.vz*dt;let sp=Math.hypot(D.vx,D.vz);
+  const o=T.project(D.x,D.z,D.o.i,D.o),t=T.side[o.d>0?1:0][clamp(o.i,0,T.n-1)],lim=t===3?4.2:t?4.45:5.8;
+  if(Math.abs(o.d)>lim){T.pos(o.s,lim*Math.sign(o.d),0,_q);o.d=lim*Math.sign(o.d);D.x=_q.x;D.z=_q.z;const h=T.at(o.s,D.a||(D.a={})).h,al=D.vx*Math.sin(h)+D.vz*Math.cos(h);D.vx=Math.sin(h)*al*.8;D.vz=Math.cos(h)*al*.8} // 撞到護欄：只剩沿路方向的速度
+  D.s=o.s;D.d=o.d;const road=T.pos(o.s,o.d,0,_q).y-Math.max(0,Math.abs(o.d)-4.7)*.3,gy=road+top,minH=.16+.66*Math.abs(Math.cos(D.phi));
+  if(D.y<=gy+minH){if(D.vy<-1.6){D.vy*=-.24;D.w*=.6}else D.vy=0;D.y=gy+minH;D.gr=true}
+  if(D.gr){const k=Math.max(0,1-(top?1:7+sp*.1)*dt/Math.max(sp,.01));D.vx*=k;D.vz*=k;sp*=k;const to=Math.max(0,Math.round((D.phi-Math.PI/2)/Math.PI+.1))*Math.PI+Math.PI/2;D.phi=lerp(D.phi,to,1-Math.exp(-dt*7));
+    if(sp>1.2)D.rho+=Math.min(5,sp*.55)*D.side*dt;else D.rho=lerp(D.rho,Math.round(D.rho/Math.PI)*Math.PI,1-Math.exp(-dt*6))}else D.phi+=D.w*dt;
+  D.lean=lerp(D.lean,0,1-Math.exp(-dt*5));D.v=sp;D.root.position.set(D.x,D.y,D.z);D.root.rotation.set(D.phi,D.yaw,D.lean);D.roll.rotation.y=D.rho;
+  const f=Math.min(1,sp/8),T_=D.t*9,q=1-Math.exp(-dt*(dt?10:0)||-9);
+  D.arms.forEach((a,i)=>{const z=a.x*(1.25+.5*f*Math.sin(T_+i*2)),x=-.5*f+.7*f*Math.sin(T_*.8+i*2.4);a.a.rotation.z=lerp(a.a.rotation.z,z,q);a.a.rotation.x=lerp(a.a.rotation.x,x,q);a.e.rotation.x=-.35-.4*f*(1+Math.sin(T_+i))});
+  D.legs.forEach((a,i)=>{a.a.rotation.z=lerp(a.a.rotation.z,a.x*(.2+.12*f),q);a.a.rotation.x=lerp(a.a.rotation.x,f*.6*Math.sin(T_*.7+i*2.6)-.12,q);a.e.rotation.x=.25+.5*f*(1+Math.sin(T_*.9+i*1.7))})};
 })();
 </script>
 <script>/* 機車物理：前後輪荷重、摩擦圓、ABS/TCS、檔位、摔車；以及 AI 駕駛 */
 (function(){
 const K=window.Bike,T=Track,{clamp,lerp}=T,G=9.81;
-K.VER='v2'; // 物理改版時遞增，舊紀錄即失效
+K.VER='v3'; // 物理改版時遞增，舊紀錄即失效
 const _t=new THREE.Vector3();
 const FALL={loose:{slip:Infinity,hit:1.5},std:{slip:.5,hit:1},strict:{slip:.28,hit:.75}};
 // 扭力曲線：轉速比 → 相對扭力（1 = 紅線處的最大馬力扭力）
 const TQ=[[0,.32],[.2,.55],[.4,.84],[.6,1.03],[.78,1.1],[.92,1.03],[1,.93],[1.04,0]];
 const tq=r=>{if(r<=0)return TQ[0][1];for(let i=1;i<TQ.length;i++)if(r<TQ[i][0]){const a=TQ[i-1],b=TQ[i];return lerp(a[1],b[1],(r-a[0])/(b[0]-a[0]))}return 0};
+// 摩擦圓的形狀：煞車或補油用掉 x（0–1）之後，還剩多少側向抓地力。指數越大，邊煞邊彎越不會推頭（2 = 正圓）
+const PW=2.6,left=x=>x>=1?0:Math.pow(1-Math.pow(Math.max(0,x),PW),1/PW);
 class Phys{
   constructor(type,s,dir,opt){this.sp=opt?.spec||K.SPECS[type];this.dir=dir;this.opt={assist:0,ab:false,gear:'auto',abs:true,tcs:true,fall:'std',...opt};this.reset(s)}
   reset(s){const p=T.at(s,{}),d=1.85*this.dir,q=T.pos(s,d,0,new THREE.Vector3());
@@ -742,17 +768,17 @@ class Phys{
     this.slide=0;this.slipF=0;this.slipR=0;this.lockF=false;this.lockR=false;this.spin=false;this.absOn=0;this.tcsOn=0;this.shiftT=0;this.shiftC=0;this.deny=0;this.scrape=0;this.off=false;this.crash=null;this.event=null;this.why='';this.err=0;this.nT=(this.nT||0)+1}
   vred(g){const G_=this.sp.gears;return this.sp.top/3.6*1.02*G_[G_.length-1]/G_[g]} // 該檔紅線時速
   // 方向鍵打到底所要求的側向加速度：略低於乾淨路面的純過彎極限
-  acmd(v){const sp=this.sp;return Math.min(Math.tan(sp.lean*Math.PI/180)*G,sp.mu*G*.95,v*v/5.2)}
+  acmd(v){const sp=this.sp;return Math.min(Math.tan(sp.lean*Math.PI/180)*G,sp.mu*sp.lat*G*.95,v*v/4.6)}
   shift(n){const g=this.sp.gears;if(!g||this.crash||this.shiftC>0)return false;const t=this.gear+n;if(t<0||t>=g.length)return false;
     if(n<0&&this.v>this.vred(t)*1.03){this.deny=.5;return false} // 轉速會爆表，拒絕退檔
     this.gear=t;this.shiftT=n>0?.13:.09;this.shiftC=.12;return true}
   step(inp,dt){const sp=this.sp,o=this.opt,dir=this.dir,m=sp.mass,P=T.at(this.s,this._p||(this._p={}));
     if(this.crash){this.stepCrash(dt);return}
-    this.event=null;const v=this.v,road=Math.abs(this.d)<4.75,mu=road?sp.mu:.62,F=FALL[o.fall]||FALL.std;
+    this.event=null;const v=this.v,road=Math.abs(this.d)<4.75,mu=road?sp.mu:.62,K_=road?sp.lat:1,F=FALL[o.fall]||FALL.std;
     this.steer+=clamp(clamp(inp.steer||0,-1,1)-this.steer,-14*dt,14*dt);
     let thr=clamp(inp.thr||0,0,1),bf=clamp(inp.bf??inp.brk??0,0,1),br=clamp(inp.br??(inp.brk??0)*.3,0,1);
     const hr=P.h+(dir<0?Math.PI:0);let e=hr-this.h;e=Math.atan2(Math.sin(e),Math.cos(e));this.err=e;
-    if(o.ab){const al=T.allowed(this.s,dir,v,sp.mu*G*.6,4.8);if(v>al){const b=clamp((v-al)*.3,0,.8);bf=Math.max(bf,b);br=Math.max(br,b*.3);thr=0}else if(v>al-1.5)thr*=.35}
+    if(o.ab){const al=T.allowed(this.s,dir,v,sp.mu*sp.lat*G*.55,4.8);if(v>al){const b=clamp((v-al)*.3,0,.8);bf=Math.max(bf,b);br=Math.max(br,b*.3);thr=0}else if(v>al-1.5)thr*=.35}
     /* --- 前後輪荷重（加減速時重心轉移，懸吊讓轉移慢一拍） --- */
     const slope=Math.atan(P.g*dir),W=m*G*Math.cos(slope);this.axL+=(this.ax-this.axL)*Math.min(1,dt*9);
     const Nf=clamp(W*sp.wf-m*(this.axL+G*Math.sin(slope))*sp.hl,W*.02,W*.98),Nr=W-Nf,cf=mu*Nf,cr=mu*Nr;
@@ -760,7 +786,7 @@ class Phys{
     let want=this.steer*this.acmd(v);
     if(o.assist>0&&v>1.5){const look=T.at(this.s+dir*v*.28,this._l||(this._l={})),kr=-look.k*dir,free=1-Math.abs(this.steer)*.45;want+=o.assist*free*(v*v*kr-clamp(e,-.6,.6)*v*3.2);
       if(o.assist>.5){const ln=clamp(this.d*dir-1.85,-3,3);want-=(o.assist-.5)*2*free*ln*.55*Math.min(v,14)*.32}}
-    const lat=m*Math.min(Math.abs(G*Math.tan(this.lean)),mu*G*.98),fyF=lat*Nf/W,fyR=lat*Nr/W;
+    const lat=m*Math.min(Math.abs(G*Math.tan(this.lean))/K_,mu*G*.98),fyF=lat*Nf/W,fyR=lat*Nr/W;
     /* --- 引擎 --- */
     this.shiftT-=dt;this.shiftC-=dt;this.deny=Math.max(0,this.deny-dt);let Fd=0,eb=0,r=0;
     if(sp.gears){const n=sp.gears.length;r=v/this.vred(this.gear);
@@ -773,19 +799,20 @@ class Phys{
     /* --- 輪胎縱向：ABS / 鎖死 / TCS / 空轉 --- */
     this.absOn=Math.max(0,this.absOn-dt);this.tcsOn=Math.max(0,this.tcsOn-dt);
     let xF=bf*1.22*m*G*sp.brake/9.6,xB=br*.5*m*G,latF,latR;const mv=v>2.2;
-    const roomF=Math.sqrt(Math.max(.03*cf*cf,cf*cf-fyF*fyF)),roomR=Math.sqrt(Math.max(.03*cr*cr,cr*cr-fyR*fyR));
+    const roomF=cf*Math.max(.17,left(fyF/cf)),roomR=cr*Math.max(.17,left(fyR/cr));
     // 加速時荷重會壓到後輪，判斷空轉要用轉移後的抓地力（直線猛補油是翹孤輪，不是打滑）
-    const NrD=clamp(W*(1-sp.wf)+(Fd+m*G*Math.sin(slope))*sp.hl,W*.3,W*.98),roomD=mu*NrD*Math.sqrt(Math.max(.03,1-Math.pow(lat/(mu*W),2)));
-    if(o.abs){const l=cf*(sp.absk||.88);if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
+    const NrD=clamp(W*(1-sp.wf)+(Fd+m*G*Math.sin(slope))*sp.hl,W*.3,W*.98),roomD=mu*NrD*Math.max(.17,left(lat/(mu*W)));
+    if(o.abs){const need=Math.min(1,Math.abs(want)/(mu*K_*G))*.93,l=cf*Math.min(sp.absk||.88,Math.max(.3,left(need))); // 彎道 ABS：壓車時先保留轉彎的抓地力
+      if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
     else{this.lockF=mv&&(this.lockF?xF>roomF*.8:xF>roomF);this.lockR=mv&&(this.lockR?xB>roomR*.8:xB>roomR);xF=Math.min(xF,cf);xB=Math.min(xB,cr)}
-    if(this.lockF){xF=Math.min(xF,cf*.72);latF=cf*.2}else latF=Math.sqrt(Math.max(0,cf*cf-xF*xF));
+    if(this.lockF){xF=Math.min(xF,cf*.72);latF=cf*.2}else latF=cf*left(xF/cf);
     let xR=Fd;this.spin=false;
     if(o.tcs){const l=Math.min(roomD*.95,m*(G*sp.wf/sp.hl*.86+G*Math.sin(slope)));if(xR>l){xR=l;if(v>1)this.tcsOn=.12}}else if(xR>roomD&&v>1){this.spin=true;xR=cr*.8}
-    if(this.lockR){xB=Math.min(xB,cr*.72);latR=cr*.3}else{const c=xR>xB?Math.max(cr,mu*clamp(W*(1-sp.wf)+(xR+m*G*Math.sin(slope))*sp.hl,0,W*.98)):cr,x=Math.min(c,Math.abs(xR-xB-eb));latR=this.spin?cr*.35:Math.sqrt(Math.max(0,c*c-x*x))}
-    const amax=(latF+latR)/m; // 煞車或補油後，剩下多少抓地力可以拿來過彎
+    if(this.lockR){xB=Math.min(xB,cr*.72);latR=cr*.3}else{const c=xR>xB?Math.max(cr,mu*clamp(W*(1-sp.wf)+(xR+m*G*Math.sin(slope))*sp.hl,0,W*.98)):cr,x=Math.min(c,Math.abs(xR-xB-eb));latR=this.spin?cr*.35:c*left(x/c)}
+    const amax=(latF+latR)/m*K_; // 煞車或補油後，剩下多少抓地力可以拿來過彎
     /* --- 打滑累積 → 摔車 --- */
     const L=Math.abs(this.lean),lo=v>5?Math.max(0,Math.abs(want)-amax*1.12)/G:0;
-    this.slipF=this.lockF?this.slipF+dt*(.22+L*2.5):Math.max(0,this.slipF-dt*3);
+    this.slipF=this.lockF?this.slipF+dt*(.15+L*1.5):Math.max(0,this.slipF-dt*3);
     this.slipR=this.lockR||this.spin?this.slipR+dt*(this.spin?Math.max(0,L-.15)*2.2:.06+L*1.6):Math.max(0,this.slipR-dt*2.5);
     if(!road&&lo>.1)this.slipF+=dt*(3+lo*2);
     const wSide=Math.sign(this.lean)||1;
@@ -793,7 +820,7 @@ class Phys{
     const sl=Math.max(clamp(lo*3.2,0,.8),this.lockF||this.lockR?.75:0,this.spin?.65:0);this.slide=lerp(this.slide,sl,Math.min(1,dt*8));
     const yT=this.lockR||this.spin?-wSide*Math.min(.38,(L>.12?.1:.03)+this.slipR*.7)*(L>.12?1:Math.sin(this.slipR*26)):0;this.yaw=lerp(this.yaw,yT,Math.min(1,dt*7));
     /* --- 傾角與轉向 --- */
-    const a=clamp(want,-amax,amax),tl=Math.atan(a/G),lr=(2.6*sp.agile+1.1)/(1+v*.012);this.lean+=clamp((tl-this.lean)*7,-lr,lr)*dt;
+    const a=clamp(want,-amax,amax),tl=Math.atan(a/G),lr=(3*sp.agile+1.3)/(1+v*.012);this.lean+=clamp((tl-this.lean)*9,-lr,lr)*dt;
     this.alat=clamp(G*Math.tan(this.lean),-amax,amax);if(v>.3)this.h-=this.alat/Math.max(v,2.2)*dt;
     /* --- 縱向 --- */
     const cd=sp.power/Math.pow(sp.top/3.6,3)*.9,brakes=xF+xB+eb+m*G*.014;let Fx=xR-cd*v*v-(v>.5||thr>.05?m*G*Math.sin(slope):0);
@@ -808,17 +835,18 @@ class Phys{
     if(this.s<4||this.s>T.len-4)this.v*=.9;
     const p=T.pos(this.s,this.d,0,_t);let gy=p.y;if(ad>4.7)gy-=(ad-4.7)*.3;this.y=lerp(this.y,gy,Math.min(1,dt*30));this.slope=lerp(this.slope,slope,Math.min(1,dt*10));
     const wheelie=Nf<W*.05&&this.ax>4&&v>3;this.pitch=lerp(this.pitch,wheelie?-.2:clamp(-this.axL*.0095,-.08,.1),Math.min(1,dt*(wheelie?3:9)))}
-  stepCrash(dt){const c=this.crash;c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);this.yaw=lerp(this.yaw,0,Math.min(1,dt*4));this.x+=Math.sin(c.h)*this.v*dt;this.z+=Math.cos(c.h)*this.v*dt;this.locate();const lim=4.4;
+  stepCrash(dt){const c=this.crash;c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);c.w*=Math.exp(-dt*1.6);this.yaw+=c.w*Math.min(1,this.v*.25)*dt; // 倒地後邊滑邊轉
+    this.x+=Math.sin(c.h)*this.v*dt;this.z+=Math.cos(c.h)*this.v*dt;this.locate();const lim=4.4;
     if(Math.abs(this.d)>lim){T.pos(this.s,lim*Math.sign(this.d),0,_t);this.x=_t.x;this.z=_t.z;this.d=lim*Math.sign(this.d);this.v*=.93}
     this.lean=lerp(this.lean,c.side*1.42,Math.min(1,dt*7));this.pitch=lerp(this.pitch,0,Math.min(1,dt*5));this.thr=this.bf=this.br=this.brk=0;this.rpm=lerp(this.rpm,this.sp.idle,Math.min(1,dt*3));this.y=T.pos(this.s,this.d,0,_t).y+.06}
   locate(){const q=T.project(this.x,this.z,this.i,this._o||(this._o={}));this.s=q.s;this.d=q.d;this.i=q.i}
-  fall(side){if(this.crash)return;this.crash={t:0,side:side||1,h:this.h};this.slide=0;this.scrape=1}
+  fall(side){if(this.crash)return;this.crash={t:0,side:side||1,h:this.h,v:this.v,w:-(side||1)*Math.min(3.2,this.v*.16)};this.slide=0;this.scrape=1}
 }
 K.Phys=Phys;
 /* AI 駕駛：選單示範、獎牌參考時間、測試 */
 K.ai=function(p,skill=.8,lane=1.7){const sp=p.sp,dir=p.dir,v=p.v,L=5+v*.42,t=T.pos(clamp(p.s+dir*L,0,T.len),lane*dir,0,new THREE.Vector3());
   let al=p.h-Math.atan2(t.x-p.x,t.z-p.z);al=Math.atan2(Math.sin(al),Math.cos(al));const a=v*v*2*Math.sin(al)/L;
-  const dv=T.allowed(p.s,dir,v,Math.min(Math.tan(sp.lean*Math.PI/180),sp.mu*.95)*G*skill,sp.brake*.55)-v;
+  const dv=T.allowed(p.s,dir,v,Math.min(Math.tan(sp.lean*Math.PI/180),sp.mu*sp.lat*.95)*G*skill,sp.brake*.55)-v;
   const tl=p.opt.tcs?1:clamp(1.15-Math.abs(p.lean)*1.1,.2,1);
   return{steer:clamp(a/Math.max(.5,p.acmd(v)),-1,1),thr:dv>0?clamp(dv*.5,0,tl):0,brk:dv<-.3?clamp(-dv*.25,0,.8):0}};
 })();
@@ -826,9 +854,11 @@ K.ai=function(p,skill=.8,lane=1.7){const sp=p.sp,dir=p.dir,v=p.v,L=5+v*.42,t=T.p
 <script>/* 輸入：按鍵綁定、漸進力道、半力鍵、手把、觸控 → 類比值 */
 (function(){
 const I=window.Input={};
-I.ACTIONS=[['gas','油門','KeyW'],['brake','煞車','KeyS'],['rear','後煞（分開時）',''],['left','向左傾','KeyA'],['right','向右傾','KeyD'],['half','半力（按住）','Space'],['up','進檔','ArrowUp'],['down','退檔','ArrowDown'],['cam','切換視角','KeyC'],['reset','扶車','KeyR'],['horn','喇叭','KeyH'],['mute','音效開關','KeyM']];
+I.ACTIONS=[['gas','油門','KeyW'],['brake','煞車','KeyS'],['rear','後煞（分開時）',''],['left','向左傾','KeyA'],['right','向右傾','KeyD'],['half','半力（按住）','Space'],['up','進檔','ArrowUp'],['down','退檔','ArrowDown'],['cam','切換視角','KeyC'],['reset','扶車','KeyR'],['horn','喇叭','KeyH'],['flash','閃大燈','KeyF'],['mute','音效開關','KeyM']];
 I.defaults=()=>Object.fromEntries(I.ACTIONS.map(a=>[a[0],a[2]]));
 I.map=I.defaults();
+/* 讀取存檔的按鍵；新增的動作若和玩家自訂的鍵衝突，就先留空 */
+I.load=k=>{const d=I.defaults();for(const a in d)if(!(a in k)&&Object.values(k).includes(d[a]))d[a]='';I.map={...d,...k}};
 const down={};I.touch={};
 const NAMES={Space:'空白鍵',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',AltLeft:'左 Alt',AltRight:'右 Alt',Enter:'Enter',NumpadEnter:'數字 Enter',Backspace:'Backspace',Tab:'Tab',CapsLock:'CapsLock',Comma:'，',Period:'。',Slash:'/',Semicolon:'；',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`'};
 I.label=c=>!c?'未設定':NAMES[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'數字鍵 ');
@@ -841,12 +871,13 @@ const on=a=>!!(I.map[a]&&down[I.map[a]])||!!I.touch[a];
 /* 類比狀態 */
 const A=I.a={thr:0,b:0,r:0,steer:0};let wait=0,dirHeld=0;
 I.zero=()=>{A.thr=A.b=A.r=A.steer=0;wait=0};
+const HALF_BRAKE=.28; // 按住半力鍵時的煞車力道（油門和傾車是一半）
 const rate=(n,k)=>k*Math.pow(6,(n-5)/5); // 敏感度 1–10，5 為標準
 const to=(v,t,up,dn,dt)=>{const r=Math.abs(t)>Math.abs(v)?up:dn;return v<t?Math.min(t,v+r*dt):Math.max(t,v-r*dt)};
 /* ride：騎法設定；sens：敏感度 */
-I.update=(dt,ride,sens)=>{const h=on('half')?.5:1;
-  A.thr=to(A.thr,on('gas')?h:0,rate(sens.gas,2.8),7,dt);A.b=to(A.b,on('brake')?h:0,rate(sens.brake,3),9,dt);A.r=to(A.r,ride.split&&on('rear')?h:0,rate(sens.brake,3),9,dt);
-  const d=(on('right')?1:0)-(on('left')?1:0),ks=rate(sens.steer,3.4);
+I.update=(dt,ride,sens)=>{const hf=on('half'),h=hf?.5:1,hb=hf?HALF_BRAKE:1;
+  A.thr=to(A.thr,on('gas')?h:0,rate(sens.gas,2.8),7,dt);A.b=to(A.b,on('brake')?hb:0,rate(sens.brake,3),9,dt);A.r=to(A.r,ride.split&&on('rear')?hb:0,rate(sens.brake,3),9,dt);
+  const d=(on('right')?1:0)-(on('left')?1:0),ks=rate(sens.steer,4);
   if(ride.hold){ // 維持傾角：放開不回正；反方向壓回直立時停一下，再按才往另一側倒
     if(d!==dirHeld){dirHeld=d;wait=0}
     if(d){const t=d*h;if(A.steer*d<0){A.steer+=d*ks*1.7*dt;if(A.steer*d>=0){A.steer=0;wait=.16}}else if(wait>0)wait-=dt;else if(Math.abs(A.steer)<Math.abs(t)||on('half'))A.steer=to(A.steer,t,ks,ks,dt)}}
@@ -996,6 +1027,7 @@ A.set=function(p,active){if(!c)return;const t=c.currentTime,S=(q,v,k=.04)=>q.set
 const blip=(f,d,t='sine',v=.2,to)=>{if(!c)return;const o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(m);o.start();o.stop(n+d)};
 A.beep=go=>blip(go?1050:620,go?.55:.18,'square',.1);A.good=n=>{blip(660+n*110,.12,'triangle',.16);setTimeout(()=>blip(990+n*110,.2,'triangle',.14),80)};A.bad=()=>blip(200,.25,'sawtooth',.12,110);
 A.horn=()=>{blip(415,.4,'square',.11);blip(520,.4,'square',.09)};
+A.tick=()=>{blip(1900,.03,'square',.05);setTimeout(()=>blip(1500,.03,'square',.05),240)};
 A.crash=()=>{if(!c)return;const s=c.createBufferSource(),g=c.createGain(),b=c.createBiquadFilter(),n=c.currentTime;s.buffer=noiseBuf();b.type='lowpass';b.frequency.setValueAtTime(3800,n);b.frequency.exponentialRampToValueAtTime(200,n+1.1);g.gain.setValueAtTime(.7,n);g.gain.exponentialRampToValueAtTime(.001,n+1.2);s.connect(b);b.connect(g);g.connect(m);s.start();s.stop(n+1.3);blip(90,.5,'sine',.6,35)};
 A.toggle=()=>{A.on=!A.on;if(m)m.gain.value=A.on?.55:0;return A.on};
 })();
@@ -1019,17 +1051,40 @@ function model(k,r){const g=new THREE.Group(),B=new World.Batch(),M=World.M4,P=W
 X.init=sc=>{scene=sc};
 X.clear=()=>{for(const c of X.list)kill(c);X.list=[]};
 function kill(c){scene.remove(c.g);c.g.traverse(q=>{if(q.isMesh)q.geometry.dispose()})}
-X.update=function(p,dt,range,level){const dir=p.dir;
+/* 方向燈／雙黃燈：四個角的小光點 */
+const sig={};function lamps(k,g){if(k==='cyclist')return null;sig.m=sig.m||new THREE.SpriteMaterial({map:World.mats.lampG.map,color:'#ff9a1a',blending:THREE.AdditiveBlending,depthWrite:false});const{L,W}=KIND[k],o=[];
+  for(const x of[-1,1])for(const z of[-1,1]){const s=new THREE.Sprite(sig.m);s.position.set(x*W*.44,k==='moped'?.75:.8,z*(L/2+.06));s.scale.setScalar(k==='moped'?.45:.75);s.visible=false;s.userData.r=x<0;g.add(s);o.push(s)}return o}
+/* 喇叭或閃大燈：前方 60 公尺內的同向車，隔一下才反應過來並靠邊 */
+X.signal=p=>{let n=0;for(const c of X.list){const g=(c.s-p.s)*p.dir;if(c.dir===p.dir&&g>0&&g<60&&!c.stop){if(!c.yield)c.react=.35+Math.random()*.6;c.yield=9;n++}}return n};
+/* 同向慢車擋在前面（給提示用） */
+X.blocked=p=>X.list.some(c=>{const g=(c.s-p.s)*p.dir;return c.dir===p.dir&&!c.yield&&!c.stop&&g>2&&g<22&&c.v<p.v+2});
+/* 前方 gap 公尺處有個以 ov 移動的障礙（沿該車行進方向，負值＝迎面而來）時，最多能開多快 */
+const safe=(gap,ov,v)=>ov>0?Math.sqrt(ov*ov+9*Math.max(0,gap-2.5)):Math.sqrt(10*Math.max(0,gap*v/(v-ov+.01)-2));
+/* obs：路上的人或倒地的車 [{s,d,v}]，v 為沿里程增加方向的速度 */
+X.update=function(p,dt,range,level,obs=[]){const dir=p.dir;clock+=dt;const blink=clock%.8<.42;
   const want=X.on?level:0;
-  if(X.list.length<want&&Math.random()<dt*1.6){const on=Math.random()<.68,k=POOL[Math.random()*POOL.length|0];const s=p.s+dir*(230+Math.random()*190);const cd=on?-dir:dir;if(s>range[0]&&s<range[1]&&!X.list.some(c=>Math.abs(c.s-s)<28)){const g=model(k,Math.random());g.rotation.order='YXZ';scene.add(g);X.list.push({k,g,s,dir:cd,d:1.9*cd,v:KIND[k].v,...{L:KIND[k].L,W:KIND[k].W},o:{}})}}
-  for(let i=X.list.length-1;i>=0;i--){const c=X.list[i];T.at(c.s,c.o);const up=c.o.g*c.dir;let v=KIND[c.k].v*(c.k==='cyclist'?clamp(1-up*7,.62,2):1);v=Math.min(v,T.allowed(c.s,c.dir,c.v,3.2,2.5));
-    const rel=(p.s-c.s)*c.dir;if(c.dir===dir&&rel<0&&rel>-42)c.pull=1;else if(rel>8)c.pull=0;
-    for(const q of X.list)if(q!==c&&q.dir===c.dir){const g=(q.s-c.s)*c.dir;if(g>0&&g<12)v=Math.min(v,q.v*.9)}
-    c.v=lerp(c.v,v,Math.min(1,dt*2));c.s+=c.v*c.dir*dt;const small=c.W<1;c.d=lerp(c.d,(small?2.9:c.pull?2.75:1.95)*c.dir,Math.min(1,dt*1.1));
-    T.pos(c.s,c.d,0,_v);c.g.position.copy(_v);c.g.rotation.set(-Math.atan(up),c.o.h+(c.dir<0?Math.PI:0),small?clamp(-c.o.k*c.dir*c.v*c.v/9.8,-.4,.4)*-1*-1:0);
+  if(X.list.length<want&&Math.random()<dt*1.6){const on=Math.random()<.68,k=POOL[Math.random()*POOL.length|0];const s=p.s+dir*(230+Math.random()*190);const cd=on?-dir:dir;if(s>range[0]&&s<range[1]&&!X.list.some(c=>Math.abs(c.s-s)<28)){const g=model(k,Math.random());g.rotation.order='YXZ';scene.add(g);X.list.push({k,g,s,dir:cd,d:1.9*cd,v:KIND[k].v,L:KIND[k].L,W:KIND[k].W,o:{},lamp:lamps(k,g),stop:0,yield:0,react:0,hitT:0})}}
+  for(let i=X.list.length-1;i>=0;i--){const c=X.list[i];T.at(c.s,c.o);const up=c.o.g*c.dir,small=c.W<1;let v=KIND[c.k].v*(c.k==='cyclist'?clamp(1-up*7,.62,2):1),B=4;v=Math.min(v,T.allowed(c.s,c.dir,c.v,3.2,2.5));
+    c.hitT=Math.max(0,c.hitT-dt);if(c.react>0)c.react-=dt;else if(c.yield>0){c.yield-=dt;if((p.s-c.s)*c.dir>8)c.yield=0;v*=.62}
+    // 會擋到自己的東西：玩家、摔在地上的人、前車
+    const see=(s,d,vs,len,m)=>{const g=(s-c.s)*c.dir-c.L/2-len;if(g<-1.2||g>75||Math.abs(d-c.d)>c.W/2+m)return;const q=safe(g,vs*c.dir,c.v);if(q<v){v=q;B=9}};
+    see(p.s,p.d,p.v*dir,.9,1.05);for(const o of obs)see(o.s,o.d,o.v,.9,.95);
+    for(const q of X.list)if(q!==c&&(q.dir===c.dir||q.stop))see(q.s,q.d,q.v*q.dir,q.L/2,q.W/2+.1);
+    if(c.stop){v=0;B=9;if(c.stop<99&&(c.stop-=dt)<=0){c.stop=0;c.yield=9;c.react=0}}
+    c.v=Math.max(0,c.v+clamp(v-c.v,-B*dt,2.2*dt));c.s+=c.v*c.dir*dt;
+    const side=c.yield>0&&c.react<=0||c.stop?(small?3.7:3.15):small?2.9:1.95;c.d=lerp(c.d,side*c.dir,Math.min(1,dt*1.3*Math.min(1,c.v/4)));
+    if(c.lamp){const y=c.yield>0&&c.react<=0;for(const s of c.lamp)s.visible=blink&&(c.stop>0||y&&s.userData.r)}
+    T.pos(c.s,c.d,0,_v);c.g.position.copy(_v);c.g.rotation.set(-Math.atan(up),c.o.h+(c.dir<0?Math.PI:0),small?clamp(-c.o.k*c.dir*c.v*c.v/9.8,-.4,.4):0);
     if((c.s-p.s)*dir<-90||Math.abs(c.s-p.s)>480||c.s<6||c.s>T.len-6){kill(c);X.list.splice(i,1)}}};
-/* 碰撞：回傳 {hit,rel,c} 或 null */
-X.check=function(p){for(const c of X.list){if(Math.abs(c.s-p.s)<c.L/2+.85&&Math.abs(c.d-p.d)<c.W/2+.3)return{hit:1,rel:Math.abs(p.v-(c.dir===p.dir?1:-1)*c.v),c}}return null};
+let clock=0;
+/* 碰撞：回傳 {rel,c,first} 或 null */
+X.check=function(p){for(const c of X.list){if(Math.abs(c.s-p.s)<c.L/2+.85&&Math.abs(c.d-p.d)<c.W/2+.3){const first=c.hitT<=0;c.hitT=.8;return{first,rel:Math.abs(p.v-(c.dir===p.dir?1:-1)*c.v),c}}}return null};
+/* 碰撞後停車：對向車停在原地；同向車停幾秒再靠邊開走，免得堵住車道 */
+X.halt=(c,p,hard)=>{c.stop=Math.max(c.stop,hard?c.dir===p.dir?7:99:3)};
+/* 騎士飛過車子上方時，腳下車頂的高度 */
+X.top=o=>{for(const c of X.list)if(c.W>1&&Math.abs(c.s-o.s)<c.L/2+.25&&Math.abs(c.d-o.d)<c.W/2+.25)return Math.abs(c.s-o.s)<c.L*.3?1.45:1;return 0};
+/* 扶車位置：往後退到車道上前後都沒車的地方 */
+X.clearS=(s,dir)=>{const d=1.85*dir;for(let n=0;n<12;n++){const c=X.list.find(c=>Math.abs(c.d-d)<c.W/2+.6&&(c.s-s)*dir>-(c.L/2+1.5)&&(c.s-s)*dir<c.L/2+4);if(!c)break;s=c.s-dir*(c.L/2+4.2)}return clamp(s,8,T.len-8)};
 })();
 </script>
 <script>/* 遊戲主流程 */
@@ -1042,13 +1097,13 @@ const COURSES=[
  {id:'full',name:'136 全程',from:'一江橋',to:'赤崁頂',a:290,b:14822,desc:'車友口中的「你 136 幾分？」就是這段',lv:'耐力'},
  {id:'down',name:'下山王',from:'赤崁頂',to:'樹頭寮',a:14750,b:11160,desc:'反向下坡，煞車點就是一切',lv:'困難'},
  {id:'guoxing',name:'國姓後山',from:'赤崁頂',to:'國姓',a:14910,b:26060,desc:'翻過山頭往南投，路窄彎密車更少',lv:'長程'}];
-const S=G.S=Object.assign({course:'sprint',bike:'street',time:'noon',q:matchMedia('(pointer:coarse)').matches?'low':'mid',traffic:true},Settings.DEF,store.get('set',{}));
+const S=G.S=Object.assign({course:'sprint',bike:'scooter',time:'noon',q:matchMedia('(pointer:coarse)').matches?'low':'mid',traffic:true},Settings.DEF,store.get('set',{}));
 S.ride={...Settings.DEF.ride,...S.ride};S.sens={...Settings.DEF.sens,...S.sens};delete S.as;if(S.gfx&&S.gfx.aa===undefined)S.gfx={...S.gfx,aa:0};if(!S.pf){S.pf=1;S.cap=S.cap||60} // 改為預設固定 60，只轉換一次
-  if(S.keys)Input.map={...Input.defaults(),...S.keys};
+  if(S.keys)Input.load(S.keys);
 try{for(const k of Object.keys(localStorage))if(/^r136\.(best|ghost)\./.test(k)&&!k.includes('.'+Bike.VER+'.'))localStorage.removeItem(k)}catch{} // 舊物理的紀錄作廢
 const recKey=(c,b)=>[Bike.VER,c,b,S.traffic?'t':'n',Settings.aided(S.ride)?'a':'m'].concat(Garage.modded(b)?['x']:[]).join('.'); // 改裝車另成一組
 const groupText=()=>(S.traffic?'有車流':'無車流')+'・'+(Settings.aided(S.ride)?'有輔助':'無輔助')+'・'+(Garage.modded(S.bike)?'改裝':'原廠');
-let R,scene,cam,phys,bike,head,ghost,ghostBike,run,gates=[],last=0,menuT=0,camMode=0,camH=0,camP=new THREE.Vector3(),fov=62,shake=0,prT=0,fps=60,prScale=1;
+let beam,R,scene,cam,phys,bike,head,ghost,ghostBike,run,gates=[],last=0,menuT=0,camMode=0,camH=0,camP=new THREE.Vector3(),fov=62,shake=0,prT=0,fps=60,prScale=1;
 Garage.load({get:store.get,set:store.set,
   opened:()=>{phys.reset(phys.s);show('garage')},closed:b=>{phys.v=9;setBike(S.bike);show('menu');refreshUI()},
   select:b=>selectBike(b),refresh:()=>setBike(S.bike),sound:()=>Sound.good(4)},S.bike);
@@ -1061,6 +1116,9 @@ function interp(a){if(!view||Object.getPrototypeOf(view)!==phys)view=Object.crea
 /* ---------- 輸入 ---------- */
 let auto=false;const playing=()=>G.state==='ride'||G.state==='count';
 const muteBtn=()=>{$('snd').textContent=Sound.toggle()?'音效 開':'音效 關'},nextCam=()=>{camMode=(camMode+1)%3};
+const horn=()=>{if(playing()){Sound.horn();Traffic.signal(phys)}};
+let beamT=0;const flash=()=>{if(playing()){beamT=.62;Sound.tick();Traffic.signal(phys)}}; // 閃兩下大燈
+let tipped=false;function tips(){if(tipped||G.state!=='ride'||(S.tipH||0)>=3||!Traffic.blocked(phys))return;tipped=true;S.tipH=(S.tipH||0)+1;save();pop('前車擋路','',`按 ${Input.label(Input.map.horn)} 喇叭或 ${Input.label(Input.map.flash)} 閃大燈，對方會靠邊`)}
 const cfg=()=>run&&G.state!=='menu'?run.ride:S.ride; // 騎乘中固定用出發時的騎法
 const gearKey=n=>{if(cfg().gear==='manual'&&playing())phys.shift(n)};
 addEventListener('keydown',e=>{Sound.init();if(Settings.key(e)||Garage.key(e))return;const act=Input.actionOf(e.code),mod=e.ctrlKey||e.metaKey||e.altKey;
@@ -1068,19 +1126,23 @@ addEventListener('keydown',e=>{Sound.init();if(Settings.key(e)||Garage.key(e))re
   if(e.code==='Escape'){if(playing())pause();else if(G.state==='pause')resume();return}
   if(G.state==='menu'&&e.code==='Enter'&&!/BUTTON|INPUT/.test(document.activeElement.tagName)){start();return}
   if(act==='mute'&&!mod)muteBtn();if(!playing())return;
-  if(act==='cam')nextCam();else if(act==='reset')respawn();else if(act==='horn')Sound.horn();else if(act==='up')gearKey(1);else if(act==='down')gearKey(-1)});
+  if(act==='cam')nextCam();else if(act==='reset')respawn();else if(act==='horn')horn();else if(act==='flash')flash();else if(act==='up')gearKey(1);else if(act==='down')gearKey(-1)});
 addEventListener('keyup',e=>Input.release(e.code));addEventListener('blur',()=>{Input.clear();if(playing())pause()});
 /* ---------- 啟動 ---------- */
 async function boot(){try{
   await T.load();G.aa=Settings.wantAA(S);R=new THREE.WebGLRenderer({antialias:G.aa,powerPreference:'high-performance'});R.domElement.addEventListener('webglcontextlost',()=>{if(playing())pause();const slow=fps<35&&S.q!=='low';if(slow){S.q='low';save()}$('load').classList.remove('off');$('ltx').textContent='顯示卡暫時中斷，正在重新載入'+(slow?'並改用順暢畫質…':'…');setTimeout(()=>location.reload(),2500)});R.shadowMap.enabled=true;R.shadowMap.type=THREE.BasicShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;$('view').appendChild(R.domElement);World.renderer=R;G.R=R;
   scene=G.scene=new THREE.Scene();cam=G.cam=new THREE.PerspectiveCamera(62,1,.12,16000);
   World.init(scene,S.q,S.gfx);World.setTime(S.time);Traffic.init(scene);
-  head=new THREE.SpotLight('#ffe9c4',0,170,.7,1,1.15);head.visible=false;scene.add(head,head.target);
+  head=new THREE.SpotLight('#ffe9c4',0,170,.7,1,1.15);head.visible=false;scene.add(head,head.target);beam=new THREE.Sprite(new THREE.SpriteMaterial({map:World.mats.lampG.map,color:'#eaf2ff',blending:THREE.AdditiveBlending,depthWrite:false}));beam.visible=false;beam.scale.setScalar(1.5);scene.add(beam);
   size();addEventListener('resize',size);buildUI();toMenu();await prebuild(phys.x,phys.z);$('load').classList.add('off');if(!S.rideSet)Settings.intro();requestAnimationFrame(loop)}
   catch(e){console.error(e);$('ltx').textContent='無法啟動 3D 畫面：'+e.message+'。請改用新版 Chrome / Edge，並確認已開啟硬體加速。'}}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio((World.Q.abs?World.Q.pr:Math.min(devicePixelRatio,World.Q.pr))*prScale);R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 async function prebuild(x,z,txt){$('load').classList.remove('off');$('ltx').textContent=txt||'正在鋪設 136 縣道…';let n=World.stream(x,z,1),tot=n+1;while(n>0){n=World.stream(x,z,3);$('lbar').style.width=(100*(1-n/tot))+'%';await new Promise(r=>setTimeout(r,0))}R.compile(scene,cam)}
-function setBike(t){if(bike)scene.remove(bike.root);bike=Bike.build(t,false,Garage.skin(t));scene.add(bike.root)}
+/* 人車分離：摔車時藏起車上的騎士，換成會飛出去的假人 */
+let dummy=null;const obs=[];
+function eject(hard){dropDummy();dummy=G.dummy=Bike.dummy(bike);Bike.throwDummy(dummy,phys,hard);scene.add(dummy.root);bike.rider.visible=false}
+function dropDummy(){if(dummy){scene.remove(dummy.root);dummy.root.traverse(q=>q.geometry&&q.geometry.dispose());dummy=G.dummy=null}if(bike)bike.rider.visible=true}
+function setBike(t){dropDummy();if(bike)scene.remove(bike.root);bike=Bike.build(t,false,Garage.skin(t));scene.add(bike.root)}
 function nightLight(){head.visible=!!World.time.night;head.intensity=World.time.night?520:0}
 function toMenu(){G.state='menu';for(const g of gates)scene.remove(g);gates=[];Traffic.clear();if(ghostBike){scene.remove(ghostBike.root);ghostBike=null}setBike(S.bike);phys=G.phys=new Bike.Phys(S.bike,12050,1);phys.v=9;nightLight();show('menu');refreshUI()}
 G.applyTime=async k=>{const was=World.time.night;S.time=k;save();World.setTime(k);nightLight();if(!!was!==!!World.time.night)World.clear();setBike(S.bike);Sound.time(k);await prebuild(phys.x,phys.z,'等天色…');$('load').classList.add('off')};
@@ -1096,11 +1158,11 @@ async function start(){if(G.busy)return;G.busy=1;Sound.init();Sound.time(S.time)
   const key=recKey(c.id,S.bike),trial=!Garage.owned(S.bike),best=trial?null:store.get('best.'+key,null);ghost=trial?null:store.get('ghost.'+key,null);if(ghostBike)scene.remove(ghostBike.root);ghostBike=null;if(ghost){ghostBike=Bike.build(S.bike,true,Garage.skin(S.bike));ghostBike.root.visible=false;scene.add(ghostBike.root)}
   const cs=T.corners.filter(q=>dir>0?q.s0>c.a+15&&q.s1<c.b-5:q.s1<c.a-15&&q.s0>c.b+5);if(dir<0)cs.reverse();
   run=G.run={trial:!Garage.owned(S.bike),ride:{...S.ride},c,dir,key,best,t:0,cd:3.4,cs,ci:0,cur:null,money:0,inc:{corner:0,clean:0,finish:0,medal:0,pb:0},combo:0,maxCombo:0,grades:{S:0,A:0,B:0,C:0},cross:0,crossT:0,line:{t:0,off:9,on:false,lvl:0,pass:false},cleanS:c.a,crash:0,maxV:0,maxL:0,rec:[],recT:0,par:par(c,S.bike)*.97,len:Math.abs(c.b-c.a),wrong:0,group:groupText()};
-  camH=phys.h;camP.set(phys.x-Math.sin(phys.h)*9,phys.y+3.4,phys.z-Math.cos(phys.h)*9);buildProfile();hudStatic();$('load').classList.add('off');show('hud');G.state='count';G.busy=0;arReset();last=performance.now()}
+  camH=phys.h;camP.set(phys.x-Math.sin(phys.h)*9,phys.y+3.4,phys.z-Math.cos(phys.h)*9);buildProfile();hudStatic();$('load').classList.add('off');show('hud');G.state='count';G.busy=0;tipped=false;beamT=0;arReset();last=performance.now()}
 G.start=start;
 function pause(){if(G.state!=='ride'&&G.state!=='count')return;G.prev=G.state;G.state='pause';Sound.set(phys,false);$('pause').classList.add('on')}
 function resume(){G.state=G.prev;$('pause').classList.remove('on');document.activeElement?.blur?.();Input.zero();last=performance.now()}
-function respawn(){if(G.state!=='ride')return;const s=clamp(phys.s,8,T.len-8);phys.reset(s);phys.v=4;camH=phys.h;bike.root.visible=true}
+function respawn(){if(G.state!=='ride')return;dropDummy();phys.reset(Traffic.clearS(phys.s,phys.dir));phys.v=4;camH=phys.h;bike.root.visible=true}
 /* ---------- 迴圈 ---------- */
 let acc=0,tick=0,ri=1000/60,riB=99,riN=0;const STEP=1/120;
 function loop(now){requestAnimationFrame(loop);
@@ -1125,15 +1187,17 @@ function frame(dt){
     else if(G.state==='ride')phys.step(Input.update(STEP,cfg(),S.sens),STEP);
     if(G.state==='ride')rules(STEP)}
   if(G.state==='menu'&&phys.s>14500){phys.reset(11300);phys.v=9;camP.set(phys.x,phys.y+3,phys.z)}
+  if(dummy)Bike.stepDummy(dummy,dt,Traffic.top(dummy));obs.length=0;if(dummy)obs.push({s:dummy.s,d:dummy.d,v:0});
   interp(acc/STEP);
-  if(G.state==='ride'||G.state==='count'||G.state==='done'){Traffic.update(phys,G.state==='count'?0:dt,[Math.min(run.c.a,run.c.b)+30,Math.max(run.c.a,run.c.b)-20],S.traffic?(phys.s<7400?7:5):0);playGhost();hud(dt)}
+  if(G.state==='ride'||G.state==='count'||G.state==='done'){Traffic.update(phys,G.state==='count'?0:dt,[Math.min(run.c.a,run.c.b)+30,Math.max(run.c.a,run.c.b)-20],S.traffic?(phys.s<7400?7:5):0,obs);tips();playGhost();hud(dt)}
   World.stream(phys.x+Math.sin(phys.h)*World.Q.R*.35,phys.z+Math.cos(phys.h)*World.Q.R*.35,1,phys.x,phys.z);
   render(dt);Sound.set(phys,G.state==='ride'||G.state==='count')}
 function render(dt){const p=view;
   const bump=p.v>1?(Math.random()-.5)*Math.min(.008,p.v*.0003)*(p.off?7:1)+(p.absOn>0?(Math.random()-.5)*.012:0):0;
   Bike.pose(bike,{x:p.x,y:p.y,z:p.z,h:p.h,yaw:p.yaw,lean:p.lean,slope:p.slope,pitch:p.pitch,v:p.lockF&&p.lockR?0:p.v,steerVis:p.steer*(p.v<6?1.6:.5),brk:p.brk,bump},dt);
   bike.lampM.color.set(World.time.night?'#fffbe8':'#e8e2cf');camera(dt);
-  if(head.visible){const f=v3.set(Math.sin(p.h),0,Math.cos(p.h));head.position.set(p.x,p.y+1,p.z).addScaledVector(f,.7);const hh=p.h-p.lean*.35;head.target.position.set(p.x+Math.sin(hh)*22,p.y+Math.sin(p.slope)*22-.6,p.z+Math.cos(hh)*22);head.target.updateMatrixWorld()}
+  beamT=Math.max(0,beamT-dt);const lit=beamT>.38||beamT>0&&beamT<.24;beam.visible=lit;if(lit)beam.position.set(p.x+Math.sin(p.h)*1.15,p.y+.9,p.z+Math.cos(p.h)*1.15);$('beam').classList.toggle('on',lit);
+  if(head.visible){head.intensity=lit?1500:520;const f=v3.set(Math.sin(p.h),0,Math.cos(p.h));head.position.set(p.x,p.y+1,p.z).addScaledVector(f,.7);const hh=p.h-p.lean*.35;head.target.position.set(p.x+Math.sin(hh)*22,p.y+Math.sin(p.slope)*22-.6,p.z+Math.cos(hh)*22);head.target.updateMatrixWorld()}
   World.update(cam,v3.set(p.x+Math.sin(p.h)*26,p.y,p.z+Math.cos(p.h)*26),dt);R.render(scene,cam)}
 const v3=new THREE.Vector3();
 G.frame=frame;
@@ -1155,10 +1219,13 @@ function lineRule(dt){const p=phys,r=run,L=r.line,off=p.d*p.dir;
   if(!L.count){L.count=true;r.cross++;Sound.bad()}
   r.crossT+=dt;r.cleanS=p.s;if(r.cur)r.cur.x=1}
 function rules(dt){const p=phys,r=run;r.t+=dt;
-  if(p.event==='crash'){p.event=null;crash(p.why||'摔車');return}
-  if(p.crash){if(p.crash.t>2.3){p.reset(clamp(p.s,8,T.len-8));p.v=3;Input.zero();camH=p.h}return}
+  if(p.event==='crash'){p.event=null;crash(p.why||'摔車',/撞上|衝出/.test(p.why));return}
+  if(p.crash){const h=Traffic.check(p);if(h){const c=h.c,w=p.s>=c.s?1:-1;Traffic.halt(c,p,true);p.v=0;T.pos(c.s+w*(c.L/2+.95),p.d,0,v3);p.x=v3.x;p.z=v3.z;p.locate()} // 倒地的車被車身擋住，不會穿過去
+    if(p.crash.t>2.6){dropDummy();p.reset(Traffic.clearS(p.s,p.dir));p.v=3;Input.zero();camH=p.h}return}
   if(p.event==='hit'){shake=.5;Sound.bad();r.combo=0;if(r.cur)r.cur.hit=1}
-  const q=Traffic.check(p);if(q&&q.hit){if(q.rel>6.5){p.fall(p.d<q.c.d?-p.dir:p.dir);crash('與來車碰撞');return}p.v=Math.min(p.v,q.c.v*.8);Sound.bad();shake=.4;r.combo=0}
+  const q=Traffic.check(p);if(q){const c=q.c;if(q.rel>6.5){Traffic.halt(c,p,true);c.v*=.5;p.fall(p.d<c.d?-p.dir:p.dir);crash('與來車碰撞',true);return}
+    if(q.first){Traffic.halt(c,p,false);Sound.bad();shake=.4}r.combo=0; // 輕碰：對方停下，玩家被往旁邊推開，仍可慢慢繞過去
+    const w=p.d>c.d&&p.d<4.2||p.d<-4.2?1:-1;p.v=Math.max(Math.min(p.v,c.v*.8),Math.min(p.v,2));T.pos(p.s,p.d+w*2.2*dt,0,v3);p.x=v3.x;p.z=v3.z;p.d+=w*2.2*dt}
   r.maxV=Math.max(r.maxV,p.v*3.6);r.maxL=Math.max(r.maxL,Math.abs(p.lean)*57.3);
   r.recT-=dt;if(r.recT<=0){r.recT=.25;r.rec.push([Math.round(p.x*20),Math.round(p.y*20),Math.round(p.z*20),Math.round(p.h*200),Math.round(p.lean*100)])}
   const d=p.dir,c=r.cs[r.ci];let done=false;
@@ -1168,12 +1235,12 @@ function rules(dt){const p=phys,r=run;r.t+=dt;
   else if((p.s-r.cleanS)*d>=1000){r.cleanS+=1000*d;const n=earn(PAY.cleanKm,'clean');pop('守線 1 公里'+(n?' +'+cash(n):''),'gB')}
   r.wrong=Math.abs(p.err)>1.9&&p.v>1?r.wrong+dt:0;if(r.wrong>1.6){respawn();r.wrong=0}
   if((p.s-r.c.b)*d>=0)finish()}
-function grade(c,u){const r=run,v=u.v/Math.max(u.t,.01),id=Math.min(Math.sqrt(.86*phys.sp.mu*9.81*Math.max(c.R*1.25,9)),phys.sp.top/3.6*.62),q=v/id;
+function grade(c,u){const r=run,v=u.v/Math.max(u.t,.01),id=Math.min(Math.sqrt(.86*phys.sp.mu*phys.sp.lat*9.81*Math.max(c.R*1.25,9)),phys.sp.top/3.6*.62),q=v/id;
   if(u.x||u.hit){r.combo=0;pop(u.x?'這彎壓線，沒有獎金':'擦到路側，沒有獎金','gC');return}
   const g=q>=.97?'S':q>=.8?'A':q>=.6?'B':'C';r.grades[g]++;if(g==='S'||g==='A')r.combo++;else if(g==='C')r.combo=0;r.maxCombo=Math.max(r.maxCombo,r.combo);
   const n=earn(PAY[g]*(1+Math.min(Math.max(r.combo-1,0),10)*.1)*(c.ang>90?1.4:1),'corner');
   pop({S:'神彎',A:'漂亮',B:'順順過',C:'安全下莊'}[g]+(r.trial?'':' +'+cash(n)),'g'+g,Math.round(u.l*57.3)+'°'+(r.combo>1?'　連續 '+r.combo:''));if(g==='S'||g==='A')Sound.good(Math.min(r.combo,8))}
-function crash(why){run.crash++;run.combo=0;run.cur=null;run.cleanS=phys.s;run.line={t:0,off:9,on:false,lvl:0,pass:false};shake=1.2;Sound.crash();pop(why,'bad','扶車中…')}
+function crash(why,hard){eject(hard);run.crash++;run.combo=0;run.cur=null;run.cleanS=phys.s;run.line={t:0,off:9,on:false,lvl:0,pass:false};shake=1.2;Sound.crash();pop(why,'bad','扶車中…')}
 function finish(){const r=run;G.state='done';Sound.set(phys,false);Sound.good(6);const t=r.t,isB=!r.best||t<r.best;if(isB&&!auto&&!r.trial){store.set('best.'+r.key,t);store.set('ghost.'+r.key,r.rec)}
   const q=t/r.par,km=r.len/1000,m=q<=1?['金','赤崁頂車神']:q<=1.12?['銀','136 熟面孔']:q<=1.32?['銅','假日車友']:['','賞景騎士'];
   earn(km*PAY.finishKm,'finish');if(m[0])earn(km*PAY.medalKm[m[0]],'medal');if(r.best&&isB)earn(PAY.pb,'pb');
@@ -1191,9 +1258,9 @@ function camera(dt){const p=view,v=p.v;shake=Math.max(0,shake-dt*1.8);let tf=60+
   else if(G.state==='menu'){menuT+=dt;const a=menuT*.1,side=Math.sin(a)*2.2,L=6.2;const h=p.h+Math.PI-.55+Math.sin(a*.7)*.35;v1.set(p.x+Math.sin(h)*L,p.y+1.7+Math.cos(a)*.5,p.z+Math.cos(h)*L);limit(v1,.8);camP.lerp(v1,1-Math.exp(-dt*3));if(camP.distanceTo(v1)>30)camP.copy(v1);cam.position.copy(camP);
     const w=innerWidth>900?2.1:0,r=cam.position.clone().sub(v2.set(p.x,p.y,p.z)).setY(0).normalize();cam.up.set(0,1,0);cam.lookAt(p.x+r.z*-w,p.y+(innerWidth>900?1.1:-.5),p.z+r.x*w);tf=52}
   else if(camMode===2&&!p.crash){bike.root.updateMatrixWorld(true);v1.set(0,bike.J.head.y+.02,bike.J.head.z-.2);bike.body.localToWorld(v1);cam.position.copy(v1);const h=p.h-p.lean*.16;v2.set(Math.sin(h)*20,Math.tan(p.slope)*20-3.6,Math.cos(h)*20).add(v1);cam.up.set(0,1,0);cam.lookAt(v2);roll=p.lean*.62;tf+=10;camH=p.h;camP.copy(v1)}
-  else{let e=p.h-camH;e=Math.atan2(Math.sin(e),Math.cos(e));if(p.crash){e=T.at(p.s,po2).h+(p.dir<0?Math.PI:0)-camH;e=Math.atan2(Math.sin(e),Math.cos(e))}camH+=e*(1-Math.exp(-dt*(p.crash?3:4.6+v*.05)));const L=(camMode?2.9:4.3)+clamp(v,0,50)*.022-clamp(p.ax,-9,6)*.045,H=camMode?1.25:1.85;
+  else{let e=p.h-camH;e=Math.atan2(Math.sin(e),Math.cos(e));if(p.crash){e=T.at(p.s,po2).h+(p.dir<0?Math.PI:0)-camH;e=Math.atan2(Math.sin(e),Math.cos(e))}camH+=e*(1-Math.exp(-dt*(p.crash?3:4.6+v*.05)));const L=(p.crash?1.4:0)+(camMode?2.9:4.3)+clamp(v,0,50)*.022-clamp(p.ax,-9,6)*.045,H=camMode?1.25:1.85;
     v1.set(p.x-Math.sin(camH)*L,p.y+H-Math.sin(p.slope)*L*.8,p.z-Math.cos(camH)*L);limit(v1,.75);camP.lerp(v1,1-Math.exp(-dt*(camMode?26:22)));if(camP.distanceTo(v1)>14)camP.copy(v1);cam.position.copy(camP);
-    const ah=camH-p.lean*.1;v2.set(p.x+Math.sin(ah)*7,p.y+1.05+Math.sin(p.slope)*7,p.z+Math.cos(ah)*7);if(p.crash)v2.set(p.x,p.y+.5,p.z);cam.up.set(0,1,0);cam.lookAt(v2);roll=p.crash?0:p.lean*.26}
+    const ah=camH-p.lean*.1;v2.set(p.x+Math.sin(ah)*7,p.y+1.05+Math.sin(p.slope)*7,p.z+Math.cos(ah)*7);if(p.crash){v2.set(p.x,p.y+.5,p.z);if(dummy){v2.x=lerp(p.x,dummy.x,.55);v2.y=lerp(p.y+.4,dummy.y,.55);v2.z=lerp(p.z,dummy.z,.55)}}cam.up.set(0,1,0);cam.lookAt(v2);roll=p.crash?0:p.lean*.26}
   const k=(clamp(v-24,0,40)*.00022+shake*.02+(p.off?.004:0));cam.rotateZ(-roll+(Math.random()-.5)*k);cam.rotateX((Math.random()-.5)*k);
   fov=lerp(fov,tf,Math.min(1,dt*4));if(cam.aspect<1&&!Garage.isOpen())fov=Math.max(fov,72);if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix()}}
 function limit(q,min){T.project(q.x,q.z,phys.i,po);const sd=T.side[po.d>0?1:0][po.i],m=sd===1?4.5:sd?5.4:6.2;let d=po.d;if(Math.abs(d)>m){d=m*Math.sign(d);const y=q.y;T.pos(po.s,d,0,q);q.y=y}const g=T.pos(po.s,d,0,new THREE.Vector3()).y+min;if(q.y<g)q.y=g}
@@ -1207,8 +1274,8 @@ function fitCanvas(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixel
 function buildProfile(){pfBase=null}
 function hud(dt){const p=phys,r=run,kmh=p.v*3.6;$('spd').textContent=Math.round(kmh);$('gear').textContent=p.sp.gears?p.gear+1:'D';$('gear').classList.toggle('deny',p.deny>0);$('gear').classList.toggle('up',!!p.sp.gears&&r.ride.gear==='manual'&&p.rpm>p.sp.red*.92);$('pgT').style.transform=`scaleY(${p.thr})`;$('pgB').style.transform=`scaleY(${p.bf})`;$('pgR').style.transform=`scaleY(${r.ride.split?p.br:p.bf})`;const ch=$('aids').children;for(const q of ch){const k=q.dataset.k;q.classList.toggle('act',k==='abs'?p.absOn>0:k==='tcs'?p.tcsOn>0:false)}$('time').textContent=fmt(r.t);$('money').textContent=cash(r.money);const L=r.line,le=$('line'),lv=G.state==='ride'&&L.on&&!p.crash?L.lvl:0;le.className=lv?'on '+(L.pass?'pass':'l'+lv):'';if(lv)le.textContent=L.pass?'超車中':LINE[lv];
   $('km').textContent=(p.s/1000).toFixed(1)+'K';$('alt').textContent=Math.round(p.y)+' m';const rp=clamp(p.rpm/p.sp.red,0,1);$('rpm').style.transform=`scaleX(${rp})`;$('rpm').classList.toggle('hot',rp>.88);
-  const ld=p.lean*57.3;$('leanN').style.transform=`rotate(${clamp(ld,-60,60)}deg)`;$('leanV').textContent=Math.round(Math.abs(ld))+'°';$('leanV').classList.toggle('hot',Math.abs(ld)>42);
-  const c=r.cs[r.ci],cue=$('cue');if(c&&G.state!=='done'){const en=r.dir>0?c.s0:c.s1,ds=(en-p.s)*r.dir,left=r.dir>0?c.left:!c.left;if(ds<170){cue.classList.add('on');const sv=c.R<16&&c.ang>80?3:c.R<26?2:1;cue.dataset.sv=sv;$('cueA').style.transform=left?'scaleX(-1)':'';$('cueP').setAttribute('d',sv===3?'M16 58V26a14 14 0 0 1 28 0v14M34 32l10 12 10-12':sv===2?'M18 58V34a12 12 0 0 1 12-12h16M38 12l12 10-12 10':'M20 58C20 38 30 28 44 20M32 16l14 3-4 14');$('cueT').textContent=(left?'左':'右')+(sv===3?'髮夾':sv===2?'急彎':'彎');const vs=Math.sqrt(.62*p.sp.mu*9.81*Math.max(c.R*1.1,8))*3.6;$('cueV').textContent=ds>3?Math.round(ds)+' m':'過彎中';$('cueS').textContent='建議 '+Math.round(vs/5)*5;cue.classList.toggle('fast',kmh>vs*1.22&&ds<70&&ds>0)}else cue.classList.remove('on')}else cue.classList.remove('on');
+  const ld=p.lean*57.3;$('leanN').style.transform=`rotate(${clamp(ld,-60,60)}deg)`;$('leanV').textContent=Math.round(Math.abs(ld))+'°';$('leanV').classList.toggle('hot',Math.abs(ld)>48);
+  const c=r.cs[r.ci],cue=$('cue');if(c&&G.state!=='done'){const en=r.dir>0?c.s0:c.s1,ds=(en-p.s)*r.dir,left=r.dir>0?c.left:!c.left;if(ds<170){cue.classList.add('on');const sv=c.R<16&&c.ang>80?3:c.R<26?2:1;cue.dataset.sv=sv;$('cueA').style.transform=left?'scaleX(-1)':'';$('cueP').setAttribute('d',sv===3?'M16 58V26a14 14 0 0 1 28 0v14M34 32l10 12 10-12':sv===2?'M18 58V34a12 12 0 0 1 12-12h16M38 12l12 10-12 10':'M20 58C20 38 30 28 44 20M32 16l14 3-4 14');$('cueT').textContent=(left?'左':'右')+(sv===3?'髮夾':sv===2?'急彎':'彎');const vs=Math.sqrt(.56*p.sp.mu*p.sp.lat*9.81*Math.max(c.R*1.1,8))*3.6;$('cueV').textContent=ds>3?Math.round(ds)+' m':'過彎中';$('cueS').textContent='建議 '+Math.round(vs/5)*5;cue.classList.toggle('fast',kmh>vs*1.22&&ds<70&&ds>0)}else cue.classList.remove('on')}else cue.classList.remove('on');
   drawMap();drawProf()}
 function drawMap(){if(!mm){mm=$('map');let w,h;[mg,w,h]=fitCanvas(mm);mm._w=w;mm._h=h}const g=mg,w=mm._w,h=mm._h,p=phys;if(!w)return;g.clearRect(0,0,w,h);g.save();g.translate(w/2,h*.66);g.scale(w/520,w/520);const c=Math.cos(p.h),s=Math.sin(p.h),X=(x,z)=>-(x-p.x)*c+(z-p.z)*s,Y=(x,z)=>-((x-p.x)*s+(z-p.z)*c);
   g.lineJoin=g.lineCap='round';for(const[lw,cl]of[[24,'rgba(12,13,14,.75)'],[13,'#f4f3ee']]){g.lineWidth=lw;g.strokeStyle=cl;g.beginPath();let pen=false;for(let i=Math.max(0,p.i-190);i<Math.min(T.n,p.i+190);i+=2){const x=X(T.x[i],T.z[i]),y=Y(T.x[i],T.z[i]);pen?g.lineTo(x,y):g.moveTo(x,y);pen=true}g.stroke()}
@@ -1221,14 +1288,14 @@ function buildUI(){
   $('courses').innerHTML=COURSES.map(c=>`<button data-c="${c.id}"><b>${c.name}</b><span>${c.from} → ${c.to}</span><em>${(Math.abs(c.b-c.a)/1000).toFixed(1)} km</em></button>`).join('');
     $('times').innerHTML=Object.entries(World.TIMES).map(([k,t])=>`<button data-t="${k}">${t.name}</button>`).join('');$('asst').innerHTML=[...Object.entries(Settings.PRESETS).map(([k,p])=>[k,p.name]),['custom','自訂']].map(a=>`<button data-a="${a[0]}">${a[1]}</button>`).join('');$('qual').innerHTML=[['low','順暢'],['mid','均衡'],['high','精細'],['custom','自訂']].map(q=>`<button data-q="${q[0]}">${q[1]}</button>`).join('');
   $('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.busy)return;Sound.init();const d=b.dataset;if(d.c){S.course=d.c}else if(d.b){selectBike(d.b)}else if(d.t){if(d.t!==S.time)G.applyTime(d.t)}else if(d.a){if(d.a==='custom')Settings.open('ride');else S.ride={...Settings.PRESETS[d.a].ride}}else if(d.set){Settings.open(d.set)}else if(d.garage!==undefined){Garage.open(S.bike);return}else if(d.q){if(d.q==='custom'){if(S.q!=='custom'){S.gfx=S.gfx||curGfx();S.q='custom';applyGfx()}Settings.open('gfx')}else if(S.q!==d.q){S.q=d.q;applyGfx()}}else if(b.id==='traf'){S.traffic=!S.traffic}else if(b.id==='go'){start();return}save();refreshUI()});
-  Settings.init(S,{save,currentGfx:curGfx,inRun:()=>G.state==='pause',changed:gfx=>{refreshUI();if(gfx)applyGfx()}});Garage.init();$('snd').onclick=muteBtn;$('bSet').onclick=()=>Settings.open('keys');$('bResume').onclick=resume;$('bRestart').onclick=start;$('bQuit').onclick=back;$('rAgain').onclick=start;$('rMenu').onclick=back;$('bPause').onclick=pause;$('bCam').onclick=nextCam;
+  Settings.init(S,{save,currentGfx:curGfx,inRun:()=>G.state==='pause',changed:gfx=>{refreshUI();if(gfx)applyGfx()}});Garage.init();$('snd').onclick=muteBtn;$('bSet').onclick=()=>Settings.open('keys');$('bResume').onclick=resume;$('bRestart').onclick=start;$('bQuit').onclick=back;$('rAgain').onclick=start;$('rMenu').onclick=back;$('bPause').onclick=pause;$('bCam').onclick=nextCam;$('bHorn').onclick=horn;
   for(const[id,k]of[['tL','left'],['tR','right'],['tG','gas'],['tB','brake']]){const e=$(id),on=v=>ev=>{ev.preventDefault();Input.touch[k]=v;e.classList.toggle('dn',!!v)};e.addEventListener('pointerdown',ev=>{on(1)(ev);try{e.setPointerCapture(ev.pointerId)}catch{}});for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,on(0))}
   $('tU').onclick=()=>gearKey(1);$('tD').onclick=()=>gearKey(-1);
   addEventListener('contextmenu',e=>{if(G.state!=='menu')e.preventDefault()});addEventListener('resize',()=>{mm=null;pfBase=null;if(G.state==='menu')drawMenuProfile()})}
 async function back(){if(G.busy)return;G.busy=1;show(null);World.clear();toMenu();await prebuild(phys.x,phys.z,'回到山腰…');$('load').classList.add('off');G.busy=0;last=performance.now()}
 function selectBike(b){const o=phys;S.bike=b;save();setBike(b);phys=G.phys=new Bike.Phys(b,o.s,1);phys.v=Garage.isOpen()?0:Math.min(o.v,10)}
 const curGfx=()=>{const q=World.Q;return{pr:q.pr===.75?.8:q.pr,R:q.R===300?280:q.R,dens:q.dens===.45?.4:q.dens,grass:q.grass===.55?.6:q.grass,shadow:q.shadow,aa:S.q==='high'?1:0}};
-function refreshUI(){$('bikes').innerHTML=Object.entries(Bike.SPECS).map(([k,b])=>`<button data-b="${k}"><i class="plate" style="background:${b.plate[1]};color:${b.plate[2]};border-color:${b.plate[2]}">${Garage.plate(k)}</i><b>${b.name}</b><span>${Garage.owned(k)?b.cc+(Garage.modded(k)?'・改裝':''):'未購買 '+cash(Garage.BIKES[k])}</span></button>`).join('');const pre=Settings.presetOf(S.ride);for(const[a,k]of[['c',S.course],['b',S.bike],['t',S.time],['a',pre],['q',S.q]])document.querySelectorAll(`#menu [data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]===k));const L=a=>`<kbd>${Input.label(Input.map[a])}</kbd>`;$('keyhint').innerHTML=`${L('gas')}油門 ${L('brake')}煞車 ${L('left')}${L('right')}傾車 ${L('half')}半力 `+(S.ride.gear==='manual'?`${L('up')}${L('down')}進退檔 `:'')+`${L('cam')}視角 ${L('reset')}扶車 <kbd>Esc</kbd>暫停`;
+function refreshUI(){$('bikes').innerHTML=Object.entries(Bike.SPECS).map(([k,b])=>`<button data-b="${k}"><i class="plate" style="background:${b.plate[1]};color:${b.plate[2]};border-color:${b.plate[2]}">${Garage.plate(k)}</i><b>${b.name}</b><span>${Garage.owned(k)?b.cc+(Garage.modded(k)?'・改裝':''):'未購買 '+cash(Garage.BIKES[k])}</span></button>`).join('');const pre=Settings.presetOf(S.ride);for(const[a,k]of[['c',S.course],['b',S.bike],['t',S.time],['a',pre],['q',S.q]])document.querySelectorAll(`#menu [data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]===k));const L=a=>`<kbd>${Input.label(Input.map[a])}</kbd>`;$('keyhint').innerHTML=`${L('gas')}油門 ${L('brake')}煞車 ${L('left')}${L('right')}傾車 ${L('half')}半力 `+(S.ride.gear==='manual'?`${L('up')}${L('down')}進退檔 `:'')+`${L('horn')}喇叭 ${L('flash')}閃大燈 ${L('cam')}視角 ${L('reset')}扶車 <kbd>Esc</kbd>暫停`;
   $('traf').textContent=S.traffic?'車流 開':'車流 關';$('traf').setAttribute('aria-pressed',S.traffic);const c=course(),b=Bike.SPECS[S.bike],a=pre==='custom'?'自訂：'+Settings.chips(S.ride,!Bike.SPECS[S.bike].gears).map(q=>q[1]).join('、'):Settings.PRESETS[pre].d;$('cDesc').textContent=c.desc;$('bDesc').textContent=b.desc;$('aDesc').textContent=a;
   $('bBars').innerHTML=['馬力','靈活','抓地'].map((n,i)=>`<span>${n}<i><u style="width:${b.bars[i]*100}%"></u></i></span>`).join('');
   const best=store.get('best.'+recKey(c.id,S.bike),null);$('mBest').textContent=!Garage.owned(S.bike)?'試騎不計獎金和紀錄':(best?`最佳 ${fmt(best)}`:'尚無紀錄')+'　'+groupText();$('wallet').textContent=cash(wallet());$('go').textContent=Garage.owned(S.bike)?'發動':'試騎';drawMenuProfile()}
