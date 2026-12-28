@@ -109,14 +109,17 @@ function frame(dt){
   if(G.state==='ride'||G.state==='count'||G.state==='done'){Traffic.update(phys,G.state==='count'?0:dt,[Math.min(run.c.a,run.c.b)+30,Math.max(run.c.a,run.c.b)-20],S.traffic?(phys.s<7400?7:5):0,obs);tips();playGhost();hud(dt)}
   World.stream(phys.x+Math.sin(phys.h)*World.Q.R*.35,phys.z+Math.cos(phys.h)*World.Q.R*.35,1,phys.x,phys.z);
   render(dt);Sound.set(phys,G.state==='ride'||G.state==='count')}
-function render(dt){const p=view;
-  const bump=p.v>1?(Math.random()-.5)*Math.min(.008,p.v*.0003)*(p.off?7:1)+(p.absOn>0?(Math.random()-.5)*.012:0):0;
+function render(dt){const p=view;potholes(p,dt);
+  const bump=p.v>1?(Math.random()-.5)*Math.min(.008,p.v*.0003)*(p.off?7:1)+(p.absOn>0?(Math.random()-.5)*.012:0)-jolt*.05*Math.cos(jT*34):0;
   Bike.pose(bike,{x:p.x,y:p.y,z:p.z,h:p.h,yaw:p.yaw,lean:p.lean,slope:p.slope,pitch:p.pitch,v:p.lockF&&p.lockR?0:p.v,steerVis:p.steer*(p.v<6?1.6:.5),brk:p.brk,bump,lit:lightOn()},dt);
   const on=lightOn(),ng=!!World.time.night,fpv=camMode===2&&playing()&&!p.crash;bike.lampM.color.set(on?'#fffbe8':ng?'#17181b':'#a3a29c');camera(dt);
   beamT=Math.max(0,beamT-dt);const lit=beamT>.38||beamT>0&&beamT<.24;beam.visible=lit||on&&!fpv;if(lit){beam.scale.setScalar(1.5);beam.position.set(p.x+Math.sin(p.h)*1.15,p.y+.9,p.z+Math.cos(p.h)*1.15)}else if(on){beam.scale.setScalar(ng?.95:.6);bike.root.updateMatrixWorld(true);bike.body.localToWorld(beam.position.copy(bike.lampAt))}$('beam').classList.toggle('on',lit);$('beam').classList.toggle('lo',on&&!lit);
+  dashT+=dt;if(dashT>.12){dashT=0;if(S.bike==='scooter')Bike.dash(Math.round(p.v*3.6))}
   if(head.visible){head.intensity=lit?1500:on?520:0;const f=v3.set(Math.sin(p.h),0,Math.cos(p.h));head.position.set(p.x,p.y+1,p.z).addScaledVector(f,.7);const hh=p.h-p.lean*.35;head.target.position.set(p.x+Math.sin(hh)*22,p.y+Math.sin(p.slope)*22-.6,p.z+Math.cos(hh)*22);head.target.updateMatrixWorld()}
   World.update(cam,v3.set(p.x+Math.sin(p.h)*26,p.y,p.z+Math.cos(p.h)*26),dt);R.render(scene,cam);fpN++;World.Mirror.update({R,scene,cam,p,bike,fp:camMode===2&&playing()&&!p.crash},dt)}
 const v3=new THREE.Vector3();
+/* 壓過坑洞：車身一沉、鏡頭一震、一聲悶響；只有感覺，不影響抓地力和秒數 */
+let hs=0,jolt=0,jT=0,dashT=0;function potholes(p,dt){jolt*=Math.exp(-dt*9);jT+=dt;const a=Math.min(hs,p.s),b=Math.max(hs,p.s);hs=p.s;if(b-a>6||b-a<1e-4||p.crash||p.v<3)return;const H=T.holes;let l=0,r=H.length;while(l<r){const m=l+r>>1;H[m].s<a?l=m+1:r=m}for(;l<H.length&&H[l].s<b;l++){const h=H[l];if(Math.abs(h.d-p.d)>h.r+.08)continue;const f=h.b*Math.min(1,p.v/16);if(f>jolt*.6){jolt=Math.max(jolt,f);jT=0;if(playing()){shake=Math.max(shake,f*.38);Sound.thud(f)}}}}
 G.frame=frame;
 /* ---------- 規則 / 獎金（只賺不扣） ---------- */
 const TRIAL=.5; // 試騎（還沒買的車）獎金折半

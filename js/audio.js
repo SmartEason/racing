@@ -1,11 +1,11 @@
 /* WebAudio 合成音效 */
 (function(){
-const A=window.Sound={on:true};let bus={},pv=0,lp=null;let c,m,eng,wind,sq,amb,cy=1;
+const A=window.Sound={on:true};let bus={},nbuf,pv=0,lp=null;let c,m,eng,wind,sq,amb,cy=1;
 /* 四組音量：sys 系統（倒數、獎金、壓線警示）、ui 介面（按鈕）、eng 引擎、env 環境（風、輪胎、蟲鳴、喇叭、撞擊）。70 為標準 */
 A.vol={sys:70,ui:70,eng:70,env:70};const gainOf=k=>Math.pow(A.vol[k]/70,2);
 A.setVol=(k,v)=>{A.vol[k]=v;if(c)bus[k].gain.setTargetAtTime(gainOf(k),c.currentTime,.02)};
 const noiseBuf=()=>{const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
-A.init=function(){if(c){c.resume();return}const X=window.AudioContext||window.webkitAudioContext;if(!X)return;c=new X();m=c.createGain();m.gain.value=A.on?.55:0;for(const k in A.vol){bus[k]=c.createGain();bus[k].gain.value=gainOf(k);bus[k].connect(m)}const cp=c.createDynamicsCompressor();m.connect(cp);cp.connect(c.destination);const nb=noiseBuf();
+A.init=function(){if(c){c.resume();return}const X=window.AudioContext||window.webkitAudioContext;if(!X)return;c=new X();m=c.createGain();m.gain.value=A.on?.55:0;for(const k in A.vol){bus[k]=c.createGain();bus[k].gain.value=gainOf(k);bus[k].connect(m)}const cp=c.createDynamicsCompressor();m.connect(cp);cp.connect(c.destination);const nb=nbuf=noiseBuf();
   const src=(type,f,q,to=bus.env)=>{const s=c.createBufferSource();s.buffer=nb;s.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(to);s.start();return{b,g}};
   // 引擎：鋸齒+方波諧波 → 失真 → 低通
   const g=c.createGain(),lp=c.createBiquadFilter(),ws=c.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.6)}ws.curve=cv;lp.type='lowpass';lp.Q.value=1.2;g.gain.value=0;const os=[['sawtooth',1,.5],['square',.5,.34],['sawtooth',2.01,.2],['triangle',.25,.35]].map(([t,r,a])=>{const o=c.createOscillator(),k=c.createGain();o.type=t;k.gain.value=a;o.connect(k);k.connect(ws);o.start();return{o,r}});ws.connect(lp);lp.connect(g);g.connect(bus.eng);eng={os,lp,g};
@@ -26,5 +26,6 @@ A.preview=k=>{if(!c)return;if(k==='sys')A.good(2);else if(k==='ui')A.click();els
   else{q.rpm=sp.red*.55;A.set(q,true);wind.g.gain.cancelScheduledValues(n);wind.g.gain.setTargetAtTime(0,n,.02);for(const g of[eng.g,eng.ex.g])g.gain.setTargetAtTime(0,n+.75,.09)}
   pv=n+1.3}};
 let an;A.level=()=>{if(!c)return 0;if(!an){an=c.createAnalyser();an.fftSize=2048;m.connect(an)}const b=new Float32Array(2048);an.getFloatTimeDomainData(b);let v=0;for(const x of b)v+=x*x;return Math.sqrt(v/2048)}; // 測試用：目前輸出音量
+A.thud=f=>{blip(88,.16,'sine',.34*f,42,'env');if(!c)return;const s=c.createBufferSource(),g=c.createGain(),b=c.createBiquadFilter(),n=c.currentTime;s.buffer=nbuf;b.type='lowpass';b.frequency.value=520;g.gain.setValueAtTime(.3*f,n);g.gain.exponentialRampToValueAtTime(.001,n+.13);s.connect(b);b.connect(g);g.connect(bus.env);s.start();s.stop(n+.15)}; // 壓過坑洞
 A.toggle=()=>{A.on=!A.on;if(m)m.gain.value=A.on?.55:0;return A.on};
 })();

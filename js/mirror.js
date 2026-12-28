@@ -16,7 +16,7 @@ M.bikeMat=()=>mat(`uniform sampler2D uRear;uniform mat4 uRm;uniform float uRk;
 void main(){vec3 v=normalize(vW-cameraPosition),n=normalize(vN),r=reflect(v,n);vec3 c=envOf(r);vec4 q=uRm*vec4(r,0.);if(q.w>0.){vec2 p=q.xy/q.w;float e=smoothstep(1.,.9,max(abs(p.x),abs(p.y)));c=mix(c,texture2D(uRear,p*.5+.5).rgb,e*uRk);}
 gl_FragColor=vec4(c*.93+.01,1.);}`);
 /* 後照鏡鏡片：中心 c、半寬半高、朝騎士眼睛 eye 調好角度；法線往外微彎（凸面） */
-M.glass=(c,hw,hh,eye)=>{const g=new THREE.CircleGeometry(1,28);g.scale(hw,hh,1);g.rotateY(Math.PI);g.translate(c.x,c.y,c.z);const d=c.clone().sub(eye).normalize(),n0=V(Math.sign(c.x)*.10,-.045,-1).normalize().sub(d).normalize(),p=g.attributes.position,n=g.attributes.normal,q=V();for(let i=0;i<p.count;i++){q.copy(n0);q.x+=(p.getX(i)-c.x)*2.4;q.y+=(p.getY(i)-c.y)*2.4;q.normalize();n.setXYZ(i,q.x,q.y,q.z)}return g};
+M.glass=(c,hw,hh,eye,O)=>{let g;if(O){g=new THREE.ShapeGeometry(new THREE.Shape(O.map(q=>new THREE.Vector2(-q[0],q[1]))))}else{g=new THREE.CircleGeometry(1,28);g.scale(hw,hh,1)}g.rotateY(Math.PI);g.translate(c.x,c.y,c.z);const d=c.clone().sub(eye).normalize(),n0=V(Math.sign(c.x)*.10,-.045,-1).normalize().sub(d).normalize(),p=g.attributes.position,n=g.attributes.normal,q=V();for(let i=0;i<p.count;i++){q.copy(n0);q.x+=(p.getX(i)-c.x)*2.4;q.y+=(p.getY(i)-c.y)*2.4;q.normalize();n.setXYZ(i,q.x,q.y,q.z)}return g};
 let R,cube,cubeCam,rear,rearCam,cur=null,todo=[],loop=[],li=0,tR=0,tC=0;
 M.sky=t=>{U.uSky.value=t};
 // 這個旗標讓離屏畫面沿用主畫面的色調映射與著色器，不必為鏡子再編一套

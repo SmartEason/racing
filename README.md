@@ -26,13 +26,15 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車�
 | `js/world.js` | 天色（`TIMES`）、地形、植被、護欄、標誌、建物、地標 |
 | `js/traffic.js` | 車流：看到玩家或倒地的人會煞停、碰撞後停車、讓道 |
 | `js/track.js` | 路線與高程解碼、曲率、彎道分析 |
+| `js/scooter.js` | 白牌速克達的車體（`panel` 折面工具） |
+| `js/helmet.js` | 安全帽（圓弧款、空力款）與防風外套貼圖、字樣 |
 | `js/version.js` | 版本號與更新紀錄 |
 | `js/mirror.js` | 後照鏡與路口反光鏡的即時反射（「順暢」檔關閉） |
 | `js/textures.js`、`js/audio.js` | 程式產生的貼圖與音效（系統、介面、引擎、環境四組音量） |
 | `js/assets.js` | 實拍材質、植物、天空與騎士（自動產生）。「順暢」畫質不會載入 |
 | `tools/serve.py` | 開發用本機伺服器（不快取） |
-| `tools/simtest.js`、`devtest.js`、`npctest.js`、`bench.js`、`live.js`、`shots.js`、`mirrortest.js` | 在主控台載入的物理、操作、車流、效能、鏡面與音量測試，以及多角度外觀拼圖（`sheet`） |
-| `tools/make_materials.py`、`make_plants.py`、`make_sky.py`、`tools/bake/`、`build_assets.py` | 把下載的免費素材轉成 `js/assets.js` |
+| `tools/simtest.js`、`devtest.js`、`npctest.js`、`bench.js`、`live.js`、`shots.js`、`mirrortest.js`、`look.js` | 在主控台載入的物理、操作、車流、效能、鏡面與音量測試，以及多角度外觀拼圖（`sheet`） |
+| `tools/make_materials.py`、`make_plants.py`、`make_sky.py`、`make_road.py`、`tools/bake/`、`build_assets.py` | 把下載的免費素材轉成 `js/assets.js` |
 | `tools/build_data.py` | 由 `data/` 重建 `js/data136.js` |
 
 素材來源與授權見 [CREDITS.md](CREDITS.md)。
