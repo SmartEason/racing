@@ -30,7 +30,7 @@ class Phys{
     if(o.ab){const al=T.allowed(this.s,dir,v,sp.mu*sp.lat*G*.55,4.8);if(v>al){const b=clamp((v-al)*.3,0,.8);bf=Math.max(bf,b);br=Math.max(br,b*.3);thr=0}else if(v>al-1.5)thr*=.35}
     /* --- 前後輪荷重（加減速時重心轉移，懸吊讓轉移慢一拍） --- */
     const slope=Math.atan(P.g*dir),W=m*G*Math.cos(slope);this.axL+=(this.ax-this.axL)*Math.min(1,dt*9);
-    const Nf=clamp(W*sp.wf-m*(this.axL+G*Math.sin(slope))*sp.hl,W*.02,W*.98),Nr=W-Nf,cf=mu*Nf,cr=mu*Nr;
+    const Nf=clamp(W*sp.wf-m*(this.axL+G*Math.sin(slope))*sp.hl,W*.02,W*.98),Nr=W-Nf,cf=mu*Nf,cr=mu*Nr,cb=cf*(sp.bk||1); // cb：前輪能承受的煞車力
     /* --- 側向需求 --- */
     let want=this.steer*this.acmd(v);
     if(o.assist>0&&v>1.5){const look=T.at(this.s+dir*v*.28,this._l||(this._l={})),kr=-look.k*dir,free=1-Math.abs(this.steer)*.45;want+=o.assist*free*(v*v*kr-clamp(e,-.6,.6)*v*3.2);
@@ -48,13 +48,13 @@ class Phys{
     /* --- 輪胎縱向：ABS / 鎖死 / TCS / 空轉 --- */
     this.absOn=Math.max(0,this.absOn-dt);this.tcsOn=Math.max(0,this.tcsOn-dt);
     let xF=bf*1.22*m*G*sp.brake/9.6,xB=br*.5*m*G,latF,latR;const mv=v>2.2;
-    const roomF=cf*Math.max(.17,left(fyF/cf)),roomR=cr*Math.max(.17,left(fyR/cr));
+    const roomF=cb*Math.max(.17,left(fyF/cf)),roomR=cr*Math.max(.17,left(fyR/cr));
     // 加速時荷重會壓到後輪，判斷空轉要用轉移後的抓地力（直線猛補油是翹孤輪，不是打滑）
     const NrD=clamp(W*(1-sp.wf)+(Fd+m*G*Math.sin(slope))*sp.hl,W*.3,W*.98),roomD=mu*NrD*Math.max(.17,left(lat/(mu*W)));
-    if(o.abs){const need=Math.min(1,Math.abs(want)/(mu*K_*G))*.93,l=cf*Math.min(sp.absk||.88,Math.max(.3,left(need))); // 彎道 ABS：壓車時先保留轉彎的抓地力
+    if(o.abs){const need=Math.min(1,Math.abs(want)/(mu*K_*G))*.93,l=cb*Math.min(sp.absk||.88,Math.max(.3,left(need))); // 彎道 ABS：壓車時先保留轉彎的抓地力
       if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
-    else{this.lockF=mv&&(this.lockF?xF>roomF*.8:xF>roomF);this.lockR=mv&&(this.lockR?xB>roomR*.8:xB>roomR);xF=Math.min(xF,cf);xB=Math.min(xB,cr)}
-    if(this.lockF){xF=Math.min(xF,cf*.72);latF=cf*.2}else latF=cf*left(xF/cf);
+    else{this.lockF=mv&&(this.lockF?xF>roomF*.8:xF>roomF);this.lockR=mv&&(this.lockR?xB>roomR*.8:xB>roomR);xF=Math.min(xF,cb);xB=Math.min(xB,cr)}
+    if(this.lockF){xF=Math.min(xF,cb*.72);latF=cf*.2}else latF=cf*left(xF/cb);
     let xR=Fd;this.spin=false;
     if(o.tcs){const l=Math.min(roomD*.95,m*(G*sp.wf/sp.hl*.86+G*Math.sin(slope)));if(xR>l){xR=l;if(v>1)this.tcsOn=.12}}else if(xR>roomD&&v>1){this.spin=true;xR=cr*.8}
     if(this.lockR){xB=Math.min(xB,cr*.72);latR=cr*.3}else{const c=xR>xB?Math.max(cr,mu*clamp(W*(1-sp.wf)+(xR+m*G*Math.sin(slope))*sp.hl,0,W*.98)):cr,x=Math.min(c,Math.abs(xR-xB-eb));latR=this.spin?cr*.35:c*left(x/c)}

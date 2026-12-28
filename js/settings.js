@@ -8,13 +8,19 @@ X.PRESETS={
 const ON=[[true,'開'],[false,'關']];
 const RIDE=[['assist','循跡輔助',[[0,'關'],[.3,'弱'],[.58,'強']],'沒按方向鍵時，車子自己跟著彎道轉'],['ab','自動煞車',ON,'進彎太快時自動減速'],['gear','變速',[['auto','自排'],['manual','手排']],'速克達一律自動'],['split','前後煞',[[false,'連動'],[true,'分開']],'分開後，煞車鍵只管前煞'],['abs','ABS',ON,'關掉後煞太重會鎖死'],['tcs','TCS',ON,'關掉後出彎補油太猛會打滑'],['fall','摔車門檻',[['loose','寬鬆'],['std','標準'],['strict','嚴格']],'多容易因打滑或碰撞而摔車'],['hold','放開方向鍵',[[false,'回正'],[true,'維持傾角']],'維持傾角時，要按反方向才會起身']];
 const SENS=[['steer','傾車反應'],['gas','油門反應'],['brake','煞車反應']];
-const GFX=[['pr','解析度',[[.6,'60%'],[.8,'80%'],[1,'100%'],[1.5,'150%'],[2,'200%']]],['R','可視距離',[[280,'近'],[430,'中'],[580,'遠'],[760,'最遠']]],['dens','樹木密度',[[.4,'少'],[.72,'中'],[1,'多'],[1.35,'茂密']]],['grass','路邊草叢',[[0,'關'],[.35,'少'],[.6,'中'],[1,'多']]],['shadow','陰影',[[0,'關'],[1024,'標準'],[2048,'細緻']]],['aa','抗鋸齒',[[0,'關'],[1,'開']]],['photo','材質',[[0,'簡化'],[1,'實拍']]]];
+const GFX=[['pr','解析度',[[.6,'60%'],[.8,'80%'],[1,'100%'],[1.5,'150%'],[2,'200%']]],['R','可視距離',[[280,'近'],[430,'中'],[580,'遠'],[760,'最遠']]],['dens','樹木密度',[[.4,'少'],[.72,'中'],[1,'多'],[1.35,'茂密']]],['grass','路邊草叢',[[0,'關'],[.35,'少'],[.6,'中'],[1,'多']]],['shadow','陰影',[[0,'關'],[1024,'標準'],[2048,'細緻']]],['aa','抗鋸齒',[[0,'關'],[1,'開']]],['photo','材質',[[0,'簡化'],[1,'實拍']]],['mir','鏡面反射',[[0,'關'],[1,'開']]]];
 X.wantAA=s=>s.q==='custom'&&s.gfx?!!s.gfx.aa:s.q==='high';
-X.DEF={ride:X.PRESETS.std.ride,sens:{steer:5,gas:5,brake:5},gfx:null,cap:60,autoRes:true};
+/* 音量列：主畫面和設定共用 */
+const VOL=[['sys','系統音效','倒數、獎金、壓線警示'],['ui','介面音效','選單按鈕'],['eng','引擎音效','引擎和排氣'],['env','環境音效','風聲、輪胎、蟲鳴、喇叭、撞擊']];
+const vr=r=>`<label class="rng"><input type="range" min="0" max="100" step="5" value="${S.vol[r[0]]}" data-vol="${r[0]}" aria-label="${r[1]}音量"><output>${S.vol[r[0]]}</output></label>`;
+X.volMenu=()=>VOL.map(r=>`<div title="${r[2]}"><span>${r[1]}</span>${vr(r)}</div>`).join('');
+X.DEF={vol:{sys:70,ui:70,eng:70,env:70},ride:X.PRESETS.std.ride,sens:{steer:5,gas:5,brake:5},gfx:null,cap:60,autoRes:true};
 X.presetOf=r=>{for(const k in X.PRESETS){const p=X.PRESETS[k].ride;if(Object.keys(p).every(q=>p[q]===r[q]))return k}return'custom'};
 X.aided=r=>r.assist>0||r.ab;
 X.chips=(r,scooter)=>{const o=[];if(r.assist>0)o.push(['as','循跡 '+(r.assist>.5?'強':'弱')]);if(r.ab)o.push(['ab','自動煞車']);if(!o.length)o.push(['no','無輔助']);if(r.abs)o.push(['abs','ABS']);if(r.tcs)o.push(['tcs','TCS']);if(!scooter)o.push(['gr',r.gear==='manual'?'手排':'自排']);if(r.split)o.push(['sp','前後煞分開']);return o};
-X.init=(s,h)=>{S=s;hooks=h;
+X.init=(s,h)=>{S=s;hooks=h;for(const k in S.vol)Sound.setVol(k,S.vol[k]);
+  const vol=e=>{const k=e.target.dataset&&e.target.dataset.vol;if(!k)return;const v=+e.target.value;S.vol={...S.vol,[k]:v};Sound.init();Sound.setVol(k,v);document.querySelectorAll(`[data-vol=${k}]`).forEach(q=>{q.value=v;q.nextElementSibling.textContent=v});if(e.type==='change'){hooks.save();Sound.preview(k)}};
+  document.addEventListener('input',vol);document.addEventListener('change',vol);
   $('settings').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;msg='';
     if(d.tab){tab=d.tab;cap=null}
     else if(d.preset)S.ride={...X.PRESETS[d.preset].ride};
@@ -41,9 +47,10 @@ let gpu;function gpuNote(){if(gpu===undefined){gpu='';try{const g=G.R.getContext
   const esc=gpu.replace(/[<>&]/g,''),low=/Intel|UHD|Iris|Radeon Graphics|Vega/i.test(gpu),win=/Windows/.test(navigator.userAgent);
   return`<p class="stip">${esc?'目前使用的顯示卡：'+esc+'。':''}${low&&win?'這是內建顯示卡。電腦若另有獨立顯卡，到 Windows「設定 → 系統 → 顯示器 → 圖形」把瀏覽器設成「高效能」，重開瀏覽器後會順很多。':''}${X.wantAA(S)!==!!G.aa?'抗鋸齒的變更，重新整理網頁後生效。':''}</p>`}
 const seg=(attr,row,val,cur)=>`<div class="seg">${row[2].map((o,i)=>`<button data-${attr}="${row[0]}" data-i="${i}" aria-pressed="${o[0]===cur}">${o[1]}</button>`).join('')}</div>`;
-function draw(){const P=X.presetOf(S.ride);let h=`<div class="tabs">${[['ride','騎法'],['keys','按鍵'],['gfx','畫質']].map(t=>`<button data-tab="${t[0]}" aria-pressed="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div class="sbody">`;
+function draw(){const P=X.presetOf(S.ride);let h=`<div class="tabs">${[['ride','騎法'],['keys','按鍵'],['snd','音量'],['gfx','畫質']].map(t=>`<button data-tab="${t[0]}" aria-pressed="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div class="sbody">`;
   if(tab==='ride'){h+=`<div class="srow"><div><b>快速選擇</b><small>${P==='custom'?'目前是自訂組合':X.PRESETS[P].d}</small></div><div class="seg">${Object.entries(X.PRESETS).map(([k,p])=>`<button data-preset="${k}" aria-pressed="${k===P}">${p.name}</button>`).join('')}</div></div>`+RIDE.map(r=>`<div class="srow"><div><b>${r[1]}</b><small>${r[3]}</small></div>${seg('ride',r,0,S.ride[r[0]])}</div>`).join('')+`<p class="stip">${hooks.inRun()?'騎法的變更會從下一趟開始生效。':''}${X.aided(S.ride)?'開了循跡輔助或自動煞車，成績會記在「有輔助」組。':'成績會記在「無輔助」組。'}</p>`}
   else if(tab==='keys'){h+=`<div class="keysgrid">${Input.ACTIONS.map(a=>`<button data-key="${a[0]}" class="kb${cap===a[0]?' cap':''}${!Input.map[a[0]]&&(a[0]!=='rear'||S.ride.split)?' miss':''}"><span>${a[1]}</span><b>${cap===a[0]?'按任一鍵…':Input.label(Input.map[a[0]])}</b></button>`).join('')}</div>`+SENS.map(r=>`<div class="srow"><div><b>${r[1]}</b><small>數字越大，按下後力道上得越快</small></div><label class="rng"><input type="range" min="1" max="10" step="1" value="${S.sens[r[0]]}" data-sens="${r[0]}" aria-label="${r[1]}"><output>${S.sens[r[0]]}</output></label></div>`).join('')+`<button data-act="resetkeys" class="mini">恢復預設按鍵</button>`}
+  else if(tab==='snd')h+=VOL.map(r=>`<div class="srow"><div><b>${r[1]}</b><small>${r[2]}</small></div>${vr(r)}</div>`).join('')+`<p class="stip">70 是標準音量，0 是靜音。按 ${Input.label(Input.map.mute)} 可以隨時全部靜音。</p>`;
   else{h+=`<div class="srow"><div><b>畫質</b><small>關閉設定後才會重新鋪設場景</small></div><div class="seg">${[['low','順暢'],['mid','均衡'],['high','精細'],['custom','自訂']].map(q=>`<button data-q="${q[0]}" aria-pressed="${q[0]===S.q}">${q[1]}</button>`).join('')}</div></div>`;
     if(S.q==='custom')h+=GFX.map(r=>`<div class="srow"><div><b>${r[1]}</b></div>${seg('gfx',r,0,S.gfx[r[0]])}</div>`).join('');
     h+=`<div class="srow"><div><b>FPS 上限</b><small>固定 60 最穩；顯示卡夠力再選跟隨螢幕</small></div><div class="seg">${[[30,'30'],[60,'60'],[0,'跟隨螢幕']].map(c=>`<button data-cap="${c[0]||'0'}" aria-pressed="${S.cap===c[0]}">${c[1]}</button>`).join('')}</div></div><div class="srow"><div><b>自動調整解析度</b><small>掉幀時自動降低解析度，順了再調回來</small></div><div class="seg"><button data-act="autores" aria-pressed="${S.autoRes}">${S.autoRes?'開':'關'}</button></div></div>`}

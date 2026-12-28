@@ -6,19 +6,20 @@
 <title>跑山 136</title>
 <meta name="claude:search" content="3D 機車跑山網頁遊戲，賽道取自台中太平到南投國姓的縣道 136 真實路線與地形。玩家選路線、機車與天色，用鍵盤、手把或觸控壓車過彎，計時、賺獎金並與自己的幽靈車比快。Motorcycle mountain road racing game, Taiwan Route 136.">
 <meta name="assets" content="js/assets.js?v=3b1ffeca">
-<link rel="stylesheet" href="style.css?v=f23ed525">
+<link rel="stylesheet" href="style.css?v=0f64045e">
 </head>
 <body>
 <div id="view"></div>
 
 <main id="menu" class="scr">
-  <header><div class="shield" aria-hidden="true">136</div><div><h1>跑山 136</h1><p>台中太平 — 赤崁頂 — 南投國姓</p></div><button data-garage class="gbtn"><span>車庫</span><b id="wallet"></b></button></header>
+  <header><div class="shield" aria-hidden="true">136</div><div><h1>跑山 136</h1><p>台中太平 — 赤崁頂 — 南投國姓</p></div><button data-set="snd" class="vbtn" aria-label="音量設定" title="音量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" class="w"/></svg></button><button data-garage class="gbtn"><span>車庫</span><b id="wallet"></b></button></header>
   <section class="panel">
     <h2>路線</h2><div id="courses" class="list"></div><p id="cDesc" class="note"></p>
     <h2>機車</h2><div id="bikes" class="bikes"></div><div class="bd"><p id="bDesc" class="note"></p><div id="bBars" class="bars"></div></div>
     <h2>天色</h2><div id="times" class="seg"></div>
     <h2>騎法</h2><div id="asst" class="seg"></div><p id="aDesc" class="note"></p>
     <h2>畫質</h2><div id="qual" class="seg"></div>
+    <h2>音量</h2><div id="vols" class="vols"></div>
     <div class="links"><button id="traf" class="mini"></button><button data-set="keys" class="mini">按鍵設定</button><button data-set="gfx" class="mini">畫質與 FPS</button></div>
   </section>
   <footer><canvas id="mprof" aria-label="縣道 136 全線海拔剖面"></canvas><div class="go"><span id="mBest"></span><button id="go">發動</button></div></footer>
@@ -57,14 +58,15 @@
 <script src="js/data136.js?v=6736b922"></script>
 <script src="js/track.js?v=0af318ee"></script>
 <script src="js/textures.js?v=142f0e52"></script>
-<script src="js/world.js?v=df9cdd4a"></script>
-<script src="js/bike.js?v=c29b404b"></script>
-<script src="js/physics.js?v=7e71475e"></script>
+<script src="js/world.js?v=f08de8f3"></script>
+<script src="js/mirror.js?v=993c6c47"></script>
+<script src="js/bike.js?v=fbc23ec0"></script>
+<script src="js/physics.js?v=d8a5d32b"></script>
 <script src="js/input.js?v=d1cafcdf"></script>
-<script src="js/settings.js?v=2ad55857"></script>
-<script src="js/garage.js?v=d792b07d"></script>
-<script src="js/audio.js?v=6ac66b4b"></script>
+<script src="js/settings.js?v=854ed4e0"></script>
+<script src="js/garage.js?v=2ef7914e"></script>
+<script src="js/audio.js?v=5538ff9e"></script>
 <script src="js/traffic.js?v=4ac04a72"></script>
-<script src="js/game.js?v=b1e718ac"></script>
+<script src="js/game.js?v=072b9f84"></script>
 </body>
 </html>

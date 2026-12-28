@@ -56,7 +56,7 @@ function draw(){const w=H.get('wallet',0),S=Bike.SPECS[bike],own=X.owned(bike),d
   <div class="tabs">${[['car','車輛'],['up','改裝'],['look','外觀']].map(t=>`<button data-gt="${t[0]}" aria-pressed="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div class="gbody">`;
   const now=X.spec(bike);
   if(tab==='car'){h+=`<p>${S.name}，${S.cc}。${S.desc}。</p><dl class="gs"><div><dt>馬力</dt><dd>${ps(now).toFixed(0)} 匹</dd></div><div><dt>極速</dt><dd>${Math.round(now.top)} km/h</dd></div><div><dt>抓地力</dt><dd>${now.mu.toFixed(2)} g</dd></div><div><dt>人車總重</dt><dd>${Math.round(now.mass)} kg</dd></div></dl>`;
-    h+=own?`<p class="note">已擁有。過彎、守線、完賽和獎牌都會賺錢。</p>`:`<button class="pri" data-buybike="${bike}" ${dis(X.BIKES[bike])}>買這台 ${cash(X.BIKES[bike])}</button><p class="note">${w<X.BIKES[bike]?`還差 ${cash(X.BIKES[bike]-w)}。`:''}買之前可以試騎，試騎不計獎金和紀錄。</p>`}
+    h+=own?`<p class="note">已擁有。過彎、守線、完賽和獎牌都會賺錢。</p>`:`<button class="pri" data-buybike="${bike}" ${dis(X.BIKES[bike])}>買這台 ${cash(X.BIKES[bike])}</button><p class="note">${w<X.BIKES[bike]?`還差 ${cash(X.BIKES[bike]-w)}。`:''}買之前可以試騎，獎金減半、不留紀錄。</p>`}
   else if(tab==='up'){if(!own)h+=`<p>先買下${S.name}才能改裝。</p>`;else{const L=g.up[bike]||{},cur=specOf(bike,L);
     if(/[1-9]/.test(X.levels(bike)))h+=`<div class="srow"><div><b>使用改裝</b><small>關掉就以原廠車出賽，紀錄各自分開</small></div><div class="seg"><button data-mod="1" aria-pressed="${g.mod[bike]!==false}">改裝</button><button data-mod="0" aria-pressed="${g.mod[bike]===false}">原廠</button></div></div>`;
     h+=Object.entries(X.UP).map(([k,u])=>{const l=lv(bike,k),p=X.price(bike,k),nx=l<3?specOf(bike,{...L,[k]:l+1}):null,a=(x,y,un,dg=0)=>nx?`${x.toFixed(dg)} → ${y.toFixed(dg)} ${un}`:`${x.toFixed(dg)} ${un}`,n=nx||cur;
