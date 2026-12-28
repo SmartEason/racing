@@ -131,3 +131,4 @@ header p{color:var(--dim)}
 .corner{position:absolute;right:34px;top:30px;display:grid;gap:8px;justify-items:end}.ver-btn{background:rgba(23,24,26,.6);padding:7px 14px;border-radius:7px;font-size:14px;font-weight:600}.ver-btn:hover{background:rgba(23,24,26,.85)}.ver-btn.new::after{content:"新";margin-left:8px;background:var(--line);color:#111;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:800}
 .ver-btn.tip{color:var(--line)}.ver-btn[hidden]{display:none}#beam.lo{stroke:#5fd07a;opacity:1}
 @media (max-width:759px){.corner{position:static;grid-column:1;display:flex;flex-wrap:wrap;margin-top:4px}.ver-btn{padding:4px 10px;font-size:12px}}
+#fps{position:fixed;left:4px;top:2px;z-index:4;pointer-events:none;font:700 13px/1 var(--num);color:#6fe08a;background:rgba(18,19,21,.72);padding:3px 6px;border-radius:4px;font-variant-numeric:tabular-nums}#fps[hidden]{display:none}#fps.mid{color:var(--line)}#fps.bad{color:#ff7a6b}

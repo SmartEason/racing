@@ -80,7 +80,9 @@ function resume(){G.state=G.prev;$('pause').classList.remove('on');document.acti
 function respawn(){if(G.state!=='ride')return;dropDummy();phys.reset(Traffic.clearS(phys.s,phys.dir));phys.v=4;camH=phys.h;bike.root.visible=true}
 /* ---------- 迴圈 ---------- */
 let acc=0,tick=0,ri=1000/60,riB=99,riN=0;const STEP=1/120;
-function loop(now){requestAnimationFrame(loop);
+/* FPS 顯示：每半秒統計一次真正畫出的格數；暫停或切走分頁時重新計算 */
+let fpN=0,fpT=0;function fpsShow(now){if(!S.showFps)return;const d=now-fpT;if(d<500)return;if(fpN&&d<1500){const f=Math.round(fpN*1000/d),e=$('fps');e.textContent=f+' FPS';g=Math.min(S.cap||60,60);e.className=f<g*.6?'bad':f<g*.85?'mid':''}fpN=0;fpT=now}
+function loop(now){requestAnimationFrame(loop);fpsShow(now);
   const gap=now-tick;tick=now;if(gap>2){riB=Math.min(riB,gap);if(++riN>=90){ri=riB<40?riB:ri;riB=99;riN=0}} // 量螢幕更新間隔
   if(S.cap){const k=Math.max(1,Math.round(1000/S.cap/ri));if(now-last<(k-.5)*ri)return} // 固定每 k 次更新畫一次，避免忽快忽慢
   const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(document.hidden)return;frame(dt)}
@@ -113,7 +115,7 @@ function render(dt){const p=view;
   const on=lightOn(),ng=!!World.time.night,fpv=camMode===2&&playing()&&!p.crash;bike.lampM.color.set(on?'#fffbe8':ng?'#17181b':'#a3a29c');camera(dt);
   beamT=Math.max(0,beamT-dt);const lit=beamT>.38||beamT>0&&beamT<.24;beam.visible=lit||on&&!fpv;if(lit){beam.scale.setScalar(1.5);beam.position.set(p.x+Math.sin(p.h)*1.15,p.y+.9,p.z+Math.cos(p.h)*1.15)}else if(on){beam.scale.setScalar(ng?.95:.6);bike.root.updateMatrixWorld(true);bike.body.localToWorld(beam.position.copy(bike.lampAt))}$('beam').classList.toggle('on',lit);$('beam').classList.toggle('lo',on&&!lit);
   if(head.visible){head.intensity=lit?1500:on?520:0;const f=v3.set(Math.sin(p.h),0,Math.cos(p.h));head.position.set(p.x,p.y+1,p.z).addScaledVector(f,.7);const hh=p.h-p.lean*.35;head.target.position.set(p.x+Math.sin(hh)*22,p.y+Math.sin(p.slope)*22-.6,p.z+Math.cos(hh)*22);head.target.updateMatrixWorld()}
-  World.update(cam,v3.set(p.x+Math.sin(p.h)*26,p.y,p.z+Math.cos(p.h)*26),dt);R.render(scene,cam);World.Mirror.update({R,scene,cam,p,bike,fp:camMode===2&&playing()&&!p.crash},dt)}
+  World.update(cam,v3.set(p.x+Math.sin(p.h)*26,p.y,p.z+Math.cos(p.h)*26),dt);R.render(scene,cam);fpN++;World.Mirror.update({R,scene,cam,p,bike,fp:camMode===2&&playing()&&!p.crash},dt)}
 const v3=new THREE.Vector3();
 G.frame=frame;
 /* ---------- 規則 / 獎金（只賺不扣） ---------- */
@@ -212,7 +214,7 @@ async function back(){if(G.busy)return;G.busy=1;show(null);World.clear();toMenu(
 function selectBike(b){const o=phys;S.bike=b;save();setBike(b);phys=G.phys=new Bike.Phys(b,o.s,1);phys.v=Garage.isOpen()?0:Math.min(o.v,10)}
 const curGfx=()=>{const q=World.Q;return{pr:q.pr===.75?.8:q.pr,R:q.R===300?280:q.R,dens:q.dens===.45?.4:q.dens,grass:q.grass===.55?.6:q.grass,shadow:q.shadow,aa:S.q==='high'?1:0,photo:q.simple?0:1,mir:q.mir?1:0}};
 function refreshUI(){$('bikes').innerHTML=Object.entries(Bike.SPECS).map(([k,b])=>`<button data-b="${k}"><i class="plate" style="background:${b.plate[1]};color:${b.plate[2]};border-color:${b.plate[2]}">${Garage.plate(k)}</i><b>${b.name}</b><span>${Garage.owned(k)?b.cc+(Garage.modded(k)?'・改裝':''):'未購買 '+cash(Garage.BIKES[k])}</span></button>`).join('');const pre=Settings.presetOf(S.ride);for(const[a,k]of[['c',S.course],['b',S.bike],['t',S.time],['a',pre],['q',S.q]])document.querySelectorAll(`#menu [data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]===k));const L=a=>`<kbd>${Input.label(Input.map[a])}</kbd>`;$('keyhint').innerHTML=`${L('gas')}油門 ${L('brake')}煞車 ${L('left')}${L('right')}傾車 ${L('half')}半力 `+(S.ride.gear==='manual'?`${L('up')}${L('down')}進退檔 `:'')+`${L('horn')}喇叭 ${L('flash')}閃大燈 ${L('light')}大燈開關 ${L('cam')}視角 ${L('reset')}扶車 <kbd>Esc</kbd>暫停`;
-  $('traf').textContent=S.traffic?'車流 開':'車流 關';$('traf').setAttribute('aria-pressed',S.traffic);$('lite').textContent='大燈 '+lightName();$('ver').textContent='v'+VERSION+' 更新紀錄';$('ver').classList.toggle('new',S.seen!==VERSION);$('gpuTip').textContent=Settings.gpuTip();$('gpuTip').hidden=!Settings.gpuTip();const c=course(),b=Bike.SPECS[S.bike],a=pre==='custom'?'自訂：'+Settings.chips(S.ride,!Bike.SPECS[S.bike].gears).map(q=>q[1]).join('、'):Settings.PRESETS[pre].d;$('cDesc').textContent=c.desc;$('bDesc').textContent=b.desc;$('aDesc').textContent=a;
+  $('traf').textContent=S.traffic?'車流 開':'車流 關';$('traf').setAttribute('aria-pressed',S.traffic);const fe=$('fps');if(fe.hidden===S.showFps){fe.hidden=!S.showFps;fe.textContent='— FPS';fpN=0;fpT=performance.now()}$('lite').textContent='大燈 '+lightName();$('ver').textContent='v'+VERSION+' 更新紀錄';$('ver').classList.toggle('new',S.seen!==VERSION);$('gpuTip').textContent=Settings.gpuTip();$('gpuTip').hidden=!Settings.gpuTip();const c=course(),b=Bike.SPECS[S.bike],a=pre==='custom'?'自訂：'+Settings.chips(S.ride,!Bike.SPECS[S.bike].gears).map(q=>q[1]).join('、'):Settings.PRESETS[pre].d;$('cDesc').textContent=c.desc;$('bDesc').textContent=b.desc;$('aDesc').textContent=a;
   $('bBars').innerHTML=['馬力','靈活','抓地'].map((n,i)=>`<span>${n}<i><u style="width:${b.bars[i]*100}%"></u></i></span>`).join('');
   const best=store.get('best.'+recKey(c.id,S.bike),null);$('mBest').textContent=!Garage.owned(S.bike)?'試騎獎金減半，不留紀錄':(best?`最佳 ${fmt(best)}`:'尚無紀錄')+'　'+groupText();$('wallet').textContent=cash(wallet());$('go').textContent=Garage.owned(S.bike)?'發動':'試騎';drawMenuProfile()}
 function drawMenuProfile(){const cv=$('mprof');const[g,w,h]=fitCanvas(cv);if(!w)return;const c=course(),P=profilePath(g,w,h-26,0,T.len,14);g.lineJoin=g.lineCap='round';

@@ -15,7 +15,7 @@ const VOL=[['sys','系統音效','倒數、獎金、壓線警示'],['ui','介面
 const vr=r=>`<label class="rng"><input type="range" min="0" max="100" step="5" value="${S.vol[r[0]]}" data-vol="${r[0]}" aria-label="${r[1]}音量"><output>${S.vol[r[0]]}</output></label>`;
 X.volMenu=()=>VOL.map(r=>`<div title="${r[2]}"><span>${r[1]}</span>${vr(r)}</div>`).join('');
 X.LIGHT=[['auto','自動'],['on','常開'],['off','常關']]; // 自動：夜衝模式才亮
-X.DEF={light:'auto',vol:{sys:70,ui:70,eng:70,env:70},ride:X.PRESETS.std.ride,sens:{steer:5,gas:5,brake:5},gfx:null,cap:60,autoRes:true};
+X.DEF={light:'auto',showFps:false,vol:{sys:70,ui:70,eng:70,env:70},ride:X.PRESETS.std.ride,sens:{steer:5,gas:5,brake:5},gfx:null,cap:60,autoRes:true};
 X.presetOf=r=>{for(const k in X.PRESETS){const p=X.PRESETS[k].ride;if(Object.keys(p).every(q=>p[q]===r[q]))return k}return'custom'};
 X.aided=r=>r.assist>0||r.ab;
 X.chips=(r,scooter)=>{const o=[];if(r.assist>0)o.push(['as','循跡 '+(r.assist>.5?'強':'弱')]);if(r.ab)o.push(['ab','自動煞車']);if(!o.length)o.push(['no','無輔助']);if(r.abs)o.push(['abs','ABS']);if(r.tcs)o.push(['tcs','TCS']);if(!scooter)o.push(['gr',r.gear==='manual'?'手排':'自排']);if(r.split)o.push(['sp','前後煞分開']);return o};
@@ -31,7 +31,7 @@ X.init=(s,h)=>{S=s;hooks=h;for(const k in S.vol)Sound.setVol(k,S.vol[k]);
     else if(d.act==='resetkeys'){Input.map=Input.defaults();cap=null;msg='已恢復預設按鍵';if(S.ride.split)msg+='，後煞需要重新指定'}
     else if(d.q){S.q=d.q;if(d.q==='custom'&&!S.gfx)S.gfx=hooks.currentGfx();dirty=true}
     else if(d.gfx){S.gfx={...S.gfx,[d.gfx]:GFX.find(r=>r[0]===d.gfx)[2][+d.i][0]};dirty=true}
-    else if(d.cap)S.cap=+d.cap;else if(d.act==='autores')S.autoRes=!S.autoRes;
+    else if(d.cap)S.cap=+d.cap;else if(d.act==='autores')S.autoRes=!S.autoRes;else if(d.fps){S.showFps=d.fps==='1';hooks.changed()}
     else if(d.act==='gpu'){X.gpuHelp();return}
     else if(d.light){S.light=d.light;hooks.changed()}
     else if(d.act==='close'){X.close();return}
@@ -66,7 +66,7 @@ function draw(){const P=X.presetOf(S.ride);let h=`<div class="tabs">${[['ride','
   else if(tab==='snd')h+=VOL.map(r=>`<div class="srow"><div><b>${r[1]}</b><small>${r[2]}</small></div>${vr(r)}</div>`).join('')+`<p class="stip">70 是標準音量，0 是靜音。按 ${Input.label(Input.map.mute)} 可以隨時全部靜音。</p>`;
   else{h+=`<div class="srow"><div><b>畫質</b><small>關閉設定後才會重新鋪設場景</small></div><div class="seg">${[['low','順暢'],['mid','均衡'],['high','精細'],['custom','自訂']].map(q=>`<button data-q="${q[0]}" aria-pressed="${q[0]===S.q}">${q[1]}</button>`).join('')}</div></div>`;
     if(S.q==='custom')h+=GFX.map(r=>`<div class="srow"><div><b>${r[1]}</b></div>${seg('gfx',r,0,S.gfx[r[0]])}</div>`).join('');
-    h+=`<div class="srow"><div><b>FPS 上限</b><small>固定 60 最穩；顯示卡夠力再選跟隨螢幕</small></div><div class="seg">${[[30,'30'],[60,'60'],[0,'跟隨螢幕']].map(c=>`<button data-cap="${c[0]||'0'}" aria-pressed="${S.cap===c[0]}">${c[1]}</button>`).join('')}</div></div><div class="srow"><div><b>自動調整解析度</b><small>掉幀時自動降低解析度，順了再調回來</small></div><div class="seg"><button data-act="autores" aria-pressed="${S.autoRes}">${S.autoRes?'開':'關'}</button></div></div>`}
+    h+=`<div class="srow"><div><b>FPS 上限</b><small>固定 60 最穩；顯示卡夠力再選跟隨螢幕</small></div><div class="seg">${[[30,'30'],[60,'60'],[0,'跟隨螢幕']].map(c=>`<button data-cap="${c[0]||'0'}" aria-pressed="${S.cap===c[0]}">${c[1]}</button>`).join('')}</div></div><div class="srow"><div><b>自動調整解析度</b><small>掉幀時自動降低解析度，順了再調回來</small></div><div class="seg"><button data-act="autores" aria-pressed="${S.autoRes}">${S.autoRes?'開':'關'}</button></div></div><div class="srow"><div><b>顯示 FPS</b><small>在畫面左上角顯示每秒實際畫了幾格</small></div><div class="seg">${[['1','開'],['0','關']].map(o=>`<button data-fps="${o[0]}" aria-pressed="${(o[0]==='1')===S.showFps}">${o[1]}</button>`).join('')}</div></div>`}
   if(tab==='gfx')h+=gpuNote();
   h+=`</div><p class="smsg" role="status">${msg}</p><button data-act="close" class="pri">完成</button>`;const el=$('sbox'),y=el.querySelector('.sbody')?.scrollTop||0,f=el.contains(document.activeElement)?document.activeElement.dataset:null,sel=f&&Object.keys(f).map(k=>`[data-${k}="${f[k]}"]`).join('');el.innerHTML=h;if(sel)el.querySelector(sel)?.focus({preventScroll:true});if(y)el.querySelector('.sbody').scrollTop=y}
 })();
