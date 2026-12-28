@@ -3,7 +3,9 @@
 以縣道 136（台中太平—赤崁頂—南投國姓）真實路線與地形製作的 3D 機車跑山網頁遊戲。
 
 - 直接用瀏覽器開 `index.html` 就能玩，不需安裝或架站（需 Chrome / Edge / Safari 新版）。
-- `dist/paoshan136.html` 是打包成單一檔案的版本，方便傳給朋友。改完程式後執行 `python tools/bundle.py` 重新產生。
+- `dist/paoshan136.html` 是打包成單一檔案的版本，方便傳給朋友。改完程式後執行 `python tools/bundle.py` 重新產生。這個指令也會更新 `index.html` 裡的 `?v=` 版本號，上傳網站後瀏覽器才不會混用新舊檔案。
+- 放到 GitHub Pages 時，至少要上傳 `index.html`、`style.css`、`js/`、`lib/`。
+- 覺得卡：先把畫質改成「順暢」；電腦有獨立顯卡的話，到 Windows「設定 → 系統 → 顯示器 → 圖形」把瀏覽器設成「高效能」。`tools/bench.js` 可以量顯示卡每格耗時。
 
 ## 操作（都能在「按鍵設定」改）
 

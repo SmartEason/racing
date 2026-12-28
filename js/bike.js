@@ -9,6 +9,10 @@ K.SPECS={
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function extr(pts,w,bev=.03,seg=3){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],0)),true,'catmullrom',.35).getPoints(pts.length*6),s=new THREE.Shape(c.map(p=>new THREE.Vector2(p.x,p.y)));const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,w-2*bev),bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:seg,curveSegments:8});g.translate(0,0,-(w-2*bev)/2);g.rotateY(-Math.PI/2);return g}
 function limb(a,b,r0,r1,mat,p){const d=b.clone().sub(a),L=d.length(),g=new THREE.CapsuleGeometry(1,1,5,10);const P=g.attributes.position;for(let i=0;i<P.count;i++){let y=P.getY(i),t=y>0?1:0;const r=lerp(r0,r1,t);P.setXYZ(i,P.getX(i)*r,t?L+(y-.5)*r:(y+.5)*r,P.getZ(i)*r)}g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.position.copy(a);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;p.add(m);return m}
+/* 同一個可動部位裡、同材質的零件合成一塊，減少繪圖指令 */
+function merge(g){const by=new Map();for(const q of g.children)if(q.isMesh&&!q.material.map){let a=by.get(q.material);if(!a)by.set(q.material,a=[]);a.push(q)}
+  for(const[mat,a]of by){if(a.length<2)continue;const P=[],N=[],I=[],v=V(0,0,0),n3=new THREE.Matrix3();for(const q of a){q.updateMatrix();n3.getNormalMatrix(q.matrix);const p=q.geometry.attributes.position,n=q.geometry.attributes.normal,b=P.length/3;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(q.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z)}const x=q.geometry.index;if(x)for(let i=0;i<x.count;i++)I.push(b+x.getX(i));else for(let i=0;i<p.count;i++)I.push(b+i);g.remove(q);q.geometry.dispose()}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setIndex(I);const m=new THREE.Mesh(G,mat);m.castShadow=a[0].castShadow;g.add(m)}}
 K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group(),lean=new THREE.Group(),body=new THREE.Group();root.add(lean);lean.add(body);root.rotation.order='YXZ';
   const mk=(c,r=.4,m=.1,o={})=>{const q=W_fog(new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,envMap:World.env,envMapIntensity:.8,...o}));if(ghost){q.transparent=true;q.opacity=.32;q.depthWrite=false}return q};
   const W_fog=World.fog;const pt=skin.paint,hm=skin.helm,paint=mk(pt?pt.color:sp.body,pt?pt.rough:.24,pt?pt.metal:.15),acc=mk(sp.acc,.3,.1),blk=mk('#15171a',.62,.1),met=mk('#8f959b',.32,.85),tire=mk('#111214',.92,0),disc=mk('#c4c8cc',.3,.9),glass=mk('#1a2630',.08,.3,{transparent:true,opacity:.55}),seat=mk('#1a1a1c',.85,0);
@@ -73,6 +77,7 @@ K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group
     const hp=V(x*.1,J.hip.y,J.hip.z+.02),kn=V(x*J.knee.x,J.knee.y,J.knee.z),ft=V(x*J.foot.x,J.foot.y,J.foot.z);limb(hp,kn,.098,.068,pant,rider);limb(kn,ft,.064,.045,pant,rider);add(new THREE.SphereGeometry(.06,10,8),glove,ft.x,ft.y-.03,ft.z+.05,rider).scale.set(.8,.7,1.9)}
   const head=new THREE.Group();const hp=L(J.head);head.position.copy(hp);up.add(head);add(new THREE.SphereGeometry(.145,24,18),helm,0,0,0,head).scale.set(.94,1.02,1.1);const vz=add(new THREE.SphereGeometry(.137,24,12,Math.PI*.18,Math.PI*.64,Math.PI*.36,Math.PI*.25),visor,0,.005,.026,head);vz.scale.set(.98,1.05,1.1);
   add(new THREE.BoxGeometry(.03,.03,.2),jac2,0,.143,-.02,head);
+  for(const g of[steer,fw,rw,body,rider,up,arms,head])merge(g);
   return{root,lean,body,steer,fw,rw,wr,rider,up,arms,head,lampM,tailM,J,spec:sp,type,eye:J.head.clone().add(V(0,.03,.1))}};
 /* 套用姿態 */
 K.pose=function(b,st,dt){b.root.position.set(st.x,st.y,st.z);b.root.rotation.set(-st.slope,st.h+(st.yaw||0),0);

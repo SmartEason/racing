@@ -9,7 +9,8 @@ const COURSES=[
  {id:'down',name:'下山王',from:'赤崁頂',to:'樹頭寮',a:14750,b:11160,desc:'反向下坡，煞車點就是一切',lv:'困難'},
  {id:'guoxing',name:'國姓後山',from:'赤崁頂',to:'國姓',a:14910,b:26060,desc:'翻過山頭往南投，路窄彎密車更少',lv:'長程'}];
 const S=G.S=Object.assign({course:'sprint',bike:'street',time:'noon',q:matchMedia('(pointer:coarse)').matches?'low':'mid',traffic:true},Settings.DEF,store.get('set',{}));
-S.ride={...Settings.DEF.ride,...S.ride};S.sens={...Settings.DEF.sens,...S.sens};delete S.as;if(S.keys)Input.map={...Input.defaults(),...S.keys};
+S.ride={...Settings.DEF.ride,...S.ride};S.sens={...Settings.DEF.sens,...S.sens};delete S.as;if(S.gfx&&S.gfx.aa===undefined)S.gfx={...S.gfx,aa:0};if(!S.pf){S.pf=1;S.cap=S.cap||60} // 改為預設固定 60，只轉換一次
+  if(S.keys)Input.map={...Input.defaults(),...S.keys};
 try{for(const k of Object.keys(localStorage))if(/^r136\.(best|ghost)\./.test(k)&&!k.includes('.'+Bike.VER+'.'))localStorage.removeItem(k)}catch{} // 舊物理的紀錄作廢
 const recKey=(c,b)=>[Bike.VER,c,b,S.traffic?'t':'n',Settings.aided(S.ride)?'a':'m'].concat(Garage.modded(b)?['x']:[]).join('.'); // 改裝車另成一組
 const groupText=()=>(S.traffic?'有車流':'無車流')+'・'+(Settings.aided(S.ride)?'有輔助':'無輔助')+'・'+(Garage.modded(S.bike)?'改裝':'原廠');
@@ -37,7 +38,7 @@ addEventListener('keydown',e=>{Sound.init();if(Settings.key(e)||Garage.key(e))re
 addEventListener('keyup',e=>Input.release(e.code));addEventListener('blur',()=>{Input.clear();if(playing())pause()});
 /* ---------- 啟動 ---------- */
 async function boot(){try{
-  await T.load();R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;$('view').appendChild(R.domElement);World.renderer=R;G.R=R;
+  await T.load();G.aa=Settings.wantAA(S);R=new THREE.WebGLRenderer({antialias:G.aa,powerPreference:'high-performance'});R.domElement.addEventListener('webglcontextlost',()=>{if(playing())pause();const slow=fps<35&&S.q!=='low';if(slow){S.q='low';save()}$('load').classList.remove('off');$('ltx').textContent='顯示卡暫時中斷，正在重新載入'+(slow?'並改用順暢畫質…':'…');setTimeout(()=>location.reload(),2500)});R.shadowMap.enabled=true;R.shadowMap.type=THREE.BasicShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;$('view').appendChild(R.domElement);World.renderer=R;G.R=R;
   scene=G.scene=new THREE.Scene();cam=G.cam=new THREE.PerspectiveCamera(62,1,.12,16000);
   World.init(scene,S.q,S.gfx);World.setTime(S.time);Traffic.init(scene);
   head=new THREE.SpotLight('#ffe9c4',0,170,.7,1,1.15);head.visible=false;scene.add(head,head.target);
@@ -50,7 +51,7 @@ function nightLight(){head.visible=!!World.time.night;head.intensity=World.time.
 function toMenu(){G.state='menu';for(const g of gates)scene.remove(g);gates=[];Traffic.clear();if(ghostBike){scene.remove(ghostBike.root);ghostBike=null}setBike(S.bike);phys=G.phys=new Bike.Phys(S.bike,12050,1);phys.v=9;nightLight();show('menu');refreshUI()}
 G.applyTime=async k=>{const was=World.time.night;S.time=k;save();World.setTime(k);nightLight();if(!!was!==!!World.time.night)World.clear();setBike(S.bike);Sound.time(k);await prebuild(phys.x,phys.z,'等天色…');$('load').classList.add('off')};
 const save=()=>{S.keys=Input.map;store.set('set',S)};
-async function applyGfx(){World.setQuality(S.q,S.gfx);World.setTime(S.time);setBike(S.bike);World.clear();prScale=1;size();G.busy=1;await prebuild(phys.x,phys.z,'重新鋪設…');if(ghostBike){const g=ghostBike;scene.remove(g.root);ghostBike=Bike.build(S.bike,true,Garage.skin(S.bike));ghostBike.root.visible=false;scene.add(ghostBike.root)}G.busy=0;if(G.state==='pause'){interp(1);render(0)}$('load').classList.add('off');last=performance.now()}
+async function applyGfx(){World.setQuality(S.q,S.gfx);World.setTime(S.time);setBike(S.bike);World.clear();World.lite=false;prScale=1;arReset();size();G.busy=1;await prebuild(phys.x,phys.z,'重新鋪設…');if(ghostBike){const g=ghostBike;scene.remove(g.root);ghostBike=Bike.build(S.bike,true,Garage.skin(S.bike));ghostBike.root.visible=false;scene.add(ghostBike.root)}G.busy=0;if(G.state==='pause'){interp(1);render(0)}$('load').classList.add('off');last=performance.now()}
 G.applyGfx=applyGfx;
 /* 參考時間：同一套物理讓 AI 跑一次 */
 const parC={};function par(c,b){const k=c.id+b+(Garage.modded(b)?Garage.levels(b):'');if(parC[k])return parC[k];const dir=c.b>c.a?1:-1,p=new Bike.Phys(b,c.a,dir,{spec:Garage.spec(b)});let t=0;const dt=1/60;while((c.b-p.s)*dir>0&&t<2400){p.step(Bike.ai(p,.8),dt);t+=dt}return parC[k]=t}
@@ -61,18 +62,24 @@ async function start(){if(G.busy)return;G.busy=1;Sound.init();Sound.time(S.time)
   const key=recKey(c.id,S.bike),trial=!Garage.owned(S.bike),best=trial?null:store.get('best.'+key,null);ghost=trial?null:store.get('ghost.'+key,null);if(ghostBike)scene.remove(ghostBike.root);ghostBike=null;if(ghost){ghostBike=Bike.build(S.bike,true,Garage.skin(S.bike));ghostBike.root.visible=false;scene.add(ghostBike.root)}
   const cs=T.corners.filter(q=>dir>0?q.s0>c.a+15&&q.s1<c.b-5:q.s1<c.a-15&&q.s0>c.b+5);if(dir<0)cs.reverse();
   run=G.run={trial:!Garage.owned(S.bike),ride:{...S.ride},c,dir,key,best,t:0,cd:3.4,cs,ci:0,cur:null,money:0,inc:{corner:0,clean:0,finish:0,medal:0,pb:0},combo:0,maxCombo:0,grades:{S:0,A:0,B:0,C:0},cross:0,crossT:0,line:{t:0,off:9,on:false,lvl:0,pass:false},cleanS:c.a,crash:0,maxV:0,maxL:0,rec:[],recT:0,par:par(c,S.bike)*.97,len:Math.abs(c.b-c.a),wrong:0,group:groupText()};
-  camH=phys.h;camP.set(phys.x-Math.sin(phys.h)*9,phys.y+3.4,phys.z-Math.cos(phys.h)*9);buildProfile();hudStatic();$('load').classList.add('off');show('hud');G.state='count';G.busy=0;last=performance.now()}
+  camH=phys.h;camP.set(phys.x-Math.sin(phys.h)*9,phys.y+3.4,phys.z-Math.cos(phys.h)*9);buildProfile();hudStatic();$('load').classList.add('off');show('hud');G.state='count';G.busy=0;arReset();last=performance.now()}
 G.start=start;
 function pause(){if(G.state!=='ride'&&G.state!=='count')return;G.prev=G.state;G.state='pause';Sound.set(phys,false);$('pause').classList.add('on')}
 function resume(){G.state=G.prev;$('pause').classList.remove('on');document.activeElement?.blur?.();Input.zero();last=performance.now()}
 function respawn(){if(G.state!=='ride')return;const s=clamp(phys.s,8,T.len-8);phys.reset(s);phys.v=4;camH=phys.h;bike.root.visible=true}
 /* ---------- 迴圈 ---------- */
-let acc=0,next=0;const STEP=1/120;
+let acc=0,tick=0,ri=1000/60,riB=99,riN=0;const STEP=1/120;
 function loop(now){requestAnimationFrame(loop);
-  if(S.cap){const iv=1000/S.cap;if(now<next-1.5)return;next=Math.max(next+iv,now-iv*.5)}
+  const gap=now-tick;tick=now;if(gap>2){riB=Math.min(riB,gap);if(++riN>=90){ri=riB<40?riB:ri;riB=99;riN=0}} // 量螢幕更新間隔
+  if(S.cap){const k=Math.max(1,Math.round(1000/S.cap/ri));if(now-last<(k-.5)*ri)return} // 固定每 k 次更新畫一次，避免忽快忽慢
   const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(document.hidden)return;frame(dt)}
-function autoRes(dt){fps=lerp(fps,1/Math.max(dt,.001),.04);prT+=dt;if(prT<2.5||G.state==='menu')return;prT=0;const want=Math.min(S.cap||60,60);let q=prScale;
-  if(!S.autoRes)q=1;else if(fps<want*.72)q=Math.max(.5,q-.12);else if(fps>want*.94)q=Math.min(1,q+.06);if(q!==prScale){prScale=q;size()}}
+/* 自動解析度：掉幀時一次降到位；升回去若又掉幀，這趟就不再試 */
+let arN=0,arT=0,arOk=0,arMax=1,arUp=0,arLow=0;const arReset=()=>{arN=arT=arOk=arUp=arLow=0;arMax=1};
+function autoRes(dt){fps=lerp(fps,1/Math.max(dt,.001),.04);if(!playing())return;arN++;arT+=dt;if(arT<1.5)return;const f=arN/arT;arN=arT=0;if(!S.autoRes){if(prScale!==1){prScale=1;size()}return}
+  const want=Math.min(S.cap||60,60)*(S.cap?.9:1);let q=prScale;
+  if(f<want*.88){if(arUp){arMax=arUp;arUp=0}if(q<=.71&&!World.lite)World.lite=true;else q=Math.max(World.lite?.5:.7,q*clamp(f/want,.7,.93));arOk=0;if(prScale<=.51&&f<42&&++arLow===3&&(S.q!=='low'))pop('畫面吃力','','暫停後到設定，把畫質改成「順暢」')}
+  else if(f>want*.95){arLow=0;if(arUp)arUp=0;if(++arOk>=5&&q<arMax-.04){arUp=q;q=Math.min(arMax,q+.1);arOk=0;if(q>=arMax)q=arMax}}
+  q=Math.round(q*20)/20;if(Math.abs(q-prScale)>.01){prScale=q;size()}}
 G.fps=()=>fps;
 function frame(dt){
   if(G.state==='pause'||G.busy)return;autoRes(dt);acc+=dt;
@@ -86,7 +93,7 @@ function frame(dt){
   if(G.state==='menu'&&phys.s>14500){phys.reset(11300);phys.v=9;camP.set(phys.x,phys.y+3,phys.z)}
   interp(acc/STEP);
   if(G.state==='ride'||G.state==='count'||G.state==='done'){Traffic.update(phys,G.state==='count'?0:dt,[Math.min(run.c.a,run.c.b)+30,Math.max(run.c.a,run.c.b)-20],S.traffic?(phys.s<7400?7:5):0);playGhost();hud(dt)}
-  World.stream(phys.x+Math.sin(phys.h)*World.Q.R*.35,phys.z+Math.cos(phys.h)*World.Q.R*.35,1);
+  World.stream(phys.x+Math.sin(phys.h)*World.Q.R*.35,phys.z+Math.cos(phys.h)*World.Q.R*.35,1,phys.x,phys.z);
   render(dt);Sound.set(phys,G.state==='ride'||G.state==='count')}
 function render(dt){const p=view;
   const bump=p.v>1?(Math.random()-.5)*Math.min(.008,p.v*.0003)*(p.off?7:1)+(p.absOn>0?(Math.random()-.5)*.012:0):0;
@@ -186,7 +193,7 @@ function buildUI(){
   addEventListener('contextmenu',e=>{if(G.state!=='menu')e.preventDefault()});addEventListener('resize',()=>{mm=null;pfBase=null;if(G.state==='menu')drawMenuProfile()})}
 async function back(){if(G.busy)return;G.busy=1;show(null);World.clear();toMenu();await prebuild(phys.x,phys.z,'回到山腰…');$('load').classList.add('off');G.busy=0;last=performance.now()}
 function selectBike(b){const o=phys;S.bike=b;save();setBike(b);phys=G.phys=new Bike.Phys(b,o.s,1);phys.v=Garage.isOpen()?0:Math.min(o.v,10)}
-const curGfx=()=>{const q=World.Q;return{pr:q.pr===.75?.8:q.pr,R:q.R===300?280:q.R,dens:q.dens===.45?.4:q.dens,grass:q.grass===.55?.6:q.grass,shadow:q.shadow}};
+const curGfx=()=>{const q=World.Q;return{pr:q.pr===.75?.8:q.pr,R:q.R===300?280:q.R,dens:q.dens===.45?.4:q.dens,grass:q.grass===.55?.6:q.grass,shadow:q.shadow,aa:S.q==='high'?1:0}};
 function refreshUI(){$('bikes').innerHTML=Object.entries(Bike.SPECS).map(([k,b])=>`<button data-b="${k}"><i class="plate" style="background:${b.plate[1]};color:${b.plate[2]};border-color:${b.plate[2]}">${Garage.plate(k)}</i><b>${b.name}</b><span>${Garage.owned(k)?b.cc+(Garage.modded(k)?'・改裝':''):'未購買 '+cash(Garage.BIKES[k])}</span></button>`).join('');const pre=Settings.presetOf(S.ride);for(const[a,k]of[['c',S.course],['b',S.bike],['t',S.time],['a',pre],['q',S.q]])document.querySelectorAll(`#menu [data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]===k));const L=a=>`<kbd>${Input.label(Input.map[a])}</kbd>`;$('keyhint').innerHTML=`${L('gas')}油門 ${L('brake')}煞車 ${L('left')}${L('right')}傾車 ${L('half')}半力 `+(S.ride.gear==='manual'?`${L('up')}${L('down')}進退檔 `:'')+`${L('cam')}視角 ${L('reset')}扶車 <kbd>Esc</kbd>暫停`;
   $('traf').textContent=S.traffic?'車流 開':'車流 關';$('traf').setAttribute('aria-pressed',S.traffic);const c=course(),b=Bike.SPECS[S.bike],a=pre==='custom'?'自訂：'+Settings.chips(S.ride,!Bike.SPECS[S.bike].gears).map(q=>q[1]).join('、'):Settings.PRESETS[pre].d;$('cDesc').textContent=c.desc;$('bDesc').textContent=b.desc;$('aDesc').textContent=a;
   $('bBars').innerHTML=['馬力','靈活','抓地'].map((n,i)=>`<span>${n}<i><u style="width:${b.bars[i]*100}%"></u></i></span>`).join('');
