@@ -64,7 +64,7 @@ irr+=directionalLights[0].color*(sl*sh);}
 {IncidentLight il;getSpotLightInfo(spotLights[0],-vViewPosition,il);if(il.visible)irr+=il.color*max(dot(normalize(vNormal)*fd,il.direction),0.);}
 #endif
 reflectedLight.directDiffuse=irr*RECIPROCAL_PI*diffuseColor.rgb;`;
-W.fog=function(m,o={}){const lam=!!m.isMeshLambertMaterial,key='f'+(o.wind||0)+(o.far||0)+(lam?'L':'')+(o.pho?'P'+(o.road||0):'')+(o.leaf?'T':'')+(o.back?'K':'')+(o.grain?'G'+o.grain+o.grainK:'');
+W.fog=function(m,o={}){const lam=!!m.isMeshLambertMaterial,key='f'+(o.wind||0)+(o.far||0)+(lam?'L':'')+(o.pho?'P'+(o.road||0):'')+(o.leaf?'T':'')+(o.back?'K':'')+(o.flip?'V'+o.flip:'')+(o.grain?'G'+o.grain+o.grainK:'');
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);if(o.pho)Object.assign(s.uniforms,o.pho);
     s.vertexShader=FOG+(lam?'varying vec2 vLit;':'')+(o.far?'varying vec2 vXZ;':'')+'uniform float uTime;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+(o.wind?`
 	      {float ph=0.;
@@ -83,6 +83,7 @@ W.fog=function(m,o={}){const lam=!!m.isMeshLambertMaterial,key='f'+(o.wind||0)+(
       s.vertexShader='varying vec3 vOp;'+s.vertexShader.replace('#include <fog_vertex>','vOp=position;#include <fog_vertex>').replace('vec4 wq=','vOp=position;vec4 wq=');
       f=`varying vec3 vOp;float gh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}vec3 gn3(vec3 x){vec3 i=floor(x);return vec3(gh(i),gh(i+vec3(3.,7.,1.)),gh(i+vec3(9.,2.,5.)))-.5;}
 `+f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+gn3(vOp*'+o.grain+')*'+o.grainK.toFixed(2)+'*clamp(3.2-length(vViewPosition)*.5,0.,1.));')}
+    if(o.flip)f=f.replace('#include <lights_physical_fragment>','{float ff=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));diffuseColor.rgb*=mix(vec3(1.),vec3('+o.flip+'),smoothstep(.18,.85,ff));}\n#include <lights_physical_fragment>'); // 變色漆：側看偏藍
     if(o.back)f=f.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.26,.27,.28);'); // 標誌背面是鐵板，不是左右相反的圖案
     s.fragmentShader='varying vec4 vFg;uniform vec4 uGr;'+(o.pho?PHO:'')+(lam?'varying vec2 vLit;':'')+(o.far?'varying vec2 vXZ;uniform vec3 uC;uniform float uNear;':'')+'\n'+f
       .replace('void main() {','void main() {'+(o.far?'if(distance(vXZ,uC.xz)<uNear)discard;':''))
@@ -112,6 +113,7 @@ W.init=function(sc,q,custom){scene=sc;W.setQuality(q,custom);
     rail:W.fog(new THREE.MeshStandardMaterial({color:'#b9bec0',roughness:.45,metalness:.55,side:DS})),
     conc:L({map:Tex.concrete(),vertexColors:true}),plain:L({vertexColors:true}),side:L({map:Tex.side(),vertexColors:true}),
     car:W.fog(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.25})),
+    cglass:W.fog(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.07,metalness:.35})),
     tin:L({map:Tex.tin(),vertexColors:true}),
     hole:L({map:Tex.hole(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),
     chev:L({map:Tex.chevron(),side:DS},{back:1}),slow:L({map:Tex.slow(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
@@ -157,7 +159,7 @@ W.setTime=function(key){const t=W.photo?{...W.TIMES[key],...PT[key]}:W.TIMES[key
   W.sun.castShadow=!!Q.shadow;if(Q.shadow){const s=W.sun.shadow;if(s.mapSize.x!==Q.shadow){s.mapSize.set(Q.shadow,Q.shadow);if(s.map){s.map.dispose();s.map=null}}const c=s.camera;c.left=c.bottom=-SH;c.right=c.top=SH;c.near=1;c.far=420;c.updateProjectionMatrix()}
   W.city.visible=!!t.night||key==='dusk';W.city.material.opacity=t.night?1:.35;
   for(const m of Object.values(mats).flat())if(m.emissive&&m.map&&(m===mats.chev||[mats.wRc,mats.wLc,mats.wRh,mats.wLh,mats.wRs,mats.wLs].includes(m))){m.emissiveMap=m.map;m.emissive.set(t.night?'#5a5a5a':'#000');m.needsUpdate=true}
-  if(W.renderer){W.renderer.toneMappingExposure=t.exp;bakeSky();const pm=new THREE.PMREMGenerator(W.renderer),es=new THREE.Scene(),d=skySrc.clone();es.add(d);if(W.env)W.env.dispose();W.env=pm.fromScene(es,.02,1,20000).texture;pm.dispose();mats.rail.envMap=W.env;mats.rail.envMapIntensity=.5;mats.rail.needsUpdate=true;mats.car.envMap=W.env;mats.car.envMapIntensity=.7;mats.car.needsUpdate=true}
+  if(W.renderer){W.renderer.toneMappingExposure=t.exp;bakeSky();const pm=new THREE.PMREMGenerator(W.renderer),es=new THREE.Scene(),d=skySrc.clone();es.add(d);if(W.env)W.env.dispose();W.env=pm.fromScene(es,.02,1,20000).texture;pm.dispose();mats.rail.envMap=W.env;mats.rail.envMapIntensity=.5;mats.rail.needsUpdate=true;mats.cglass.envMap=W.env;mats.cglass.envMapIntensity=.9;mats.cglass.needsUpdate=true;mats.car.envMap=W.env;mats.car.envMapIntensity=.7;mats.car.needsUpdate=true}
 };
 /* ---------- 天空 ---------- */
 function buildSky(){const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,uniforms:U,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',

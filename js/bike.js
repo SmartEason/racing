@@ -3,7 +3,7 @@
 const K=window.Bike={};const T=Track,{clamp,lerp,sstep}=T;const G=9.81;
 // mu 抓地力（煞車、加速），lat 過彎抓地力倍率（調小會推頭），lean 最大傾角；brake 煞車力道，bk 前輪煞車抓地倍率
 K.SPECS={
- scooter:{name:'白牌速克達',cc:'125 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:9.2e3,top:112,mu:1.02,lat:1.3,wf:.42,hl:.41,agile:1.25,brake:8.2,lean:54,gears:0,idle:1700,red:9000,cyl:1,desc:'好上手、轉向輕快，上坡要靠慣性',bars:[.32,.95,.7],body:'#dcdfe2',acc:'#d8342b'},
+ scooter:{name:'白牌速克達',cc:'125 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:9.2e3,top:112,mu:1.02,lat:1.3,wf:.42,hl:.41,agile:1.25,brake:8.2,lean:54,gears:0,idle:1700,red:9000,cyl:1,desc:'好上手、轉向輕快，上坡要靠慣性',bars:[.32,.95,.7],body:'#352b58',acc:'#d3233c'},
  street:{name:'黃牌街車',cc:'400 c.c.',plate:['LGA-136','#f0c21c','#111'],mass:245,power:31e3,top:172,mu:1.12,lat:1.3,wf:.48,hl:.43,agile:1.0,brake:9.6,lean:57,gears:[2.9,2.05,1.6,1.32,1.12,.98],idle:1400,red:10800,cyl:2,desc:'出力均衡，136 的萬用解',bars:[.66,.78,.82],body:'#1f5fa8',acc:'#f2f2ee'},
  sport:{name:'紅牌仿賽',cc:'600 c.c.',plate:['ZR-0136','#c8231d','#fff'],mass:262,power:80e3,top:240,mu:1.2,lat:1.3,wf:.5,hl:.43,agile:.86,brake:13.4,bk:1.16,lean:60,gears:[2.6,2.0,1.65,1.42,1.26,1.13],idle:1500,red:14500,cyl:4,desc:'直線猛、極限高，出彎要溫柔',bars:[1,.62,1],body:'#c81f25',acc:'#16181c'}};
 /* ---------- 模型工具 ---------- */
@@ -28,7 +28,7 @@ const pipe=(pts,r,seg=6,n)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pt
 const coil=(a,b,R,r,turns)=>{const A=V(...a),B=V(...b),d=B.clone().sub(A),w=d.clone().normalize(),u=V(1,0,0).cross(w).normalize(),v=w.clone().cross(u),p=[];for(let i=0;i<=turns*8;i++){const t=i/(turns*8),q=t*turns*2*PI;p.push(A.clone().addScaledVector(d,t).addScaledVector(u,Math.cos(q)*R).addScaledVector(v,Math.sin(q)*R))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),turns*9,r,5,false)};
 /* 多邊形鏡座：O 外框點，c 中心 */
 K.pod=(O,c)=>{const P=[],N=O.length,I=[],R=[[-.012,1],[.008,1.03],[.024,.86],[.036,.5]];for(const[z,k]of R)for(const q of O)P.push(c.x+q[0]*k,c.y+q[1]*k,c.z+z);const fl=O[0][0]>0?1:0;for(let r=0;r<R.length-1;r++)for(let i=0;i<N;i++){const a=r*N+i,b=r*N+(i+1)%N,d=a+N,e=b+N;fl?I.push(a,d,b,b,d,e):I.push(a,b,d,b,e,d)}P.push(c.x,c.y,c.z+.038);const m=P.length/3-1,l=(R.length-1)*N;for(let i=0;i<N;i++)fl?I.push(l+i,m,l+(i+1)%N):I.push(l+i,l+(i+1)%N,m);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
-K.dash=v=>{const t=TX.dash;if(t)Tex.dashNum(t,v)};
+K.dash=(v,r)=>{const t=TX.dash;if(t)Tex.dashNum(t,v,r)};
 K.surf=surf;K.pipe=pipe;K.limb=limb;
 /* 繞車輪軸（X 軸）旋轉的斷面 [半徑, 橫向位置] */
 const spin=(pr,seg=36)=>{const g=new THREE.LatheGeometry(pr.map(p=>new THREE.Vector2(p[0],p[1])),seg);g.rotateZ(-PI/2);return g};
@@ -59,11 +59,11 @@ K.avatar=avatar;K.avGeo=avGeo;
 K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group(),lean=new THREE.Group(),body=new THREE.Group();root.add(lean);lean.add(body);root.rotation.order='YXZ';
   const PH=World.photo&&!ghost;const std=(o,f)=>{const q=World.fog(new THREE.MeshStandardMaterial({envMap:World.env,envMapIntensity:.8,vertexColors:!!PH,...o}),f);if(ghost){q.transparent=true;q.opacity=.32;q.depthWrite=false}return q},mk=(c,r=.4,m=.1,o={},f)=>std({color:c,roughness:r,metalness:m,...o},f),gr=(s,k)=>PH?{grain:s,grainK:k}:undefined;
   const sc=type==='scooter',sport=type==='sport',street=type==='street',pt=skin.paint,hm=skin.helm;
-  const paint=mk(pt?pt.color:sp.body,pt?pt.rough:.24,pt?pt.metal:.15,{envMapIntensity:1}),acc=mk(sp.acc,.32,.1),blk=mk('#17191c',.62,.05,{},gr('520.',.07)),eng=mk('#3b3f43',.55,.6,{},gr('300.',.2)),met=mk('#a4aab0',.32,.88,{},gr('700.',.05)),disc=mk('#c4c8cc',.28,.9),glass=mk('#22303a',.06,.3,{transparent:true,opacity:.5,side:THREE.DoubleSide}),seat=mk('#1c1c1f',.8,0,{},gr('240.',.13)),gold=mk(street?'#c79a3a':'#c9a64a',.3,.8),spring=mk(sc?'#c9ccd0':sport?'#e0b51e':'#c0261d',.4,.3),mir=ghost?mk('#dfe9ee',.05,1):World.Mirror.bikeMat(),amber=mk('#e8800c',.25,.05,{emissive:'#5a2a00'});
+  const paint=mk(pt?pt.color:sp.body,pt?pt.rough:sc?.3:.24,pt?pt.metal:sc?.5:.15,{envMapIntensity:1},sc&&!pt?{flip:'.62,1.5,1.5'}:undefined),acc=mk(sp.acc,.32,.1),blk=mk('#17191c',.62,.05,{},gr('520.',.07)),eng=mk('#3b3f43',.55,.6,{},gr('300.',.2)),met=mk('#a4aab0',.32,.88,{},gr('700.',.05)),disc=mk('#c4c8cc',.28,.9),glass=mk('#22303a',.06,.3,{transparent:true,opacity:.5,side:THREE.DoubleSide}),seat=mk('#1c1c1f',.8,0,{},gr('240.',.13)),gold=mk(street?'#c79a3a':'#c9a64a',.3,.8),spring=mk(sc?'#c9ccd0':sport?'#e0b51e':'#c0261d',.4,.3),mir=ghost?mk('#dfe9ee',.05,1):World.Mirror.bikeMat(),amber=mk('#e8800c',.25,.05,{emissive:'#5a2a00'});
   const tire=std({map:tx('tread',Tex.tread),color:'#ffffff',roughness:.92,metalness:0}),decal=(t,c1,c2)=>std({map:tx('n'+t+c1+c2,()=>Tex.number(t,c1,c2)),transparent:true,side:THREE.DoubleSide,roughness:.35,metalness:.1,polygonOffset:true,polygonOffsetFactor:-1});
   const lampM=new THREE.MeshBasicMaterial({color:'#fff6df'}),tailM=new THREE.MeshBasicMaterial({color:'#7a0f0c'});if(ghost){lampM.transparent=tailM.transparent=true;lampM.opacity=tailM.opacity=.3}
   const small=new Set([eng,met,seat,disc,glass,lampM,tailM,amber,mir,gold,spring]);
-  const wr=sc?.243:.305,fz=sc?.66:.72,rz=sc?-.62:-.68,headP=sc?V(0,.95,.42):V(0,.88,.42),steer=new THREE.Group();steer.position.copy(headP);body.add(steer);
+  const wr=sc?.228:.305,fz=sc?.645:.72,rz=sc?-.645:-.68,headP=sc?V(0,.90,.33):V(0,.88,.42),steer=new THREE.Group();steer.position.copy(headP);body.add(steer);
   const add=(g,m,p=body,x=0,y=0,z=0)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);if(p===steer)q.position.sub(headP);q.castShadow=!ghost&&!small.has(m)&&!m.map;p.add(q);return q}; // steer 的零件一律用整車座標
   const bar=(a,b,r0,r1,m,p=body)=>{const q=limb(V(...a),V(...b),r0,r1,m,p,8);if(p===steer)q.position.sub(headP);q.castShadow=!ghost&&!small.has(m);return q},bx=(w,h,d,m,x,y,z,p=body)=>add(new THREE.BoxGeometry(w,h,d),m,p,x,y,z),cy=(r,l,m,x,y,z,p=body,seg=18)=>{const g=new THREE.CylinderGeometry(r,r,l,seg);g.rotateZ(PI/2);return add(g,m,p,x,y,z)};
   const LR=f=>{f(1);f(-1)},side=(S,m,u0,u1,a0,a1,off,p)=>{const fl=q=>Array.isArray(q)?q.map(x=>180-x):180-q;add(S.patch(u0,u1,a0,a1,off),m,p);add(S.patch(u0,u1,fl(a1),fl(a0),off),m,p)};
@@ -73,23 +73,22 @@ K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group
     const rim=sport?acc:mk(sc?'#1b1d20':'#26282b',.35,.6);A(spin([[ri+.012,-tw*.8],[ri+.016,-tw*.72],[ri-.012,-tw*.55],[ri-.02,0],[ri-.012,tw*.55],[ri+.016,tw*.72],[ri+.012,tw*.8]],32),rim);A(spin([[ri-.004,tw*.5],[ri-.03,tw*.3],[ri-.032,-tw*.3],[ri-.004,-tw*.5]],32),rim);
     A(spin([[.0,-.075],[.03,-.075],[.034,-.04],[.045,-.03],[.045,.03],[.034,.04],[.03,.075],[0,.075]],14),met);
     for(let i=0;i<5;i++)for(const s of[-1,1]){const a=i/5*2*PI,L=ri-.055,bg=new THREE.BoxGeometry(.03,L,.02),P=bg.attributes.position;for(let k=0;k<P.count;k++)if(P.getY(k)>0){P.setX(k,P.getX(k)*.8);P.setZ(k,P.getZ(k)*.75)}bg.translate(0,L/2+.035,0);const q=A(bg,rim);q.rotation.x=a+s*.17}
-    const dr=sc?front?.128:.1:front?.15:.11;for(const x of sc&&front?[1]:front?[-1,1]:[-1]){const X=x*(sc?front?.056:.05:.066);A(discGeo(dr,dr*.66),disc,X);for(let i=0;i<5;i++){const b=new THREE.BoxGeometry(.006,dr*.72,.016);b.translate(0,dr*.38,0);A(b,blk,X).rotation.x=i/5*2*PI}}
+    const dr=sc?front?.130:.110:front?.15:.11;for(const x of sc&&front?[1]:front?[-1,1]:[-1]){const X=x*(sc?front?.062:.070:.066);A(discGeo(dr,dr*.66),disc,X);for(let i=0;i<5;i++){const b=new THREE.BoxGeometry(.006,dr*.72,.016);b.translate(0,dr*.38,0);A(b,blk,X).rotation.x=i/5*2*PI}}
     if(!front&&!sc)A(discGeo(.085,.05),eng,.075);return g};
-  const fw=wheel(fz-headP.z,steer,sc?.05:.058,true);fw.position.y=wr-headP.y;const rw=wheel(rz,body,sc?.054:sport?.088:.075,false);
+  const fw=wheel(fz-headP.z,steer,sc?.052:.058,true);fw.position.y=wr-headP.y;const rw=wheel(rz,body,sc?.060:sport?.088:.075,false);
   /* 彎弧擋泥板：繞輪心、角度由後往前 */
   const fender=(cz,R,a0,a1,w,m,p,h=.01)=>add(surf(Array.from({length:7},(_,i)=>{const t=i/6,a=lerp(a0,a1,t)*PI/180,k=Math.sin(Math.min(1,Math.min(t,1-t)*4+.25)*PI/2);return[cz+R*Math.cos(a),wr+R*Math.sin(a),w*k,h*(.6+.4*k),2.2]}),{s:1}).mesh(18,14),m,p);
   const hand=(x,y,z)=>{ // 握把、拉桿、平衡端子、總泵
     bar([x*(Math.abs(x)-.1)/Math.abs(x),y,z],[x*1.12,y,z],.017,.017,blk,steer);cy(.02,.02,met,x*1.18,y,z,steer,12);add(pipe([[x*.72,y,z+.03],[x*.86,y-.005,z+.065],[x*1.1,y-.01,z+.055]],.006,5,8),met,steer);bx(.05,.03,.05,blk,x*.66,y+.005,z+.02,steer);
     const s=Math.sign(x),mx=sport?s*.31:x*.98,my=sport?1.08:y+.23,mz=sport?.52:z+.05;add(pipe(sport?[[s*.145,.875,.535],[s*.19,.97,.54],[s*.25,1.045,.54],[mx,my,mz]]:[[x*.66,y+.02,z+.03],[x*.78,y+.14,z+.06],[mx,my-.02,mz]],.007,5,8),blk,steer);const eye=sc?V(0,1.64,-.32):sport?V(0,1.40,.04):V(0,1.58,-.14);mAt.set(0,my,mz);if(sc){const O=[[-.062,-.022],[-.030,-.040],[.040,-.036],[.078,.006],[.060,.034],[-.030,.040],[-.060,.018]].map(q=>[q[0]*s,q[1]]),c=V(mx+s*.03,my,mz);add(K.pod(O,c),blk,steer);add(World.Mirror.glass(V(c.x,c.y,c.z-.0135),.06,.035,eye,O.map(q=>[q[0]*.89,q[1]*.86])),mir,steer);return}
-    const M=add(surf([[mz+.03,my,.03,.018,2.6],[mz+.012,my,.062,.036,2.8],[mz-.012,my,.066,.04,2.8]],{x:mx+s*.03}).mesh(6,14),blk,steer);add(World.Mirror.glass(V(mx+s*.03,my,mz-.0135),.06,.035,eye),mir,steer)},mAt=V(0,1,.3);
+    const M=add(surf([[mz+.03,my,.03,.018,2.6],[mz+.012,my,.062,.036,2.8],[mz-.012,my,.066,.04,2.8]],{x:mx+s*.03}).mesh(6,14),blk,steer);add(World.Mirror.glass(V(mx+s*.03,my,mz-.0135),.06,.035,eye),mir,steer)},mAt=V(0,1,.3);let tailT=null;
   const ind=(x,y,z,p=body,d=1)=>{bar([x*.55,y,z],[x*.9,y,z],.007,.007,blk,p);add(new THREE.SphereGeometry(.02,10,8),amber,p,x,y,z).scale.set(1.5,.8,.9)};
   let J;
   if(sc){
-    const dm=(k,f)=>std({map:tx(k,f),transparent:true,side:THREE.DoubleSide,roughness:.4,metalness:.05,polygonOffset:true,polygonOffsetFactor:-1});
-    K.scooter({add,bar,bx,cy,LR,surf,pipe,spin,coil,mk,std,gr,steer,body,wr,fz,rz,M:{paint,acc,blk,eng,met,glass,seat,amber,lampM,tailM,spring,hatch:dm('hatch',()=>Tex.hatch(sp.acc)),leg:dm('legm',()=>Tex.legMark(sp.acc)),num:decal('136','#22252a','rgba(0,0,0,0)'),lens:mk('#dfe8ee',.04,.3,{envMapIntensity:1.4}),refl:mk('#b01812',.2,.1),dash:new THREE.MeshBasicMaterial({map:tx('dash',Tex.dash),transparent:true})}});
-    hand(.31,1.05,.3);hand(-.31,1.05,.3);bar([-.23,1.045,.31],[.23,1.045,.31],.013,.013,blk,steer);
-    J={hip:V(0,.86,-.36),chest:V(0,1.34,-.2),hand:V(.31,1.05,.3),foot:V(.13,.35,.12),knee:V(.17,.74,.06),head:V(0,1.62,-.12)}}
-  else{
+    const dm=(k,f)=>std({map:tx(k,f),transparent:true,side:THREE.DoubleSide,roughness:.4,metalness:.05,polygonOffset:true,polygonOffsetFactor:-1}),bm=(k,f)=>new THREE.MeshBasicMaterial({map:tx(k,f),side:THREE.DoubleSide,alphaTest:k==='dash'?.5:0,transparent:!!ghost,opacity:ghost?.32:1});
+    J={hip:V(0,.855,-.20),chest:V(0,1.34,-.07),hand:V(.235,1.0,.17),foot:V(.12,.35,.05),knee:V(.17,.73,.15),head:V(0,1.62,.02)};
+    K.scooter({lo:skin.lo,add,bar,bx,cy,LR,surf,pipe,spin,coil,mk,gr,steer,body,mAt,eye:V(0,1.50,-.19),dec:{side:dm('dside',()=>Tex.mark('ROUTE 136',sp.acc)),tail:dm('dtail',()=>Tex.mark('136','#0d0e10','R',sp.acc))},M:{paint,acc,blk,eng,met,glass,seat,amber,lampM,tailM,spring,mir,lens:mk('#dfe8ee',.04,.3,{envMapIntensity:1.4}),refl:mk('#c01a12',.2,.1),dash:bm('dash',Tex.dash),tail:tailT=bm('tail',Tex.tail)}})}
+else{
     LR(x=>{bar([x*.095,.96,.385],[x*.095,.60,.565],.028,.028,gold,steer);bar([x*.095,.60,.565],[x*.095,.36,.695],.019,.019,met,steer);bar([x*.095,.38,.685],[x*.095,wr,fz],.028,.026,blk,steer);const c=bx(.032,.11,.06,sport?gold:blk,x*.084,.36,.585,steer);c.rotation.x=.5;add(pipe([[x*.09,.42,.56],[x*.11,.6,.52],[x*.05,.8,.44]],.005,5,10),blk,steer)});
     bx(.24,.035,.07,blk,0,.955,.385,steer);bx(.23,.035,.075,blk,0,.79,.47,steer);
     fender(fz,.332,sport?165:150,sport?42:58,.075,sport?paint:blk,steer,.018);LR(x=>bar([x*.07,.5,.62],[x*.075,.62,.68],.01,.01,blk,steer));fender(rz,.334,128,62,.08,blk,body,.018);
@@ -129,7 +128,7 @@ K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group
       const tl=surf([[-.2,.735,.1,.04,2.8],[-.4,.765,.115,.05,2.8],[-.6,.82,.095,.05,2.7],[-.78,.87,.065,.036,2.6],[-.88,.895,.035,.014,2.4]]);add(tl.mesh(20,18),paint);side(tl,acc,.25,.85,[-10,2],[8,16],.004);add(surf([[-.83,.878,.055,.018,3],[-.89,.89,.045,.014,3]]).mesh(6,12),tailM);LR(x=>add(pipe([[x*.1,.85,-.5],[x*.12,.88,-.62],[x*.08,.91,-.8]],.01,6,10),blk));
       add(pipe([[-.33,1.085,.33],[-.2,1.09,.35],[-.09,1.02,.4],[.09,1.02,.4],[.2,1.09,.35],[.33,1.085,.33]],.013,7,26),met,steer);hand(.34,1.08,.34);hand(-.34,1.08,.34);
       J={hip:V(0,.9,-.34),chest:V(0,1.32,-.08),hand:V(.34,1.08,.34),foot:V(.17,.43,-.24),knee:V(.23,.76,.08),head:V(0,1.56,.06)}}}
-  if(!ghost){const p=new THREE.Mesh(new THREE.PlaneGeometry(.23,.115),World.fog(new THREE.MeshLambertMaterial({map:Tex.plate(skin.plate||sp.plate[0],sp.plate[1],sp.plate[2]),emissive:'#222'})));p.position.set(0,sc?.585:.63,sc?-.998:-.995);p.rotation.set(sc?.2:.25,PI,0,'YXZ');body.add(p)}
+  if(!ghost){const p=new THREE.Mesh(new THREE.PlaneGeometry(.23,.115),World.fog(new THREE.MeshLambertMaterial({map:Tex.plate(skin.plate||sp.plate[0],sp.plate[1],sp.plate[2]),emissive:'#222'})));p.position.set(0,sc?.512:.63,sc?-.850:-.995);p.rotation.set(sc?-.44:.25,PI,0,'YXZ');body.add(p)}
   /* ---------- 騎士 ---------- */
   const rider=new THREE.Group();body.add(rider);const jkt=skin.jacket,jTex=World.photo&&jkt&&K.jacketTex(jkt.color,jkt.ink,jkt.text),av=World.photo&&avatar(jTex||sport?'rider10':'rider18');let avBody=null;const jac=mk(sc?'#2f3b4a':street?'#26292e':'#b71f24',.62,.05),jac2=mk(sport?'#efefec':'#d9a528',.55,.05),pant=mk(sport?'#191a1d':'#20242b',.78,0),glove=mk('#111215',.7,0),helm=mk(hm?hm.color:street?'#e0762a':'#f2f2ef',hm?hm.rough:.16,hm?hm.metal:.1,{envMapIntensity:1}),visor=mk('#232a33',.045,.86,{envMapIntensity:1.5}),M={jac,jac2,pant,glove,helm,visor,blk,hacc:mk(skin.hacc||(sport?'#c81f25':'#23262b'),.2,.1),liner:mk('#141518',.95,0)};
   const up=new THREE.Group();up.position.copy(J.hip);rider.add(up);const L=p=>p.clone().sub(J.hip),chest=L(J.chest),cl=chest.length(),cu=chest.clone().normalize(),at=t=>[cu.z*cl*t,cu.y*cl*t]; // 沿脊椎的位置
@@ -148,16 +147,16 @@ K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group
   if(!av)limb(chest.clone().addScaledVector(cu,.05),hp.clone().add(V(0,-.09,-.01)),.06,.055,glove,up);
   else{const h=av.log[type].head;head.position.copy(L(V(h[0],h[1]+(sport?.065:.085),h[2]+(sport?.065:.03))));const mt=std({map:jTex||av.map,vertexColors:true,color:'#ffffff',roughness:jTex?.56:.82,metalness:0,envMapIntensity:jTex?.6:.45,...(av.nm?{normalMap:av.nm,normalScale:new THREE.Vector2(1,1)}:{})}),sk=new THREE.Skeleton([rider,up],[new THREE.Matrix4(),new THREE.Matrix4().makeTranslation(-J.hip.x,-J.hip.y,-J.hip.z)]);
     for(const part of['body','arms']){const g=avGeo(av,type,part,jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'),si=new Uint16Array(av.N*4),sw=new Float32Array(av.N*4);for(let i=0;i<av.N;i++){si[i*4+1]=1;sw[i*4]=1-av.w[i];sw[i*4+1]=av.w[i]}g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));const q=new THREE.SkinnedMesh(g,mt);q.bind(sk,new THREE.Matrix4());q.frustumCulled=false;q.castShadow=!ghost;rider.add(q);if(part==='body')avBody=q}}
-  for(const g of[steer,fw,rw,body,rider,up,arms,head])merge(g);if(PH)K.bakeAO(root,type+(av?'a':''));
+  for(const g of[steer,fw,rw,body,rider,up,arms,head])merge(g);if(PH)K.bakeAO(root,type+(av?'a':'')+(skin.lo?'l':''));
   if(!ghost)root.add(World.contact(sc?1.75:1.95,.62,1));
-  return{av:av?{a:av,mat:avBody.material,jk:jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'}:null,avBody,mats:M,root,lean,body,steer,fw,rw,wr,rider,up,arms,head,lampM,tailM,J,spec:sp,type,mirrorAt:mAt,shell:skin.shell||(sport?'aero':'round'),lampAt:sc?V(0,.71,.86):sport?V(0,.77,.80):V(0,.94,.64),eye:J.head.clone().add(V(0,.03,.1))}};
+  return{av:av?{a:av,mat:avBody.material,jk:jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'}:null,avBody,mats:M,root,lean,body,steer,fw,rw,wr,rider,up,arms,head,lampM,tailM,tailT,J,spec:sp,type,mirrorAt:mAt,shell:skin.shell||(sport?'aero':'round'),fpAt:sc?V(0,1.50,-.19):V(0,J.head.y+.02,J.head.z-.2),lampAt:sc?V(0,.667,.74):sport?V(0,.77,.80):V(0,.94,.64),eye:J.head.clone().add(V(0,.03,.1))}};
 /* 套用姿態 */
 K.pose=function(b,st,dt){b.root.position.set(st.x,st.y,st.z);b.root.rotation.set(-st.slope,st.h+(st.yaw||0),0);
   b.lean.rotation.z=st.lean;b.body.rotation.x=st.pitch||0;b.body.position.y=-(Math.abs(st.pitch||0))*.12+(st.bump||0);
   b.steer.rotation.y=clamp(-(st.lean)*.16-(st.steerVis||0)*.18,-.4,.4);const w=st.v/b.wr*dt;b.fw.rotation.x+=w;b.rw.rotation.x+=w;
   const hang=b.type==='sport'?.4:b.type==='street'?.28:.16;b.up.rotation.z=lerp(b.up.rotation.z,st.lean*hang,Math.min(1,dt*7));b.up.position.x=lerp(b.up.position.x,b.J.hip.x-st.lean*(b.type==='sport'?.13:.05),Math.min(1,dt*7));b.head.rotation.z=-st.lean*.55;b.head.rotation.y=-st.lean*.35;
   b.up.rotation.x=lerp(b.up.rotation.x,b.type==='scooter'?0:clamp(st.v/60,0,.35)*.5-(st.brk||0)*.12,Math.min(1,dt*4));
-  b.tailM.color.set(st.brk>.05?'#ff2a1c':st.lit===false?'#3d0d0b':'#8a120e')};
+  b.tailM.color.set(st.brk>.05?'#ff2a1c':st.lit===false?'#3d0d0b':'#8a120e');if(b.tailT)b.tailT.color.setScalar(st.brk>.05?1.35:st.lit===false?.34:.78)};
 /* ---------- 摔車時飛出去的騎士 ---------- */
 K.dummy=function(b){const M=b.mats,root=new THREE.Group(),roll=new THREE.Group();root.rotation.order='YXZ';root.add(roll);
   if(b.av){const a=b.av.a,g=avGeo(a,'air1','all',b.av.jk,true),m=new THREE.Mesh(g,b.av.mat);m.castShadow=true;m.frustumCulled=false;roll.add(m);const hd=new THREE.Group();roll.add(hd);K.helmet(hd,M,0,0,true,b.shell).userData.static=1;merge(hd);return{root,roll,av:a,g,hd,mix:[1,0,0],o:{i:0}}}
