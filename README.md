@@ -1,5 +1,5 @@
 # 跑山 136
-
+play: https://smarteason.github.io/racing/
 以縣道 136（台中太平—赤崁頂—南投國姓）真實路線與地形製作的 3D 機車跑山網頁遊戲。
 
 - 直接用瀏覽器開 `index.html` 就能玩，不需安裝或架站（需 Chrome / Edge / Safari 新版）。
