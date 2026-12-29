@@ -1,12 +1,12 @@
 /* 機車規格 + 模型 + 騎士姿態（物理在 physics.js） */
 (function(){
 const K=window.Bike={};const T=Track,{clamp,lerp,sstep}=T;const G=9.81;
-// mu 抓地力（煞車、加速），lat 過彎抓地力倍率（調小會推頭），lean 最大傾角；brake 煞車力道，bk 前輪煞車抓地倍率
+// mu 抓地力（煞車、加速），lat 過彎抓地力倍率（調小會推頭），lean 極限傾角（到了就摔車）；brake 煞車力道，bk 前輪煞車抓地倍率
 K.SPECS={
  // 白牌：158 c.c. 水冷、16.3 匹（另有 0.5 匹電驅）、車重 123 公斤＋騎士 72 公斤；imu 有慣性感測器，彎道 ABS、彎道 TCS 介入更細
- scooter:{name:'白牌速克達',cc:'158 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:12.35e3,top:120,imu:1,mu:1.02,lat:1.3,wf:.42,hl:.41,agile:1.25,brake:8.9,absk:.92,bk:1.04,lean:54,gears:0,idle:1700,red:9500,cyl:1,desc:'158 水冷、16 匹，有彎道 ABS 和 TCS',bars:[.40,.95,.72],body:'#352b58',acc:'#d3233c'},
- street:{name:'黃牌街車',cc:'400 c.c.',plate:['LGA-136','#f0c21c','#111'],mass:245,power:31e3,top:172,mu:1.12,lat:1.3,wf:.48,hl:.43,agile:1.0,brake:9.6,lean:57,gears:[2.9,2.05,1.6,1.32,1.12,.98],idle:1400,red:10800,cyl:2,desc:'出力均衡，136 的萬用解',bars:[.66,.78,.82],body:'#1f5fa8',acc:'#f2f2ee'},
- sport:{name:'紅牌仿賽',cc:'600 c.c.',plate:['ZR-0136','#c8231d','#fff'],mass:262,power:80e3,top:240,mu:1.2,lat:1.3,wf:.5,hl:.43,agile:.86,brake:13.4,bk:1.16,lean:60,gears:[2.6,2.0,1.65,1.42,1.26,1.13],idle:1500,red:14500,cyl:4,desc:'直線猛、極限高，出彎要溫柔',bars:[1,.62,1],body:'#c81f25',acc:'#16181c'}};
+ scooter:{name:'白牌速克達',cc:'158 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:12.35e3,top:120,imu:1,mu:1.02,lat:1.3,wf:.42,hl:.41,agile:1.25,brake:8.9,absk:.92,bk:1.04,lean:45,gears:0,idle:1700,red:9500,cyl:1,desc:'158 水冷、16 匹，有彎道 ABS 和 TCS',bars:[.40,.95,.72],body:'#352b58',acc:'#d3233c'},
+ street:{name:'黃牌街車',cc:'400 c.c.',plate:['LGA-136','#f0c21c','#111'],mass:245,power:31e3,top:172,mu:1.12,lat:1.3,wf:.48,hl:.43,agile:1.0,brake:9.6,lean:45,gears:[2.9,2.05,1.6,1.32,1.12,.98],idle:1400,red:10800,cyl:2,desc:'出力均衡，136 的萬用解',bars:[.66,.78,.82],body:'#1f5fa8',acc:'#f2f2ee'},
+ sport:{name:'紅牌仿賽',cc:'600 c.c.',plate:['ZR-0136','#c8231d','#fff'],mass:262,power:80e3,top:240,mu:1.2,lat:1.3,wf:.5,hl:.43,agile:.86,brake:13.4,bk:1.16,lean:45,gears:[2.6,2.0,1.65,1.42,1.26,1.13],idle:1500,red:14500,cyl:4,desc:'直線猛、極限高，出彎要溫柔',bars:[1,.62,1],body:'#c81f25',acc:'#16181c'}};
 /* ---------- 模型工具 ---------- */
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 function limb(a,b,r0,r1,mat,p,seg=10){const d=b.clone().sub(a),L=d.length(),g=new THREE.CapsuleGeometry(1,1,4,seg);const P=g.attributes.position;for(let i=0;i<P.count;i++){let y=P.getY(i),t=y>0?1:0;const r=lerp(r0,r1,t);P.setXYZ(i,P.getX(i)*r,t?L+(y-.5)*r:(y+.5)*r,P.getZ(i)*r)}g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.position.copy(a);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;p.add(m);return m}

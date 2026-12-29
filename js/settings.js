@@ -3,10 +3,10 @@
 const X=window.Settings={};const $=id=>document.getElementById(id);let S,hooks,tab='ride',cap=null,dirty=false,msg='';
 X.PRESETS={
  easy:{name:'輕鬆騎',ride:{assist:.58,ab:true,gear:'auto',split:false,abs:true,tcs:true,fall:'loose',hold:false},d:'車子會幫你轉彎，太快會自動煞車',pts:['會自動轉彎','會自動煞車','自動換檔','不會打滑摔車']},
- std:{name:'自己騎',ride:{assist:0,ab:false,gear:'auto',split:false,abs:true,tcs:true,fall:'std',hold:false},d:'轉彎和煞車全由你控制，ABS 和 TCS 開啟',pts:['不會自動轉彎','不會自動煞車','自動換檔','ABS、TCS 防打滑']},
- real:{name:'擬真',ride:{assist:0,ab:false,gear:'manual',split:false,abs:false,tcs:false,fall:'strict',hold:false},d:'手動換檔，沒有 ABS 和 TCS，煞太重會鎖死摔車',pts:['不會自動轉彎','不會自動煞車','自己進退檔','煞太重會鎖死、補油太猛會滑']}};
+ std:{name:'自己騎',ride:{assist:0,ab:false,gear:'auto',split:false,abs:true,tcs:true,fall:'std',hold:false},d:'轉彎和煞車全由你控制，ABS 和 TCS 開啟',pts:['不會自動轉彎','不會自動煞車','自動換檔','ABS、TCS 防打滑','傾角到 45° 會摔車']},
+ real:{name:'擬真',ride:{assist:0,ab:false,gear:'manual',split:false,abs:false,tcs:false,fall:'strict',hold:false},d:'手動換檔，沒有 ABS 和 TCS，煞太重會鎖死摔車',pts:['不會自動轉彎','不會自動煞車','自己進退檔','煞太重會鎖死、補油太猛會滑','傾角到 45° 會摔車']}};
 const ON=[[true,'開'],[false,'關']];
-const RIDE=[['assist','循跡輔助',[[0,'關'],[.3,'弱'],[.58,'強']],'沒按方向鍵時，車子自己跟著彎道轉'],['ab','自動煞車',ON,'進彎太快時自動減速'],['gear','變速',[['auto','自排'],['manual','手排']],'速克達一律自動'],['split','前後煞',[[false,'連動'],[true,'分開']],'分開後，煞車鍵只管前煞'],['abs','ABS',ON,'關掉後煞太重會鎖死'],['tcs','TCS',ON,'關掉後出彎補油太猛會打滑'],['fall','摔車門檻',[['loose','寬鬆'],['std','標準'],['strict','嚴格']],'多容易因打滑或碰撞而摔車'],['hold','放開方向鍵',[[false,'回正'],[true,'維持傾角']],'維持傾角時，要按反方向才會起身']];
+const RIDE=[['assist','循跡輔助',[[0,'關'],[.3,'弱'],[.58,'強']],'沒按方向鍵時，車子自己跟著彎道轉'],['ab','自動煞車',ON,'進彎太快時自動減速'],['gear','變速',[['auto','自排'],['manual','手排']],'速克達一律自動'],['split','前後煞',[[false,'連動'],[true,'分開']],'分開後，煞車鍵只管前煞'],['abs','ABS',ON,'關掉後煞太重會鎖死'],['tcs','TCS',ON,'關掉後出彎補油太猛會打滑'],['fall','摔車門檻',[['loose','寬鬆'],['std','標準'],['strict','嚴格']],'寬鬆不會因傾角或打滑而摔車；標準和嚴格在傾角到 45° 時會摔'],['hold','放開方向鍵',[[false,'回正'],[true,'維持傾角']],'維持傾角時，要按反方向才會起身']];
 const SENS=[['steer','傾車反應'],['gas','油門反應'],['brake','煞車反應']];
 const GFX=[['pr','解析度',[[.6,'60%'],[.8,'80%'],[1,'100%'],[1.5,'150%'],[2,'200%']]],['R','可視距離',[[280,'近'],[430,'中'],[580,'遠'],[760,'最遠']]],['dens','樹木密度',[[.4,'少'],[.72,'中'],[1,'多'],[1.35,'茂密']]],['grass','路邊草叢',[[0,'關'],[.35,'少'],[.6,'中'],[1,'多']]],['shadow','陰影',[[0,'關'],[1024,'標準'],[2048,'細緻']]],['aa','抗鋸齒',[[0,'關'],[1,'開']]],['photo','材質',[[0,'簡化'],[1,'實拍']]],['mir','鏡面反射',[[0,'關'],[1,'開']]]];
 X.wantAA=s=>s.q==='custom'&&s.gfx?!!s.gfx.aa:s.q==='high';
