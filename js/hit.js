@@ -24,9 +24,9 @@ X.body=(b,key)=>{const nodes=b.rig?[...b.rig.nodes,b.head]:[b.rider,b.up],hn=nod
       m4.multiplyMatrices(t<0?inv:ri,q.matrixWorld);scan(q,m4,(x,y,z)=>{if(t<0){if(Math.abs(x)>.2&&y>b.J.hand.y+.06)return;put(bk,x,y,z)}else put(rd[t],x,y,z)})});
     const L=[],id=[];rd.forEach((g,i)=>{const n=nodes[i];n.updateMatrix();m4.copy(n.matrix).invert();const f=flat(g);for(let j=0;j<f.length;j+=3){v.set(f[j],f[j+1],f[j+2]).applyMatrix4(m4);L.push(v.x,v.y,v.z);id.push(i)}});
     S=memo[key]={bike:new Float32Array(flat(bk)),loc:new Float32Array(L),id:Uint8Array.from(id)}}
-  const s={bike:S.bike,rd:new Float32Array(S.loc.length)};s.update=()=>{for(const n of nodes)n.updateMatrix();const L=S.loc,o=s.rd;for(let i=0,j=0;i<S.id.length;i++,j+=3){const e=nodes[S.id[i]].matrix.elements,x=L[j],y=L[j+1],z=L[j+2];o[j]=e[0]*x+e[4]*y+e[8]*z+e[12];o[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];o[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}return s};return s.update()};
+  const s={wr:b.wr,rz:b.rz,bike:S.bike,rd:new Float32Array(S.loc.length)};s.update=()=>{for(const n of nodes)n.updateMatrix();const L=S.loc,o=s.rd;for(let i=0,j=0;i<S.id.length;i++,j+=3){const e=nodes[S.id[i]].matrix.elements,x=L[j],y=L[j+1],z=L[j+2];o[j]=e[0]*x+e[4]*y+e[8]*z+e[12];o[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];o[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}return s};return s.update()};
 /* 逐點走過玩家外形，座標為「壓車之後、還沒轉車頭」：x 左、y 離地、z 前；f 回傳 true 就停 */
-X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l),s=Math.sin(l),run=A=>{for(let i=0;i<A.length;i+=3)if(f(A[i]*c-A[i+1]*s,A[i]*s+A[i+1]*c,A[i+2]))return true;return false};
+X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l),s=Math.sin(l),w=p.wh>.02?p.wh:0,wc=Math.cos(w),ws=Math.sin(w),run=A=>{for(let i=0;i<A.length;i+=3){let y=A[i+1],z=A[i+2];if(w){const a=y-S.wr,b=z-S.rz;y=S.wr+a*wc+b*ws;z=S.rz+b*wc-a*ws}if(f(A[i]*c-y*s,A[i]*s+y*c,z))return true}return false};
   return run(S.bike)||!p.crash&&run(S.rd)}; // 摔車後騎士已經飛出去，只剩車
 /* 護欄、擋土牆的內側面在高度 y 處離中線多遠；沒擋到就回傳很大的數 */
 const face=(t,h,y)=>t===1?(y<=h?5.05+.16*h*Math.max(0,y+.5)/(h+.5):99):t===2?(y<=.78?4.92:99):t===3?(y<=.46?4.62:y<=1.18?4.68:99):99;

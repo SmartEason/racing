@@ -1,8 +1,10 @@
 /* 機車物理：前後輪荷重、摩擦圓、ABS/TCS、檔位、摔車；以及 AI 駕駛 */
 (function(){
 const K=window.Bike,T=Track,{clamp,lerp}=T,G=9.81;
-K.ver=b=>b==='scooter'?'v5':'v4'; // 各車的物理版本：性能改版時遞增，該車舊紀錄即失效
-const _t=new THREE.Vector3();
+K.ver=b=>b==='scooter'?'v6':'v4'; // 各車的物理版本：性能改版時遞增，該車舊紀錄即失效
+const _t=new THREE.Vector3(),sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+/* 白牌油門到底的推力（牛頓）：低速有力，52～90 km/h 慢慢收，到極速歸零。以原廠重量計算，減重後會更快 */
+const drive=(sp,v)=>{const q=K.ENG[sp.eng],k=v*3.6,m=K.SPECS.scooter.mass;return Math.max(0,m*(q.b*(1-(k/sp.top)**2)+q.x*(1-sm(52,90,k)))*Math.min(1,.6+v*.16)+sp.cd*v*v+m*G*.014)};
 // slip 打滑多久會摔，hit 撞擊門檻倍率
 const FALL={loose:{slip:Infinity,hit:1.5},std:{slip:.5,hit:1},strict:{slip:.28,hit:.75}};
 /* 傾角：壓到 lean−9° 之前很快，之後放慢，最多到 lean 就停住，不會因為傾角摔車 */
@@ -19,7 +21,7 @@ class Phys{
   constructor(type,s,dir,opt){this.sp=opt?.spec||K.SPECS[type];this.dir=dir;this.opt={assist:0,ab:false,gear:'auto',abs:true,tcs:true,fall:'std',...opt};this.reset(s)}
   reset(s){const p=T.at(s,{}),d=1.85*this.dir,q=T.pos(s,d,0,new THREE.Vector3());
     this.v=0;this.lean=0;this.flick=0;this.steer=0;this.h=p.h+(this.dir<0?Math.PI:0);this.x=q.x;this.y=q.y;this.z=q.z;this.s=s;this.d=d;this.i=p.i;this.slope=Math.atan(p.g*this.dir);
-    this.pitch=0;this.yaw=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
+    this.pitch=0;this.yaw=0;this.wh=0;this.land=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
     this.slide=0;this.slipF=0;this.slipR=0;this.lockF=false;this.lockR=false;this.spin=false;this.absOn=0;this.tcsOn=0;this.shiftT=0;this.shiftC=0;this.deny=0;this.scrape=0;this.off=false;this.crash=null;this.event=null;this.why='';this.err=0;this.nT=(this.nT||0)+1}
   vred(g){const G_=this.sp.gears;return this.sp.top/3.6*1.02*G_[G_.length-1]/G_[g]} // 該檔紅線時速
   // 方向鍵打到底所要求的側向加速度：比極限傾角多 3°，確保壓得到極限
@@ -37,8 +39,8 @@ class Phys{
     /* --- 前後輪荷重（加減速時重心轉移，懸吊讓轉移慢一拍） --- */
     const slope=Math.atan(P.g*dir),W=m*G*Math.cos(slope);this.axL+=(this.ax-this.axL)*Math.min(1,dt*9);
     const Nf=clamp(W*sp.wf-m*(this.axL+G*Math.sin(slope))*sp.hl,W*.02,W*.98),Nr=W-Nf,cf=mu*Nf,cr=mu*Nr,cb=cf*(sp.bk||1); // cb：前輪能承受的煞車力
-    /* --- 側向需求 --- */
-    let want=this.steer*this.acmd(v);
+    /* --- 側向需求（前輪離地時比較不聽話） --- */
+    let want=this.steer*this.acmd(v)*(1-Math.min(.25,this.wh*.8));
     if(o.assist>0&&v>1.5){const look=T.at(this.s+dir*v*.28,this._l||(this._l={})),kr=-look.k*dir,free=1-Math.abs(this.steer)*.45;want+=o.assist*free*(v*v*kr-clamp(e,-.6,.6)*v*3.2);
       if(o.assist>.5){const ln=clamp(this.d*dir-1.85,-3,3);want-=(o.assist-.5)*2*free*ln*.55*Math.min(v,14)*.32}
       const own=Math.abs(this.steer)*this.acmd(v),top=Math.max(own,Math.tan((sp.lean-6)*DEG)*G);want=clamp(want,-top,top)} // 輔助自己不會壓到底
@@ -51,7 +53,7 @@ class Phys{
       Fd=thr*sp.power/this.vred(this.gear)*tq(re)*(this.shiftT>0?0:1);
       if(v>.8)eb=m*1.15*Math.min(r,1.15)*Math.pow(this.vred(n-1)/this.vred(this.gear),.4)*(1-Math.min(1,thr*7));
       let tr=Math.max(sp.idle,r*sp.red);if(this.gear===0&&v<this.vred(0)*.5)tr=Math.max(tr,sp.idle+(sp.red*.5-sp.idle)*thr);if(this.spin)tr=Math.min(sp.red*1.02,tr*1.25);this.rpm=lerp(this.rpm,Math.min(tr,sp.red*1.03),Math.min(1,dt*14))}
-    else{Fd=thr*Math.min(sp.power/Math.max(v,4),m*4.3);if(v>1)eb=m*.55*(1-Math.min(1,thr*7));const t=v<.5&&thr<.05?sp.idle:sp.idle+(sp.red-sp.idle)*clamp(.2+thr*.42+v*3.6/sp.top*.42,0,1);this.rpm=lerp(this.rpm,t,Math.min(1,dt*5))}
+    else{Fd=thr*(drive(sp,v)+m*G*Math.max(0,Math.sin(slope))*(K.ENG[sp.eng].up||0));if(v>1)eb=m*.55*(1-Math.min(1,thr*7));const t=v<.5&&thr<.05?sp.idle:sp.idle+(sp.red-sp.idle)*clamp(.2+thr*.42+v*3.6/sp.top*.42,0,1);this.rpm=lerp(this.rpm,t,Math.min(1,dt*5))}
     /* --- 輪胎縱向：ABS / 鎖死 / TCS / 空轉 --- */
     this.absOn=Math.max(0,this.absOn-dt);this.tcsOn=Math.max(0,this.tcsOn-dt);
     let xF=bf*1.22*m*G*sp.brake/9.6,xB=br*.5*m*G,latF,latR;const mv=v>2.2;
@@ -62,10 +64,15 @@ class Phys{
       if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
     else{this.lockF=mv&&(this.lockF?xF>roomF*.8:xF>roomF);this.lockR=mv&&(this.lockR?xB>roomR*.8:xB>roomR);xF=Math.min(xF,cb);xB=Math.min(xB,cr)}
     if(this.lockF){xF=Math.min(xF,cb*.72);latF=cf*.2}else latF=cf*left(xF/cb);
+    if(this.wh>.03)xF*=clamp(1-this.wh*12,0,1); // 前輪離地，前煞沒有作用
     let xR=Fd;this.spin=false;
     if(o.tcs){const l=Math.min(roomD*(sp.imu?.98:.95),m*(G*sp.wf/sp.hl*.86+G*Math.sin(slope)));if(xR>l){xR=l;if(v>1)this.tcsOn=.12}}else if(xR>roomD&&v>1){this.spin=true;xR=cr*.8}
     if(this.lockR){xB=Math.min(xB,cr*.72);latR=cr*.3}else{const c=xR>xB?Math.max(cr,mu*clamp(W*(1-sp.wf)+(xR+m*G*Math.sin(slope))*sp.hl,0,W*.98)):cr,x=Math.min(c,Math.abs(xR-xB-eb));latR=this.spin?cr*.35:c*left(x/c)}
     const amax=(latF+latR)/m*K_; // 煞車或補油後，剩下多少抓地力可以拿來過彎
+    /* --- 動力孤輪：推力（含上坡）超過門檻，前輪就離地；抬起後重心後移，用較小的油門就能維持。
+       收油、煞車、壓車都會放下；開 TCS 會壓低高度，永遠不會往後翻 --- */
+    {const th=sp.lift||G*sp.wf/sp.hl*.95,wl=this.wh,go=xR/m+G*Math.sin(slope)*.8,top=o.tcs?.33:.5,ok=v>1.2&&road&&!this.spin&&bf+br<.05?1-sm(.14,.42,Math.abs(this.lean)):0;
+      const tg=wl>0||go>th?top*clamp((go-th*.5)/(th*1.05),0,1)*ok:0,r=tg>wl?2.6:bf+br>.05?9:4.2;this.wh=Math.max(0,wl+clamp((tg-wl)*r,-1.6,.9)*dt);if(this.wh<.002&&tg<=0){if(wl>0&&this.whM>.07)this.land=Math.min(1,this.whM*2.4);this.wh=0;this.whM=0}else this.whM=Math.max(this.whM||0,this.wh)}
     /* --- 打滑累積 → 摔車 --- */
     const L=Math.abs(this.lean),lo=v>5?Math.max(0,Math.abs(want)-amax*1.12)/G:0;
     this.slipF=this.lockF?this.slipF+dt*(.15+L*1.5):Math.max(0,this.slipF-dt*3);
@@ -83,7 +90,7 @@ class Phys{
     if(st*this.lean>0){const q=Math.max((LIM-SOFT-L)/dt,SLOW);st=clamp(st,-q,q)}this.lean+=st*dt;
     this.alat=clamp(G*Math.tan(this.lean),-amax,amax);if(v>.3)this.h-=this.alat/Math.max(v,2.2)*dt;
     /* --- 縱向 --- */
-    const cd=sp.power/Math.pow(sp.top/3.6,3)*.9,brakes=xF+xB+eb+m*G*.014;let Fx=xR-cd*v*v-(v>.5||thr>.05?m*G*Math.sin(slope):0);
+    const cd=sp.cd||sp.power/Math.pow(sp.top/3.6,3)*.9,brakes=xF+xB+eb+m*G*.014;let Fx=xR-cd*v*v-(v>.5||thr>.05?m*G*Math.sin(slope):0);
     let acc=Fx/m-(road?0:v*.16)-Math.abs(this.alat)*.03*(v>4?1:0)-(this.lockF||this.lockR?0:this.slide*1.2),nv=v+acc*dt;nv=Math.max(0,nv-brakes/m*dt);
     this.ax=lerp(this.ax,(nv-v)/dt,Math.min(1,dt*20));this.v=nv;this.thr=thr;this.bf=bf;this.br=br;this.brk=Math.max(bf,br);
     this.x+=Math.sin(this.h)*nv*dt;this.z+=Math.cos(this.h)*nv*dt;this.locate();
@@ -95,8 +102,8 @@ class Phys{
       if(out>0){this.h=hr+dir*sg*.045;this.v*=1-clamp(out*.05+.03,0,.4);this.scrape=1;this.lean*=.4;this.event='hit'}else if(t){this.v*=1-.35*dt;this.scrape=Math.max(this.scrape,.4)}}
     if(this.s<4||this.s>T.len-4)this.v*=.9;
     const p=T.pos(this.s,this.d,0,_t);let gy=p.y;if(ad>4.7)gy-=(ad-4.7)*.3;this.y=lerp(this.y,gy,Math.min(1,dt*30));this.slope=lerp(this.slope,slope,Math.min(1,dt*10));
-    const wheelie=Nf<W*.05&&this.ax>4&&v>3;this.pitch=lerp(this.pitch,wheelie?-.2:clamp(-this.axL*.0095,-.08,.1),Math.min(1,dt*(wheelie?3:9)))}
-  stepCrash(dt){const c=this.crash;c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);c.w*=Math.exp(-dt*1.6);this.yaw+=c.w*Math.min(1,this.v*.25)*dt; // 倒地後邊滑邊轉
+    this.pitch=lerp(this.pitch,clamp(-this.axL*.0095,-.08,.1)*(1-Math.min(1,this.wh*5)),Math.min(1,dt*9))}
+  stepCrash(dt){const c=this.crash;this.wh=lerp(this.wh,0,Math.min(1,dt*8));c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);c.w*=Math.exp(-dt*1.6);this.yaw+=c.w*Math.min(1,this.v*.25)*dt; // 倒地後邊滑邊轉
     this.x+=Math.sin(c.h)*this.v*dt;this.z+=Math.cos(c.h)*this.v*dt;this.locate();const lim=4.4;
     if(Math.abs(this.d)>lim){T.pos(this.s,lim*Math.sign(this.d),0,_t);this.x=_t.x;this.z=_t.z;this.d=lim*Math.sign(this.d);this.v*=.93}
     this.lean=lerp(this.lean,c.side*1.42,Math.min(1,dt*7));this.pitch=lerp(this.pitch,0,Math.min(1,dt*5));this.thr=this.bf=this.br=this.brk=0;this.rpm=lerp(this.rpm,this.sp.idle,Math.min(1,dt*3));this.y=T.pos(this.s,this.d,0,_t).y+.06}

@@ -91,5 +91,6 @@ X.halt=(c,p,hard)=>{c.stop=Math.max(c.stop,hard?c.dir===p.dir?7:99:3)};
 /* 騎士飛過車子上方時，腳下車頂的高度 */
 X.top=o=>{for(const c of X.list)if(c.W>1&&Math.abs(c.s-o.s)<c.L/2+.25&&Math.abs(c.d-o.d)<c.W/2+.25)return Math.abs(c.s-o.s)<c.L*.3?1.45:1;return 0};
 /* 扶車位置：往後退到車道上前後都沒車的地方 */
-X.clearS=(s,dir)=>{const d=1.85*dir;for(let n=0;n<12;n++){const c=X.list.find(c=>Math.abs(c.d-d)<c.W/2+.6&&(c.s-s)*dir>-(c.L/2+1.5)&&(c.s-s)*dir<c.L/2+4);if(!c)break;s=c.s-dir*(c.L/2+4.2)}return clamp(s,8,T.len-8)};
+/* 玩家站起來的位置：離前車一段距離；停在前面的同向車馬上開走，才不會一加油又撞上 */
+X.clearS=(s,dir)=>{const d=1.85*dir;for(const c of X.list)if(c.dir===dir&&c.stop&&!c.down&&Math.abs(c.s-s)<20)c.stop=Math.min(c.stop,.6);for(let n=0;n<12;n++){const c=X.list.find(c=>Math.abs(c.d-d)<c.W/2+.6&&(c.s-s)*dir>-(c.L/2+1.5)&&(c.s-s)*dir<c.L/2+8);if(!c)break;s=c.s-dir*(c.L/2+9)}return clamp(s,8,T.len-8)};
 })();

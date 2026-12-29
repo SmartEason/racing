@@ -214,6 +214,8 @@ window.DATA136={"step":3.0,"n":8701,"road":{"b":[-445585.0,-477400.0,11087.0],"z
 </script>
 <script>/* 版本號與更新紀錄。每次更新：在最上面加一筆，第一筆就是目前版本 */
 window.CHANGELOG=[
+ {v:'1.11.1',d:'2026-12-30',t:'高階引擎爬坡加強',c:['白牌引擎 2、3 階在上坡會補推力，陡坡極速明顯提高','平路的加速秒數和極速不變，原廠和 1 階也不變']},
+ {v:'1.11.0',d:'2026-12-30',t:'白牌動力與孤輪',c:['白牌原廠：0–80 7.5 秒、0–100 17.5 秒、極速 125','引擎改裝分三階，極速 130／135／140，0–80 最快 4 秒，車庫會直接顯示秒數','動力夠大時，直線大油門會把前輪抬起來：油門越大抬越高，半油可以維持，收油或煞車就放下','上坡更容易孤輪；開 TCS 會壓低高度，不會往後翻','撞車後重新出發的位置離前車更遠，前車會馬上開走，4 秒內追撞同向的車也不會再摔','白牌性能改變，舊的白牌紀錄已清除']},
  {v:'1.10.0',d:'2026-12-30',t:'騎士側掛與外套擺動',c:['傾角壓到 45° 會停住，不再因為傾角摔車，相關警告也拿掉','三台車的騎士坐姿重做：坐在坐墊上、手肘微彎、腳踩在踏板上','過彎時騎士會依傾角和彎度側掛：臀部移到內側、內側膝蓋打開、頭看向彎內','手會跟著龍頭轉動，高速時身體前傾，煞車時撐起','外套會依車速鼓起、擺動並出現皺褶','碰撞範圍跟著騎士的側掛動作一起變化']},
  {v:'1.9.2',d:'2026-12-29',t:'起身手感與設定按鈕',c:['放開方向鍵後，車身改成等速慢慢回正，不再瞬間彈直','左右換邊時壓車速度更平順','「設定 → 按鍵」新增起身速度，可以自己調快慢','主畫面上方新增「設定」按鈕，音量也在裡面調','手機和小視窗的主畫面按鈕不再互相遮住']},
  {v:'1.9.1',d:'2026-12-29',t:'貼身碰撞',c:['碰撞範圍改成貼著機車、騎士和對方車輛的實際外形，真的碰到才算','壓車時碰撞範圍會跟著身體傾斜；後照鏡擦到不算','護欄和擋土牆也改成車身或騎士碰到才算，直立時可以騎得更靠邊','擦撞車側時會順著車身滑開，不會瞬間跳到車頭']},
@@ -947,9 +949,12 @@ M.debug=()=>({cur,todo:todo.length,mk:U.uMk.value,rk:U.uRk.value,cube,rear,U});
 (function(){
 const K=window.Bike={};const T=Track,{clamp,lerp,sstep}=T;const G=9.81;
 // mu 抓地力（煞車、加速），lat 過彎抓地力倍率（調小會推頭），lean 極限傾角（最多壓到這裡，不會因此摔車）；brake 煞車力道，bk 前輪煞車抓地倍率
+// eng 引擎階段（動力照 K.ENG 的曲線），cd 風阻，lift 直線加速超過多少 m/s² 前輪會離地
+/* 白牌動力：原廠與引擎 1～3 階，平路油門到底的目標（秒、km/h）；b、x 是推力曲線，由 tools/fit_scooter.py 求出，改目標要重跑；up：上坡時補回多少重力（平路沒有作用） */
+K.ENG=[{t80:7.5,t100:17.5,top:125,b:1.0854,x:2.8019},{t80:6.5,t100:17,top:130,b:.9247,x:3.6097},{t80:5,t100:16,top:135,b:.7892,x:5.2323,up:.5},{t80:4,t100:14,top:140,b:.8022,x:6.8141,up:.65}];
 K.SPECS={
  // 白牌：158 c.c. 水冷、16.3 匹（另有 0.5 匹電驅）、車重 123 公斤＋騎士 72 公斤；imu 有慣性感測器，彎道 ABS、彎道 TCS 介入更細
- scooter:{name:'白牌速克達',cc:'158 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:12.35e3,top:120,imu:1,mu:1.02,lat:1.3,wf:.42,hl:.41,agile:1.25,brake:8.9,absk:.92,bk:1.04,lean:45,gears:0,idle:1700,red:9500,cyl:1,desc:'158 水冷、16 匹，有彎道 ABS 和 TCS',bars:[.40,.95,.72],body:'#352b58',acc:'#d3233c'},
+ scooter:{name:'白牌速克達',cc:'158 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:12.35e3,top:125,eng:0,cd:.27,lift:5.2,imu:1,mu:1.02,lat:1.3,wf:.42,hl:.41,agile:1.25,brake:8.9,absk:.92,bk:1.04,lean:45,gears:0,idle:1700,red:9500,cyl:1,desc:'158 水冷、16 匹，有彎道 ABS 和 TCS',bars:[.40,.95,.72],body:'#352b58',acc:'#d3233c'},
  street:{name:'黃牌街車',cc:'400 c.c.',plate:['LGA-136','#f0c21c','#111'],mass:245,power:31e3,top:172,mu:1.12,lat:1.3,wf:.48,hl:.43,agile:1.0,brake:9.6,lean:45,gears:[2.9,2.05,1.6,1.32,1.12,.98],idle:1400,red:10800,cyl:2,desc:'出力均衡，136 的萬用解',bars:[.66,.78,.82],body:'#1f5fa8',acc:'#f2f2ee'},
  sport:{name:'紅牌仿賽',cc:'600 c.c.',plate:['ZR-0136','#c8231d','#fff'],mass:262,power:80e3,top:240,mu:1.2,lat:1.3,wf:.5,hl:.43,agile:.86,brake:13.4,bk:1.16,lean:45,gears:[2.6,2.0,1.65,1.42,1.26,1.13],idle:1500,red:14500,cyl:4,desc:'直線猛、極限高，出彎要溫柔',bars:[1,.62,1],body:'#c81f25',acc:'#16181c'}};
 /* ---------- 模型工具 ---------- */
@@ -1088,11 +1093,12 @@ else{
     for(const part of['body','arms']){const q=K.avSkin(av,part,jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6',mt,rig);q.castShadow=!ghost;rider.add(q);if(part==='body')avBody=q}}
   for(const g of[steer,fw,rw,body,rider,up,arms,head])merge(g);if(PH)K.bakeAO(root,type+(av?'a':'')+(skin.lo?'l':''));
   if(!ghost)root.add(World.contact(sc?1.75:1.95,.62,1));
-  return{rig,cloth,loose:jTex?1:sport?.12:.6,av:av?{a:av,mat:avBody.material,jk:jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'}:null,avBody,mats:M,root,lean,body,steer,fw,rw,wr,rider,up,arms,head,lampM,tailM,tailT,J,spec:sp,type,mirrorAt:mAt,shell:skin.shell||(sport?'aero':'round'),fpAt:sc?V(0,1.55,-.195):V(0,J.head.y+.02,J.head.z-.2),lampAt:sc?V(0,.693,.75):sport?V(0,.77,.80):V(0,.94,.64),eye:J.head.clone().add(V(0,.03,.1))}};
+  return{rig,cloth,loose:jTex?1:sport?.12:.6,av:av?{a:av,mat:avBody.material,jk:jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'}:null,avBody,mats:M,root,lean,body,steer,fw,rw,wr,rz,rider,up,arms,head,lampM,tailM,tailT,J,spec:sp,type,mirrorAt:mAt,shell:skin.shell||(sport?'aero':'round'),fpAt:sc?V(0,1.55,-.195):V(0,J.head.y+.02,J.head.z-.2),lampAt:sc?V(0,.693,.75):sport?V(0,.77,.80):V(0,.94,.64),eye:J.head.clone().add(V(0,.03,.1))}};
 /* 套用姿態 */
 K.pose=function(b,st,dt){b.root.position.set(st.x,st.y,st.z);b.root.rotation.set(-st.slope,st.h+(st.yaw||0),0);
   b.lean.rotation.z=st.lean;b.body.rotation.x=st.pitch||0;b.body.position.y=-(Math.abs(st.pitch||0))*.12+(st.bump||0);
   b.steer.rotation.y=clamp(-(st.lean)*.16-(st.steerVis||0)*.18,-.4,.4);const w=st.v/b.wr*dt;b.fw.rotation.x+=w;b.rw.rotation.x+=w;
+  if(st.wh>.001){const c=Math.cos(st.wh),s=Math.sin(st.wh);b.body.rotation.x-=st.wh;b.body.position.y+=b.wr-(b.wr*c+b.rz*s);b.body.position.z=b.rz-(b.rz*c-b.wr*s)}else b.body.position.z=0; // 孤輪：繞後輪軸抬起
   if(b.rider.visible)K.poseRider(b,st,dt);
   b.tailM.color.set(st.brk>.05?'#ff2a1c':st.lit===false?'#3d0d0b':'#8a120e');if(b.tailT)b.tailT.color.setScalar(st.brk>.05?1.35:st.lit===false?.34:.78)};
 /* ---------- 摔車時飛出去的騎士 ---------- */
@@ -1192,7 +1198,7 @@ K.riderPose=(k,o={})=>{const B=POSE[k],H=B.hang,hu=o.hu||0,hl=o.hl||0,au=Math.ab
   const kn=[0,1].map(i=>{const t=i===ins?sm(Math.min(1,al*1.05))*H.open:0,u=i!==ins?al:0;return[lerp(B.knee[0],1.5,t*.72)-u*.16,lerp(B.knee[1],.12,Math.min(1,t*.8)),B.knee[2]*(1-.28*t)]});
   const ft=[0,1].map(i=>{const x=i?-1:1,f=i&&B.footR||B.foot,t=i===ins?al:0;return[x*(f[0]+t*H.slide),f[1],f[2]]});
   const hd=[1,-1].map(x=>{const g=V(x*B.grip[0],B.grip[1],B.grip[2]);if(c)g.sub(c).applyAxisAngle(V(0,1,0),st).add(c);return g.add(V(-x*.008,.04,-.085).applyAxisAngle(V(0,1,0),st))});
-  return{hip:[-hl*H.hip,B.hip[1]-al*H.drop,B.hip[2]-Math.max(0,tk)*.12],pel:[B.pel+tk*.45,hl*H.lean*.45,-hl*.1],chest:[B.chest+tk+au*H.chest,hu*H.lean,-hu*H.turn],head:[B.head+tk*.25,hu*H.lean*.35-lean*.42,-hu*(H.turn+.24)],
+  return{hip:[-hl*H.hip,B.hip[1]-al*H.drop,B.hip[2]-Math.max(0,tk)*.12],pel:[B.pel+tk*.45,hl*H.lean*.45,-hl*.1],chest:[B.chest+tk+au*H.chest+(o.wh||0)*.35,hu*H.lean,-hu*H.turn],head:[B.head+tk*.25+(o.wh||0)*.75,hu*H.lean*.35-lean*.42,-hu*(H.turn+.24)],
     pro:B.pro,shrug:B.shrug,hand:hd,st,elbow:B.elbow,foot:ft,knee:kn,toe:[0,1].map(i=>[B.toe[0],B.toe[1]+(i===ins?al*.42:0),B.toe[2]])}};
 /* ---------- 網格 ---------- */
 /* jk 外套染色；part：'body'／'arms'／'all'；沒給姿勢就是綁定姿勢（交給骨架） */
@@ -1211,7 +1217,7 @@ K.hangOf=(lean,pre,v)=>{const g=clamp((v-4)/5,0,1);return clamp((Math.sign(lean)
 K.poseRider=(b,st,dt)=>{const R=b.ride||(b.ride={hu:0,hl:0,tk:0,bk:0,wind:0,ph:0}),t=st.hang??K.hangOf(st.lean,st.pre,st.v);R.hu=near(R.hu,t,6.5,dt);R.hl=near(R.hl,t,4.2,dt); // 頭和肩膀先進彎，臀部隨後
   R.tk=near(R.tk,clamp((st.v-9)/22,0,1),2,dt);R.bk=near(R.bk,st.brk||0,5,dt);
   if(!b.rig){const h=b.type==='sport'?.42:.32;b.up.rotation.z=R.hu*h;b.up.position.x=b.J.hip.x-R.hl*(b.type==='sport'?.13:.08);b.head.rotation.z=-st.lean*.5;b.head.rotation.y=-R.hu*.4;b.up.rotation.x=(b.type==='scooter'?0:R.tk*.16)-R.bk*.1;return}
-  b.rig.solve(K.riderPose(b.type,{hu:R.hu,hl:R.hl,lean:st.lean,tk:R.tk,bk:R.bk,st:b.steer.rotation.y,c:b.steer.position})).push();K.headAt(b.rig,b.head);
+  b.rig.solve(K.riderPose(b.type,{hu:R.hu,hl:R.hl,lean:st.lean,tk:R.tk,bk:R.bk,wh:st.wh,st:b.steer.rotation.y,c:b.steer.position})).push();K.headAt(b.rig,b.head);
   const w=clamp((st.v-3)/24,0,1);R.wind=near(R.wind,w,3,dt);R.ph=(R.ph+dt*(7+34*R.wind))%(PI*200);if(b.cloth)b.cloth.value.set(R.wind,R.ph,b.loose,0)};
 /* ---------- 摔車時的騎士 ---------- */
 const FREE={air1:{L:[[.8,.45,.35],[.55,.75,.35],[.28,-.7,.6],[.12,-.9,-.45]],R:[[-.75,-.1,-.6],[-.75,.15,.35],[-.25,-.95,-.2],[-.1,-.8,-.65]]},air2:{L:[[.75,-.15,-.55],[.7,.25,.3],[.25,-.95,-.25],[.1,-.75,-.7]],R:[[-.8,.5,.3],[-.5,.8,.4],[-.3,-.72,.55],[-.12,-.95,-.35]]},lie:{L:[[.86,-.3,.05],[.82,-.05,.25],[.2,-1,.03],[.16,-1,-.06]],R:[[-.7,.45,.05],[-.35,.8,.2],[-.24,-1,.08],[-.12,-.95,-.3]]}};
@@ -1433,8 +1439,10 @@ K.jacketTex=function(col,ink,text){const src=World.tx&&World.tx.rider10;if(!src)
 <script>/* 機車物理：前後輪荷重、摩擦圓、ABS/TCS、檔位、摔車；以及 AI 駕駛 */
 (function(){
 const K=window.Bike,T=Track,{clamp,lerp}=T,G=9.81;
-K.ver=b=>b==='scooter'?'v5':'v4'; // 各車的物理版本：性能改版時遞增，該車舊紀錄即失效
-const _t=new THREE.Vector3();
+K.ver=b=>b==='scooter'?'v6':'v4'; // 各車的物理版本：性能改版時遞增，該車舊紀錄即失效
+const _t=new THREE.Vector3(),sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+/* 白牌油門到底的推力（牛頓）：低速有力，52～90 km/h 慢慢收，到極速歸零。以原廠重量計算，減重後會更快 */
+const drive=(sp,v)=>{const q=K.ENG[sp.eng],k=v*3.6,m=K.SPECS.scooter.mass;return Math.max(0,m*(q.b*(1-(k/sp.top)**2)+q.x*(1-sm(52,90,k)))*Math.min(1,.6+v*.16)+sp.cd*v*v+m*G*.014)};
 // slip 打滑多久會摔，hit 撞擊門檻倍率
 const FALL={loose:{slip:Infinity,hit:1.5},std:{slip:.5,hit:1},strict:{slip:.28,hit:.75}};
 /* 傾角：壓到 lean−9° 之前很快，之後放慢，最多到 lean 就停住，不會因為傾角摔車 */
@@ -1451,7 +1459,7 @@ class Phys{
   constructor(type,s,dir,opt){this.sp=opt?.spec||K.SPECS[type];this.dir=dir;this.opt={assist:0,ab:false,gear:'auto',abs:true,tcs:true,fall:'std',...opt};this.reset(s)}
   reset(s){const p=T.at(s,{}),d=1.85*this.dir,q=T.pos(s,d,0,new THREE.Vector3());
     this.v=0;this.lean=0;this.flick=0;this.steer=0;this.h=p.h+(this.dir<0?Math.PI:0);this.x=q.x;this.y=q.y;this.z=q.z;this.s=s;this.d=d;this.i=p.i;this.slope=Math.atan(p.g*this.dir);
-    this.pitch=0;this.yaw=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
+    this.pitch=0;this.yaw=0;this.wh=0;this.land=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
     this.slide=0;this.slipF=0;this.slipR=0;this.lockF=false;this.lockR=false;this.spin=false;this.absOn=0;this.tcsOn=0;this.shiftT=0;this.shiftC=0;this.deny=0;this.scrape=0;this.off=false;this.crash=null;this.event=null;this.why='';this.err=0;this.nT=(this.nT||0)+1}
   vred(g){const G_=this.sp.gears;return this.sp.top/3.6*1.02*G_[G_.length-1]/G_[g]} // 該檔紅線時速
   // 方向鍵打到底所要求的側向加速度：比極限傾角多 3°，確保壓得到極限
@@ -1469,8 +1477,8 @@ class Phys{
     /* --- 前後輪荷重（加減速時重心轉移，懸吊讓轉移慢一拍） --- */
     const slope=Math.atan(P.g*dir),W=m*G*Math.cos(slope);this.axL+=(this.ax-this.axL)*Math.min(1,dt*9);
     const Nf=clamp(W*sp.wf-m*(this.axL+G*Math.sin(slope))*sp.hl,W*.02,W*.98),Nr=W-Nf,cf=mu*Nf,cr=mu*Nr,cb=cf*(sp.bk||1); // cb：前輪能承受的煞車力
-    /* --- 側向需求 --- */
-    let want=this.steer*this.acmd(v);
+    /* --- 側向需求（前輪離地時比較不聽話） --- */
+    let want=this.steer*this.acmd(v)*(1-Math.min(.25,this.wh*.8));
     if(o.assist>0&&v>1.5){const look=T.at(this.s+dir*v*.28,this._l||(this._l={})),kr=-look.k*dir,free=1-Math.abs(this.steer)*.45;want+=o.assist*free*(v*v*kr-clamp(e,-.6,.6)*v*3.2);
       if(o.assist>.5){const ln=clamp(this.d*dir-1.85,-3,3);want-=(o.assist-.5)*2*free*ln*.55*Math.min(v,14)*.32}
       const own=Math.abs(this.steer)*this.acmd(v),top=Math.max(own,Math.tan((sp.lean-6)*DEG)*G);want=clamp(want,-top,top)} // 輔助自己不會壓到底
@@ -1483,7 +1491,7 @@ class Phys{
       Fd=thr*sp.power/this.vred(this.gear)*tq(re)*(this.shiftT>0?0:1);
       if(v>.8)eb=m*1.15*Math.min(r,1.15)*Math.pow(this.vred(n-1)/this.vred(this.gear),.4)*(1-Math.min(1,thr*7));
       let tr=Math.max(sp.idle,r*sp.red);if(this.gear===0&&v<this.vred(0)*.5)tr=Math.max(tr,sp.idle+(sp.red*.5-sp.idle)*thr);if(this.spin)tr=Math.min(sp.red*1.02,tr*1.25);this.rpm=lerp(this.rpm,Math.min(tr,sp.red*1.03),Math.min(1,dt*14))}
-    else{Fd=thr*Math.min(sp.power/Math.max(v,4),m*4.3);if(v>1)eb=m*.55*(1-Math.min(1,thr*7));const t=v<.5&&thr<.05?sp.idle:sp.idle+(sp.red-sp.idle)*clamp(.2+thr*.42+v*3.6/sp.top*.42,0,1);this.rpm=lerp(this.rpm,t,Math.min(1,dt*5))}
+    else{Fd=thr*(drive(sp,v)+m*G*Math.max(0,Math.sin(slope))*(K.ENG[sp.eng].up||0));if(v>1)eb=m*.55*(1-Math.min(1,thr*7));const t=v<.5&&thr<.05?sp.idle:sp.idle+(sp.red-sp.idle)*clamp(.2+thr*.42+v*3.6/sp.top*.42,0,1);this.rpm=lerp(this.rpm,t,Math.min(1,dt*5))}
     /* --- 輪胎縱向：ABS / 鎖死 / TCS / 空轉 --- */
     this.absOn=Math.max(0,this.absOn-dt);this.tcsOn=Math.max(0,this.tcsOn-dt);
     let xF=bf*1.22*m*G*sp.brake/9.6,xB=br*.5*m*G,latF,latR;const mv=v>2.2;
@@ -1494,10 +1502,15 @@ class Phys{
       if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
     else{this.lockF=mv&&(this.lockF?xF>roomF*.8:xF>roomF);this.lockR=mv&&(this.lockR?xB>roomR*.8:xB>roomR);xF=Math.min(xF,cb);xB=Math.min(xB,cr)}
     if(this.lockF){xF=Math.min(xF,cb*.72);latF=cf*.2}else latF=cf*left(xF/cb);
+    if(this.wh>.03)xF*=clamp(1-this.wh*12,0,1); // 前輪離地，前煞沒有作用
     let xR=Fd;this.spin=false;
     if(o.tcs){const l=Math.min(roomD*(sp.imu?.98:.95),m*(G*sp.wf/sp.hl*.86+G*Math.sin(slope)));if(xR>l){xR=l;if(v>1)this.tcsOn=.12}}else if(xR>roomD&&v>1){this.spin=true;xR=cr*.8}
     if(this.lockR){xB=Math.min(xB,cr*.72);latR=cr*.3}else{const c=xR>xB?Math.max(cr,mu*clamp(W*(1-sp.wf)+(xR+m*G*Math.sin(slope))*sp.hl,0,W*.98)):cr,x=Math.min(c,Math.abs(xR-xB-eb));latR=this.spin?cr*.35:c*left(x/c)}
     const amax=(latF+latR)/m*K_; // 煞車或補油後，剩下多少抓地力可以拿來過彎
+    /* --- 動力孤輪：推力（含上坡）超過門檻，前輪就離地；抬起後重心後移，用較小的油門就能維持。
+       收油、煞車、壓車都會放下；開 TCS 會壓低高度，永遠不會往後翻 --- */
+    {const th=sp.lift||G*sp.wf/sp.hl*.95,wl=this.wh,go=xR/m+G*Math.sin(slope)*.8,top=o.tcs?.33:.5,ok=v>1.2&&road&&!this.spin&&bf+br<.05?1-sm(.14,.42,Math.abs(this.lean)):0;
+      const tg=wl>0||go>th?top*clamp((go-th*.5)/(th*1.05),0,1)*ok:0,r=tg>wl?2.6:bf+br>.05?9:4.2;this.wh=Math.max(0,wl+clamp((tg-wl)*r,-1.6,.9)*dt);if(this.wh<.002&&tg<=0){if(wl>0&&this.whM>.07)this.land=Math.min(1,this.whM*2.4);this.wh=0;this.whM=0}else this.whM=Math.max(this.whM||0,this.wh)}
     /* --- 打滑累積 → 摔車 --- */
     const L=Math.abs(this.lean),lo=v>5?Math.max(0,Math.abs(want)-amax*1.12)/G:0;
     this.slipF=this.lockF?this.slipF+dt*(.15+L*1.5):Math.max(0,this.slipF-dt*3);
@@ -1515,7 +1528,7 @@ class Phys{
     if(st*this.lean>0){const q=Math.max((LIM-SOFT-L)/dt,SLOW);st=clamp(st,-q,q)}this.lean+=st*dt;
     this.alat=clamp(G*Math.tan(this.lean),-amax,amax);if(v>.3)this.h-=this.alat/Math.max(v,2.2)*dt;
     /* --- 縱向 --- */
-    const cd=sp.power/Math.pow(sp.top/3.6,3)*.9,brakes=xF+xB+eb+m*G*.014;let Fx=xR-cd*v*v-(v>.5||thr>.05?m*G*Math.sin(slope):0);
+    const cd=sp.cd||sp.power/Math.pow(sp.top/3.6,3)*.9,brakes=xF+xB+eb+m*G*.014;let Fx=xR-cd*v*v-(v>.5||thr>.05?m*G*Math.sin(slope):0);
     let acc=Fx/m-(road?0:v*.16)-Math.abs(this.alat)*.03*(v>4?1:0)-(this.lockF||this.lockR?0:this.slide*1.2),nv=v+acc*dt;nv=Math.max(0,nv-brakes/m*dt);
     this.ax=lerp(this.ax,(nv-v)/dt,Math.min(1,dt*20));this.v=nv;this.thr=thr;this.bf=bf;this.br=br;this.brk=Math.max(bf,br);
     this.x+=Math.sin(this.h)*nv*dt;this.z+=Math.cos(this.h)*nv*dt;this.locate();
@@ -1527,8 +1540,8 @@ class Phys{
       if(out>0){this.h=hr+dir*sg*.045;this.v*=1-clamp(out*.05+.03,0,.4);this.scrape=1;this.lean*=.4;this.event='hit'}else if(t){this.v*=1-.35*dt;this.scrape=Math.max(this.scrape,.4)}}
     if(this.s<4||this.s>T.len-4)this.v*=.9;
     const p=T.pos(this.s,this.d,0,_t);let gy=p.y;if(ad>4.7)gy-=(ad-4.7)*.3;this.y=lerp(this.y,gy,Math.min(1,dt*30));this.slope=lerp(this.slope,slope,Math.min(1,dt*10));
-    const wheelie=Nf<W*.05&&this.ax>4&&v>3;this.pitch=lerp(this.pitch,wheelie?-.2:clamp(-this.axL*.0095,-.08,.1),Math.min(1,dt*(wheelie?3:9)))}
-  stepCrash(dt){const c=this.crash;c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);c.w*=Math.exp(-dt*1.6);this.yaw+=c.w*Math.min(1,this.v*.25)*dt; // 倒地後邊滑邊轉
+    this.pitch=lerp(this.pitch,clamp(-this.axL*.0095,-.08,.1)*(1-Math.min(1,this.wh*5)),Math.min(1,dt*9))}
+  stepCrash(dt){const c=this.crash;this.wh=lerp(this.wh,0,Math.min(1,dt*8));c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);c.w*=Math.exp(-dt*1.6);this.yaw+=c.w*Math.min(1,this.v*.25)*dt; // 倒地後邊滑邊轉
     this.x+=Math.sin(c.h)*this.v*dt;this.z+=Math.cos(c.h)*this.v*dt;this.locate();const lim=4.4;
     if(Math.abs(this.d)>lim){T.pos(this.s,lim*Math.sign(this.d),0,_t);this.x=_t.x;this.z=_t.z;this.d=lim*Math.sign(this.d);this.v*=.93}
     this.lean=lerp(this.lean,c.side*1.42,Math.min(1,dt*7));this.pitch=lerp(this.pitch,0,Math.min(1,dt*5));this.thr=this.bf=this.br=this.brk=0;this.rpm=lerp(this.rpm,this.sp.idle,Math.min(1,dt*3));this.y=T.pos(this.s,this.d,0,_t).y+.06}
@@ -1570,9 +1583,9 @@ X.body=(b,key)=>{const nodes=b.rig?[...b.rig.nodes,b.head]:[b.rider,b.up],hn=nod
       m4.multiplyMatrices(t<0?inv:ri,q.matrixWorld);scan(q,m4,(x,y,z)=>{if(t<0){if(Math.abs(x)>.2&&y>b.J.hand.y+.06)return;put(bk,x,y,z)}else put(rd[t],x,y,z)})});
     const L=[],id=[];rd.forEach((g,i)=>{const n=nodes[i];n.updateMatrix();m4.copy(n.matrix).invert();const f=flat(g);for(let j=0;j<f.length;j+=3){v.set(f[j],f[j+1],f[j+2]).applyMatrix4(m4);L.push(v.x,v.y,v.z);id.push(i)}});
     S=memo[key]={bike:new Float32Array(flat(bk)),loc:new Float32Array(L),id:Uint8Array.from(id)}}
-  const s={bike:S.bike,rd:new Float32Array(S.loc.length)};s.update=()=>{for(const n of nodes)n.updateMatrix();const L=S.loc,o=s.rd;for(let i=0,j=0;i<S.id.length;i++,j+=3){const e=nodes[S.id[i]].matrix.elements,x=L[j],y=L[j+1],z=L[j+2];o[j]=e[0]*x+e[4]*y+e[8]*z+e[12];o[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];o[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}return s};return s.update()};
+  const s={wr:b.wr,rz:b.rz,bike:S.bike,rd:new Float32Array(S.loc.length)};s.update=()=>{for(const n of nodes)n.updateMatrix();const L=S.loc,o=s.rd;for(let i=0,j=0;i<S.id.length;i++,j+=3){const e=nodes[S.id[i]].matrix.elements,x=L[j],y=L[j+1],z=L[j+2];o[j]=e[0]*x+e[4]*y+e[8]*z+e[12];o[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];o[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}return s};return s.update()};
 /* 逐點走過玩家外形，座標為「壓車之後、還沒轉車頭」：x 左、y 離地、z 前；f 回傳 true 就停 */
-X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l),s=Math.sin(l),run=A=>{for(let i=0;i<A.length;i+=3)if(f(A[i]*c-A[i+1]*s,A[i]*s+A[i+1]*c,A[i+2]))return true;return false};
+X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l),s=Math.sin(l),w=p.wh>.02?p.wh:0,wc=Math.cos(w),ws=Math.sin(w),run=A=>{for(let i=0;i<A.length;i+=3){let y=A[i+1],z=A[i+2];if(w){const a=y-S.wr,b=z-S.rz;y=S.wr+a*wc+b*ws;z=S.rz+b*wc-a*ws}if(f(A[i]*c-y*s,A[i]*s+y*c,z))return true}return false};
   return run(S.bike)||!p.crash&&run(S.rd)}; // 摔車後騎士已經飛出去，只剩車
 /* 護欄、擋土牆的內側面在高度 y 處離中線多遠；沒擋到就回傳很大的數 */
 const face=(t,h,y)=>t===1?(y<=h?5.05+.16*h*Math.max(0,y+.5)/(h+.5):99):t===2?(y<=.78?4.92:99):t===3?(y<=.46?4.62:y<=1.18?4.68:99):99;
@@ -1702,7 +1715,7 @@ const X=window.Garage={},$=id=>document.getElementById(id);let g,H,bike,tab='car
 X.BIKES={scooter:0,street:12000,sport:40000};
 const MULT={scooter:1,street:1.6,sport:2.5},LV=[2000,4500,8000]; // 改裝各級價格 × 車款倍率
 X.UP={
- engine:{name:'引擎',d:'馬力和極速',f:(s,l)=>{s.power*=1+.05*l;s.top*=1+.02*l}},
+ engine:{name:'引擎',d:'馬力和極速',f:(s,l)=>{if(s.eng!==undefined){s.eng=l;s.top=Bike.ENG[l].top;return}s.power*=1+.05*l;s.top*=1+.02*l}},
  brake:{name:'煞車',d:'煞停距離更短',f:(s,l)=>{s.absk=Math.min(.98,(s.absk||.88)+.03*l);s.brake*=1+.04*l}},
  tire:{name:'輪胎',d:'煞車更短，邊煞邊彎更穩',f:(s,l)=>{s.mu*=1+.02*l}},
  light:{name:'輕量化',d:'車重更輕，左右換邊更快',f:(s,l)=>{s.mass*=1-.025*l;s.agile*=1+.05*l}}};
@@ -1758,13 +1771,13 @@ function draw(){const w=H.get('wallet',0),S=Bike.SPECS[bike],own=X.owned(bike),d
   <div class="bikes">${Object.entries(Bike.SPECS).map(([k,b])=>`<button data-gb="${k}" aria-pressed="${k===bike}"><i class="plate" style="background:${b.plate[1]};color:${b.plate[2]};border-color:${b.plate[2]}">${X.plate(k)}</i><b>${b.name}</b><span>${X.owned(k)?(X.modded(k)?'改裝':'原廠'):cash(X.BIKES[k])}</span></button>`).join('')}</div>
   <div class="tabs">${[['car','車輛'],['up','改裝'],['look','外觀']].map(t=>`<button data-gt="${t[0]}" aria-pressed="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div class="gbody">`;
   const now=X.spec(bike);
-  if(tab==='car'){h+=`<p>${S.name}，${S.cc}。${S.desc}。</p><dl class="gs"><div><dt>馬力</dt><dd>${ps(now).toFixed(0)} 匹</dd></div><div><dt>極速</dt><dd>${Math.round(now.top)} km/h</dd></div><div><dt>抓地力</dt><dd>${now.mu.toFixed(2)} g</dd></div><div><dt>人車總重</dt><dd>${Math.round(now.mass)} kg</dd></div></dl>`;
+  if(tab==='car'){h+=`<p>${S.name}，${S.cc}。${S.desc}。</p><dl class="gs">${now.eng===undefined?`<div><dt>馬力</dt><dd>${ps(now).toFixed(0)} 匹</dd></div>`:`<div><dt>0–80</dt><dd>${Bike.ENG[now.eng].t80.toFixed(1)} 秒</dd></div><div><dt>0–100</dt><dd>${Bike.ENG[now.eng].t100.toFixed(1)} 秒</dd></div>`}<div><dt>極速</dt><dd>${Math.round(now.top)} km/h</dd></div><div><dt>抓地力</dt><dd>${now.mu.toFixed(2)} g</dd></div><div><dt>人車總重</dt><dd>${Math.round(now.mass)} kg</dd></div></dl>`;
     h+=own?`<p class="note">已擁有。過彎、守線、完賽和獎牌都會賺錢。</p>`:`<button class="pri" data-buybike="${bike}" ${dis(X.BIKES[bike])}>買這台 ${cash(X.BIKES[bike])}</button><p class="note">${w<X.BIKES[bike]?`還差 ${cash(X.BIKES[bike]-w)}。`:''}買之前可以試騎，獎金減半、不留紀錄。</p>`}
   else if(tab==='up'){if(!own)h+=`<p>先買下${S.name}才能改裝。</p>`;else{const L=g.up[bike]||{},cur=specOf(bike,L);
     if(/[1-9]/.test(X.levels(bike)))h+=`<div class="srow"><div><b>使用改裝</b><small>關掉就以原廠車出賽，紀錄各自分開</small></div><div class="seg"><button data-mod="1" aria-pressed="${g.mod[bike]!==false}">改裝</button><button data-mod="0" aria-pressed="${g.mod[bike]===false}">原廠</button></div></div>`;
     h+=Object.entries(X.UP).map(([k,u])=>{const l=lv(bike,k),p=X.price(bike,k),nx=l<3?specOf(bike,{...L,[k]:l+1}):null,a=(x,y,un,dg=0)=>nx?`${x.toFixed(dg)} → ${y.toFixed(dg)} ${un}`:`${x.toFixed(dg)} ${un}`,n=nx||cur;
-      const t=k==='engine'?a(ps(cur),ps(n),'匹',ps(cur)<30?1:0)+'，'+a(cur.top,n.top,'km/h'):k==='tire'?a(cur.mu,n.mu,'g',2):k==='light'?a(cur.mass,n.mass,'kg'):`ABS 效率 `+a((cur.absk||.88)*100,(n.absk||.88)*100,'%');
-      return`<div class="urow"><div><b>${u.name}</b><span class="lv" aria-label="第 ${l} 級，共 3 級">${[1,2,3].map(i=>`<i class="${i<=l?'f':''}"></i>`).join('')}</span><small>${u.d}：${t}</small></div>${p===null?'<em>已滿級</em>':`<button data-up="${k}" ${dis(p)}>${cash(p)}</button>`}</div>`}).join('')}}
+      const E=Bike.ENG,t=k==='engine'&&cur.eng!==undefined?'0–80 '+a(E[cur.eng].t80,E[n.eng].t80,'秒',1)+'，0–100 '+a(E[cur.eng].t100,E[n.eng].t100,'秒',1)+'，極速 '+a(cur.top,n.top,'km/h')+(n.eng>1?'。爬坡更有力，大油門會孤輪':''):k==='engine'?a(ps(cur),ps(n),'匹',ps(cur)<30?1:0)+'，'+a(cur.top,n.top,'km/h'):k==='tire'?a(cur.mu,n.mu,'g',2):k==='light'?a(cur.mass,n.mass,'kg'):`ABS 效率 `+a((cur.absk||.88)*100,(n.absk||.88)*100,'%');
+      return`<div class="urow"><div><b>${u.name}</b><span class="lv" aria-label="第 ${l} 級，共 3 級">${[1,2,3].map(i=>`<i class="${i<=l?'f':''}"></i>`).join('')}</span><small>${k==='engine'&&cur.eng!==undefined?'加速和極速':u.d}：${t}</small></div>${p===null?'<em>已滿級</em>':`<button data-up="${k}" ${dis(p)}>${cash(p)}</button>`}</div>`}).join('')}}
   else{const sw=(t,cur)=>LISTS[t].map(r=>{const o=has(t,r[0]),sel=(pre[t]||cur)===r[0],c=r[2]||(t==='paint'?S.body:t==='jacket'?'#8d8f98':{scooter:'#f2f2ef',street:'#e0762a',sport:'#f2f2ef'}[bike]);return`<button class="sw" data-item="${t}.${r[0]}" aria-pressed="${sel}"><i style="background:${c}"></i><span>${r[1]}</span><small>${o?(cur===r[0]?'使用中':'已擁有'):cash(r[5])}</small></button>`}).join('');
     const bar=t=>{if(!pre[t])return'';const r=LISTS[t].find(x=>x[0]===pre[t]);return`<div class="gbar"><span>試看「${r[1]}」</span><button data-cancel="${t}">取消</button><button class="pri" data-buyitem="${t}.${r[0]}" ${dis(r[5])}>${w<r[5]?'還差 '+cash(r[5]-w):'買 '+cash(r[5])}</button></div>`};
     h+=(own?`<h3>車身塗裝</h3><div class="sws">${sw('paint',g.paint[bike]||'stock')}</div>${bar('paint')}`:`<p>先買下${S.name}才能換塗裝和車牌。</p>`)+`<h3>外套</h3><div class="sws">${sw('jacket',g.jacket)}</div>${bar('jacket')}${(pre.jacket||g.jacket)==='stock'?'':`<div class="gbar"><input id="gText" maxlength="12" value="${esc(g.jtext)}" placeholder="不印字" aria-label="外套字樣，最多 12 個字" autocomplete="off" spellcheck="false"><button class="pri" data-jtext>印上字樣</button></div><p class="note">印在背後和胸前，最多 12 個字，中英文都可以，隨時能改。${World.photo?'':'「順暢」畫質看不到外套和字樣。'}</p>`}<h3>安全帽</h3><div class="seg gs2">${X.SHELL.map(q=>`<button data-shell="${q[0]}" aria-pressed="${(g.shell||(bike==='sport'?'aero':'round'))===q[0]}">${q[1]}</button>`).join('')}</div><div class="sws">${sw('helm',g.helm)}</div>${bar('helm')}`+(own?`<h3>自選車牌</h3><div class="gbar"><input id="gPlate" maxlength="8" value="${pre.plate||X.plate(bike)}" aria-label="車牌號碼" autocomplete="off" spellcheck="false"><button class="pri" data-plate ${dis(PLATE)}>換牌 ${cash(PLATE)}</button></div>`:'')}
@@ -2002,7 +2015,8 @@ X.halt=(c,p,hard)=>{c.stop=Math.max(c.stop,hard?c.dir===p.dir?7:99:3)};
 /* 騎士飛過車子上方時，腳下車頂的高度 */
 X.top=o=>{for(const c of X.list)if(c.W>1&&Math.abs(c.s-o.s)<c.L/2+.25&&Math.abs(c.d-o.d)<c.W/2+.25)return Math.abs(c.s-o.s)<c.L*.3?1.45:1;return 0};
 /* 扶車位置：往後退到車道上前後都沒車的地方 */
-X.clearS=(s,dir)=>{const d=1.85*dir;for(let n=0;n<12;n++){const c=X.list.find(c=>Math.abs(c.d-d)<c.W/2+.6&&(c.s-s)*dir>-(c.L/2+1.5)&&(c.s-s)*dir<c.L/2+4);if(!c)break;s=c.s-dir*(c.L/2+4.2)}return clamp(s,8,T.len-8)};
+/* 玩家站起來的位置：離前車一段距離；停在前面的同向車馬上開走，才不會一加油又撞上 */
+X.clearS=(s,dir)=>{const d=1.85*dir;for(const c of X.list)if(c.dir===dir&&c.stop&&!c.down&&Math.abs(c.s-s)<20)c.stop=Math.min(c.stop,.6);for(let n=0;n<12;n++){const c=X.list.find(c=>Math.abs(c.d-d)<c.W/2+.6&&(c.s-s)*dir>-(c.L/2+1.5)&&(c.s-s)*dir<c.L/2+8);if(!c)break;s=c.s-dir*(c.L/2+9)}return clamp(s,8,T.len-8)};
 })();
 </script>
 <script>/* 遊戲主流程 */
@@ -2028,7 +2042,7 @@ Garage.load({get:store.get,set:store.set,
 if(Garage.isNew&&!Garage.owned(S.bike)){S.bike='scooter'} // 第一次有車庫：從已擁有的白牌開始
 const course=()=>COURSES.find(c=>c.id===S.course)||COURSES[0];
 let view=null; // 物理狀態在兩個固定步之間的內插，畫面與鏡頭都用它
-const IK=['x','y','z','h','lean','slope','pitch','yaw'];let prev=null,prevT=0;
+const IK=['x','y','z','h','lean','slope','pitch','yaw','wh'];let prev=null,prevT=0;
 function snap(){prev=prev||{};for(const k of IK)prev[k]=phys[k];prevT=phys.nT}
 function interp(a){if(!view||Object.getPrototypeOf(view)!==phys)view=Object.create(phys);if(!prev||prevT!==phys.nT)snap();for(const k of IK)view[k]=lerp(prev[k],phys[k],a);G.view=view}
 /* ---------- 輸入 ---------- */
@@ -2120,7 +2134,7 @@ function frame(dt){
 function curveAhead(p){const o=curveAhead.o||(curveAhead.o={});let k=0;for(const t of[.35,.7,1.05])k-=T.at(clamp(p.s+p.dir*p.v*t,0,T.len),o).k*p.dir/3;return Math.atan(p.v*p.v*k/9.81)}
 function render(dt){const p=view;potholes(p,dt);
   const bump=p.v>1?(Math.random()-.5)*Math.min(.008,p.v*.0003)*(p.off?7:1)+(p.absOn>0?(Math.random()-.5)*.012:0)-jolt*.05*Math.cos(jT*34):0;
-  Bike.pose(bike,{x:p.x,y:p.y,z:p.z,h:p.h,yaw:p.yaw,lean:p.lean,slope:p.slope,pitch:p.pitch,v:p.lockF&&p.lockR?0:p.v,steerVis:p.steer*(p.v<6?1.6:.5),brk:p.brk,bump,lit:lightOn(),pre:curveAhead(p)},dt);if(!p.crash)bike.shape.update();
+  Bike.pose(bike,{x:p.x,y:p.y,z:p.z,h:p.h,yaw:p.yaw,lean:p.lean,slope:p.slope,pitch:p.pitch,wh:p.wh,v:p.lockF&&p.lockR?0:p.v,steerVis:p.steer*(p.v<6?1.6:.5),brk:p.brk,bump,lit:lightOn(),pre:curveAhead(p)},dt);if(!p.crash)bike.shape.update();
   const on=lightOn(),ng=!!World.time.night,fpv=camMode===2&&playing()&&!p.crash;bike.lampM.color.set(on?'#fffbe8':ng?'#17181b':'#a3a29c');camera(dt);
   beamT=Math.max(0,beamT-dt);const lit=beamT>.38||beamT>0&&beamT<.24;beam.visible=lit||on&&!fpv;if(lit){beam.scale.setScalar(1.5);beam.position.set(p.x+Math.sin(p.h)*1.15,p.y+.9,p.z+Math.cos(p.h)*1.15)}else if(on){beam.scale.setScalar(ng?.95:.6);bike.root.updateMatrixWorld(true);bike.body.localToWorld(beam.position.copy(bike.lampAt))}$('beam').classList.toggle('on',lit);$('beam').classList.toggle('lo',on&&!lit);
   dashT+=dt;if(dashT>.12){dashT=0;if(S.bike==='scooter')Bike.dash(Math.round(p.v*3.6),p.rpm/p.sp.red)}
@@ -2128,7 +2142,7 @@ function render(dt){const p=view;potholes(p,dt);
   World.update(cam,v3.set(p.x+Math.sin(p.h)*26,p.y,p.z+Math.cos(p.h)*26),dt);R.render(scene,cam);fpN++;World.Mirror.update({R,scene,cam,p,bike,fp:camMode===2&&playing()&&!p.crash},dt)}
 const v3=new THREE.Vector3();
 /* 壓過坑洞：車身一沉、鏡頭一震、一聲悶響；只有感覺，不影響抓地力和秒數 */
-let hs=0,jolt=0,jT=0,dashT=0;function potholes(p,dt){jolt*=Math.exp(-dt*9);jT+=dt;const a=Math.min(hs,p.s),b=Math.max(hs,p.s);hs=p.s;if(b-a>6||b-a<1e-4||p.crash||p.v<3)return;const H=T.holes;let l=0,r=H.length;while(l<r){const m=l+r>>1;H[m].s<a?l=m+1:r=m}for(;l<H.length&&H[l].s<b;l++){const h=H[l];if(Math.abs(h.d-p.d)>h.r+.08)continue;const f=h.b*Math.min(1,p.v/16);if(f>jolt*.6){jolt=Math.max(jolt,f);jT=0;if(playing()){shake=Math.max(shake,f*.38);Sound.thud(f)}}}}
+let hs=0,jolt=0,jT=0,dashT=0;function potholes(p,dt){jolt*=Math.exp(-dt*9);jT+=dt;if(phys.land){const f=phys.land;phys.land=0;if(!p.crash){jolt=Math.max(jolt,f*.8);jT=0;if(playing()){shake=Math.max(shake,f*.35);Sound.thud(f*.8)}}}const a=Math.min(hs,p.s),b=Math.max(hs,p.s);hs=p.s;if(b-a>6||b-a<1e-4||p.crash||p.v<3)return;const H=T.holes;let l=0,r=H.length;while(l<r){const m=l+r>>1;H[m].s<a?l=m+1:r=m}for(;l<H.length&&H[l].s<b;l++){const h=H[l];if(Math.abs(h.d-p.d)>h.r+.08)continue;const f=h.b*Math.min(1,p.v/16);if(f>jolt*.6){jolt=Math.max(jolt,f);jT=0;if(playing()){shake=Math.max(shake,f*.38);Sound.thud(f)}}}}
 G.frame=frame;
 /* ---------- 規則 / 獎金（只賺不扣） ---------- */
 const TRIAL=.5; // 試騎（還沒買的車）獎金折半
@@ -2148,13 +2162,14 @@ function lineRule(dt){const p=phys,r=run,L=r.line,off=p.d*p.dir;
   if(L.pass)return;
   if(!L.count){L.count=true;r.cross++;Sound.bad()}
   r.crossT+=dt;r.cleanS=p.s;if(r.cur)r.cur.x=1}
-function rules(dt){const p=phys,r=run;r.t+=dt;
+let safeT=0; // 重新出發後的保護時間：追撞同向的車只算輕碰，免得一加油又摔
+function rules(dt){const p=phys,r=run;r.t+=dt;safeT=Math.max(0,safeT-dt);
   if(p.event==='crash'){p.event=null;crash(p.why||'摔車',/撞上|衝出/.test(p.why));return}
   if(p.crash){const h=Traffic.check(p);if(h&&!(h.rel>4&&Traffic.knock(h.c,p))){const c=h.c,end=Math.abs(h.at.z)>c.L/2-.55;Traffic.halt(c,p,true);if(end)p.v=0;else{p.v*=.98;p.crash.h=T.at(p.s,{}).h+(Math.cos(p.crash.h-T.at(p.s,{}).h)<0?Math.PI:0)}T.pos(p.s+(end?Math.sign(h.at.z)*c.dir*.08:0),p.d+(end?0:Math.sign(p.d-c.d||1)*.04),0,v3);p.x=v3.x;p.z=v3.z;p.locate()} // 倒地的車被車身擋住：撞車頭車尾就停下，擦側面就順著滑，不會穿過去
-    if(p.crash.t>2.6){dropDummy();p.reset(Traffic.clearS(p.s,p.dir));p.v=3;Input.zero();camH=p.h}return}
+    if(p.crash.t>2.6){dropDummy();p.reset(Traffic.clearS(p.s,p.dir));p.v=3;safeT=4;Input.zero();camH=p.h}return}
   if(p.event==='hit'){shake=.5;Sound.bad();r.combo=0;if(r.cur)r.cur.hit=1}
-  const q=Traffic.check(p);if(q){const c=q.c;if(q.rel>6.5){Traffic.halt(c,p,true);p.fall(p.d<c.d?-p.dir:p.dir);crash(c.k==='cyclist'?'撞上腳踏車':c.k==='moped'?'撞上機車':'與來車碰撞',true);if(!Traffic.knock(c,p))c.v*=.5;return} // 機車、腳踏車會一起倒，騎士也飛出去
-    if(q.first){Traffic.halt(c,p,false);Sound.bad();shake=.4}r.combo=0; // 輕碰：對方停下，玩家被往旁邊推開，仍可慢慢繞過去
+  const q=Traffic.check(p);if(q){const c=q.c,safe=safeT>0&&c.dir===p.dir;if(q.rel>6.5&&!safe){Traffic.halt(c,p,true);p.fall(p.d<c.d?-p.dir:p.dir);crash(c.k==='cyclist'?'撞上腳踏車':c.k==='moped'?'撞上機車':'與來車碰撞',true);if(!Traffic.knock(c,p))c.v*=.5;return} // 機車、腳踏車會一起倒，騎士也飛出去
+    if(q.first){if(!safe)Traffic.halt(c,p,false);Sound.bad();shake=.4}r.combo=0; // 輕碰：對方停下，玩家被往旁邊推開，仍可慢慢繞過去
     const w=p.d>c.d&&p.d<4.2||p.d<-4.2?1:-1;p.v=Math.max(Math.min(p.v,c.v*.8),Math.min(p.v,2));T.pos(p.s,p.d+w*2.2*dt,0,v3);p.x=v3.x;p.z=v3.z;p.d+=w*2.2*dt}
   r.maxV=Math.max(r.maxV,p.v*3.6);r.maxL=Math.max(r.maxL,Math.abs(p.lean)*57.3);
   r.recT-=dt;if(r.recT<=0){r.recT=.25;r.rec.push([Math.round(p.x*20),Math.round(p.y*20),Math.round(p.z*20),Math.round(p.h*200),Math.round(p.lean*100)])}
@@ -2187,7 +2202,7 @@ function camera(dt){const p=view,v=p.v;shake=Math.max(0,shake-dt*1.8);let tf=60+
   if(Garage.isOpen()){menuT+=dt;const h=menuT*.45,wide=innerWidth>innerHeight,L=wide?3.5:5.6;camP.set(p.x+Math.sin(h)*L,p.y+1.25,p.z+Math.cos(h)*L);limit(camP,.9);cam.position.copy(camP);cam.up.set(0,1,0);const rx=Math.cos(h),rz=-Math.sin(h),k=wide?-(innerWidth<760?1.05:.85):0;cam.lookAt(p.x+rx*k,p.y+(wide?.72:-.75),p.z+rz*k);tf=fov=wide?46:52}
   else if(G.state==='menu'){menuT+=dt;const a=menuT*.1,side=Math.sin(a)*2.2,L=6.2;const h=p.h+Math.PI-.55+Math.sin(a*.7)*.35;v1.set(p.x+Math.sin(h)*L,p.y+1.7+Math.cos(a)*.5,p.z+Math.cos(h)*L);limit(v1,.8);camP.lerp(v1,1-Math.exp(-dt*3));if(camP.distanceTo(v1)>30)camP.copy(v1);cam.position.copy(camP);
     const w=innerWidth>900?2.1:0,r=cam.position.clone().sub(v2.set(p.x,p.y,p.z)).setY(0).normalize();cam.up.set(0,1,0);cam.lookAt(p.x+r.z*-w,p.y+(innerWidth>900?1.1:-.5),p.z+r.x*w);tf=52}
-  else if(camMode===2&&!p.crash){bike.root.updateMatrixWorld(true);v1.copy(bike.fpAt);if(bike.rig)v1.x+=bike.rig.p('Head').x*.5;bike.body.localToWorld(v1);cam.position.copy(v1);const h=p.h-p.lean*.16;v2.set(Math.sin(h)*20,Math.tan(p.slope)*20-(bike.type==='scooter'?6.2:3.6),Math.cos(h)*20).add(v1);cam.up.set(0,1,0);cam.lookAt(v2);roll=p.lean*.62;tf+=10;camH=p.h;camP.copy(v1)}
+  else if(camMode===2&&!p.crash){bike.root.updateMatrixWorld(true);v1.copy(bike.fpAt);if(bike.rig)v1.x+=bike.rig.p('Head').x*.5;bike.body.localToWorld(v1);cam.position.copy(v1);const h=p.h-p.lean*.16;v2.set(Math.sin(h)*20,Math.tan(p.slope)*20-(bike.type==='scooter'?6.2:3.6)+Math.tan(p.wh||0)*9,Math.cos(h)*20).add(v1);cam.up.set(0,1,0);cam.lookAt(v2);roll=p.lean*.62;tf+=10;camH=p.h;camP.copy(v1)}
   else{let e=p.h-camH;e=Math.atan2(Math.sin(e),Math.cos(e));if(p.crash){e=T.at(p.s,po2).h+(p.dir<0?Math.PI:0)-camH;e=Math.atan2(Math.sin(e),Math.cos(e))}camH+=e*(1-Math.exp(-dt*(p.crash?3:4.6+v*.05)));const L=(p.crash?1.4:0)+(camMode?2.9:4.3)+clamp(v,0,50)*.022-clamp(p.ax,-9,6)*.045,H=camMode?1.25:1.85;
     v1.set(p.x-Math.sin(camH)*L,p.y+H-Math.sin(p.slope)*L*.8,p.z-Math.cos(camH)*L);limit(v1,.75);camP.lerp(v1,1-Math.exp(-dt*(camMode?26:22)));if(camP.distanceTo(v1)>14)camP.copy(v1);cam.position.copy(camP);
     const ah=camH-p.lean*.1;v2.set(p.x+Math.sin(ah)*7,p.y+1.05+Math.sin(p.slope)*7,p.z+Math.cos(ah)*7);if(p.crash){v2.set(p.x,p.y+.5,p.z);if(dummy){v2.x=lerp(p.x,dummy.x,.55);v2.y=lerp(p.y+.4,dummy.y,.55);v2.z=lerp(p.z,dummy.z,.55)}}cam.up.set(0,1,0);cam.lookAt(v2);roll=p.crash?0:p.lean*.26}

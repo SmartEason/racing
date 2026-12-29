@@ -68,7 +68,7 @@ K.riderPose=(k,o={})=>{const B=POSE[k],H=B.hang,hu=o.hu||0,hl=o.hl||0,au=Math.ab
   const kn=[0,1].map(i=>{const t=i===ins?sm(Math.min(1,al*1.05))*H.open:0,u=i!==ins?al:0;return[lerp(B.knee[0],1.5,t*.72)-u*.16,lerp(B.knee[1],.12,Math.min(1,t*.8)),B.knee[2]*(1-.28*t)]});
   const ft=[0,1].map(i=>{const x=i?-1:1,f=i&&B.footR||B.foot,t=i===ins?al:0;return[x*(f[0]+t*H.slide),f[1],f[2]]});
   const hd=[1,-1].map(x=>{const g=V(x*B.grip[0],B.grip[1],B.grip[2]);if(c)g.sub(c).applyAxisAngle(V(0,1,0),st).add(c);return g.add(V(-x*.008,.04,-.085).applyAxisAngle(V(0,1,0),st))});
-  return{hip:[-hl*H.hip,B.hip[1]-al*H.drop,B.hip[2]-Math.max(0,tk)*.12],pel:[B.pel+tk*.45,hl*H.lean*.45,-hl*.1],chest:[B.chest+tk+au*H.chest,hu*H.lean,-hu*H.turn],head:[B.head+tk*.25,hu*H.lean*.35-lean*.42,-hu*(H.turn+.24)],
+  return{hip:[-hl*H.hip,B.hip[1]-al*H.drop,B.hip[2]-Math.max(0,tk)*.12],pel:[B.pel+tk*.45,hl*H.lean*.45,-hl*.1],chest:[B.chest+tk+au*H.chest+(o.wh||0)*.35,hu*H.lean,-hu*H.turn],head:[B.head+tk*.25+(o.wh||0)*.75,hu*H.lean*.35-lean*.42,-hu*(H.turn+.24)],
     pro:B.pro,shrug:B.shrug,hand:hd,st,elbow:B.elbow,foot:ft,knee:kn,toe:[0,1].map(i=>[B.toe[0],B.toe[1]+(i===ins?al*.42:0),B.toe[2]])}};
 /* ---------- 網格 ---------- */
 /* jk 外套染色；part：'body'／'arms'／'all'；沒給姿勢就是綁定姿勢（交給骨架） */
@@ -87,7 +87,7 @@ K.hangOf=(lean,pre,v)=>{const g=clamp((v-4)/5,0,1);return clamp((Math.sign(lean)
 K.poseRider=(b,st,dt)=>{const R=b.ride||(b.ride={hu:0,hl:0,tk:0,bk:0,wind:0,ph:0}),t=st.hang??K.hangOf(st.lean,st.pre,st.v);R.hu=near(R.hu,t,6.5,dt);R.hl=near(R.hl,t,4.2,dt); // 頭和肩膀先進彎，臀部隨後
   R.tk=near(R.tk,clamp((st.v-9)/22,0,1),2,dt);R.bk=near(R.bk,st.brk||0,5,dt);
   if(!b.rig){const h=b.type==='sport'?.42:.32;b.up.rotation.z=R.hu*h;b.up.position.x=b.J.hip.x-R.hl*(b.type==='sport'?.13:.08);b.head.rotation.z=-st.lean*.5;b.head.rotation.y=-R.hu*.4;b.up.rotation.x=(b.type==='scooter'?0:R.tk*.16)-R.bk*.1;return}
-  b.rig.solve(K.riderPose(b.type,{hu:R.hu,hl:R.hl,lean:st.lean,tk:R.tk,bk:R.bk,st:b.steer.rotation.y,c:b.steer.position})).push();K.headAt(b.rig,b.head);
+  b.rig.solve(K.riderPose(b.type,{hu:R.hu,hl:R.hl,lean:st.lean,tk:R.tk,bk:R.bk,wh:st.wh,st:b.steer.rotation.y,c:b.steer.position})).push();K.headAt(b.rig,b.head);
   const w=clamp((st.v-3)/24,0,1);R.wind=near(R.wind,w,3,dt);R.ph=(R.ph+dt*(7+34*R.wind))%(PI*200);if(b.cloth)b.cloth.value.set(R.wind,R.ph,b.loose,0)};
 /* ---------- 摔車時的騎士 ---------- */
 const FREE={air1:{L:[[.8,.45,.35],[.55,.75,.35],[.28,-.7,.6],[.12,-.9,-.45]],R:[[-.75,-.1,-.6],[-.75,.15,.35],[-.25,-.95,-.2],[-.1,-.8,-.65]]},air2:{L:[[.75,-.15,-.55],[.7,.25,.3],[.25,-.95,-.25],[.1,-.75,-.7]],R:[[-.8,.5,.3],[-.5,.8,.4],[-.3,-.72,.55],[-.12,-.95,-.35]]},lie:{L:[[.86,-.3,.05],[.82,-.05,.25],[.2,-1,.03],[.16,-1,-.06]],R:[[-.7,.45,.05],[-.35,.8,.2],[-.24,-1,.08],[-.12,-.95,-.3]]}};
