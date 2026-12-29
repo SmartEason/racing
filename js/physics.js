@@ -7,6 +7,8 @@ const _t=new THREE.Vector3();
 const FALL={loose:{slip:Infinity,hit:1.5,rise:.087},std:{slip:.5,hit:1,rise:.087},strict:{slip:.28,hit:.75,rise:.122}};
 /* 傾角：壓到 lean−9° 之前很快，之後變慢；lean−5° 開始提醒，到 lean 就摔車 */
 const DEG=Math.PI/180,SOFT=9*DEG,WARN=5*DEG;
+/* 起身：每秒固定度數（線性），反打方向時較快；inp.up 是玩家設定的倍率 */
+const UP=60*DEG,REV=1.9;
 K.latMax=sp=>Math.min(Math.tan(sp.lean*DEG),sp.mu*sp.lat*.95); // 過彎極限（g）
 // 扭力曲線：轉速比 → 相對扭力（1 = 紅線處的最大馬力扭力）
 const TQ=[[0,.32],[.2,.55],[.4,.84],[.6,1.03],[.78,1.1],[.92,1.03],[1,.93],[1.04,0]];
@@ -16,7 +18,7 @@ const PW=2.6,left=x=>x>=1?0:Math.pow(1-Math.pow(Math.max(0,x),PW),1/PW);
 class Phys{
   constructor(type,s,dir,opt){this.sp=opt?.spec||K.SPECS[type];this.dir=dir;this.opt={assist:0,ab:false,gear:'auto',abs:true,tcs:true,fall:'std',...opt};this.reset(s)}
   reset(s){const p=T.at(s,{}),d=1.85*this.dir,q=T.pos(s,d,0,new THREE.Vector3());
-    this.v=0;this.lean=0;this.steer=0;this.h=p.h+(this.dir<0?Math.PI:0);this.x=q.x;this.y=q.y;this.z=q.z;this.s=s;this.d=d;this.i=p.i;this.slope=Math.atan(p.g*this.dir);
+    this.v=0;this.lean=0;this.flick=0;this.steer=0;this.h=p.h+(this.dir<0?Math.PI:0);this.x=q.x;this.y=q.y;this.z=q.z;this.s=s;this.d=d;this.i=p.i;this.slope=Math.atan(p.g*this.dir);
     this.pitch=0;this.yaw=0;this.hot=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
     this.slide=0;this.slipF=0;this.slipR=0;this.lockF=false;this.lockR=false;this.spin=false;this.absOn=0;this.tcsOn=0;this.shiftT=0;this.shiftC=0;this.deny=0;this.scrape=0;this.off=false;this.crash=null;this.event=null;this.why='';this.err=0;this.nT=(this.nT||0)+1}
   vred(g){const G_=this.sp.gears;return this.sp.top/3.6*1.02*G_[G_.length-1]/G_[g]} // 該檔紅線時速
@@ -75,6 +77,9 @@ class Phys{
     const yT=this.lockR||this.spin?-wSide*Math.min(.38,(L>.12?.1:.03)+this.slipR*.7)*(L>.12?1:Math.sin(this.slipR*26)):0;this.yaw=lerp(this.yaw,yT,Math.min(1,dt*7));
     /* --- 傾角與轉向 --- */
     const a=clamp(want,-amax,amax),LIM=sp.lean*DEG,cap=F.slip===Infinity?LIM-2*DEG:inp.push===false?LIM-WARN-DEG:9,tl=clamp(Math.atan(a/G),-cap,cap),lr=(3*sp.agile+1.3)/(1+v*.012);let st=clamp((tl-this.lean)*9,-lr,lr);
+    const uk=UP*(.8+.2*sp.agile)*(inp.up||1),rv=Math.min(lr,uk*REV),sl2=clamp((v-3)/5,0,1); // 快停下來時照舊，免得車頭亂轉
+    if(st*this.lean<0){const cross=tl*this.lean<0,u=lerp(lr,cross?rv:Math.min(lr,uk),sl2);st=clamp((tl-this.lean)*12,-u,u);if(cross)this.flick=.3}
+    else if(this.flick>0){this.flick-=dt;const u=lerp(lr,rv,sl2*clamp(this.flick/.3,0,1));st=clamp(st,-u,u)} // 換邊過了直立點，倒下去的速度慢慢接上
     if(st*this.lean>0){const q=Math.max((LIM-SOFT-L)/dt,F.rise);st=clamp(st,-q,q)}this.lean+=st*dt;
     const ln=Math.abs(this.lean);this.hot=F.slip===Infinity||v<3?0:clamp((ln-LIM+WARN)/WARN,0,1);
     if(this.hot>.99){this.why='傾角超過 '+sp.lean+'°';this.fall(wSide);this.event='crash';return}

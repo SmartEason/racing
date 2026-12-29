@@ -20,17 +20,19 @@ const A=I.a={thr:0,b:0,r:0,steer:0};let wait=0,dirHeld=0;
 I.zero=()=>{A.thr=A.b=A.r=A.steer=0;wait=0};
 const HALF_BRAKE=.28; // 按住半力鍵時的煞車力道（油門和傾車是一半）
 const rate=(n,k)=>k*Math.pow(6,(n-5)/5); // 敏感度 1–10，5 為標準
+const clampS=v=>Math.max(-.75,Math.min(.75,v)); // 維持傾角時從實際傾角附近開始起身
 const to=(v,t,up,dn,dt)=>{const r=Math.abs(t)>Math.abs(v)?up:dn;return v<t?Math.min(t,v+r*dt):Math.max(t,v-r*dt)};
 /* ride：騎法設定；sens：敏感度 */
 I.update=(dt,ride,sens)=>{const hf=on('half'),h=hf?.5:1,hb=hf?HALF_BRAKE:1;
   A.thr=to(A.thr,on('gas')?h:0,rate(sens.gas,2.8),7,dt);A.b=to(A.b,on('brake')?hb:0,rate(sens.brake,3),9,dt);A.r=to(A.r,ride.split&&on('rear')?hb:0,rate(sens.brake,3),9,dt);
   const d=(on('right')?1:0)-(on('left')?1:0),ks=rate(sens.steer,4);
+  const un=(sens.up??5)-5,up=Math.pow(un<0?1.7:2.5,un/5); // 起身速度倍率
   if(ride.hold){ // 維持傾角：放開不回正；反方向壓回直立時停一下，再按才往另一側倒
     if(d!==dirHeld){dirHeld=d;wait=0}
-    if(d){const t=d*h;if(A.steer*d<0){A.steer+=d*ks*1.7*dt;if(A.steer*d>=0){A.steer=0;wait=.16}}else if(wait>0)wait-=dt;else if(Math.abs(A.steer)<Math.abs(t)||on('half'))A.steer=to(A.steer,t,ks,ks,dt)}}
+    if(d){const t=d*h;if(A.steer*d<0){A.steer=clampS(A.steer)+d*1.5*up*dt;if(A.steer*d>=0){A.steer=0;wait=.16}}else if(wait>0)wait-=dt;else if(Math.abs(A.steer)<Math.abs(t)||on('half'))A.steer=to(A.steer,t,ks,ks,dt)}}
   else A.steer=A.steer*d<0?A.steer+d*ks*2.2*dt:to(A.steer,d*h,ks,ks*1.6,dt);
   let thr=A.thr,b=A.b,r=A.r,st=A.steer;
   const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
   if(gp){const x=gp.axes[0]||0;if(Math.abs(x)>.1)st=Math.sign(x)*Math.pow((Math.abs(x)-.1)/.9,1.4);thr=Math.max(thr,gp.buttons[7]?.value||0);b=Math.max(b,gp.buttons[6]?.value||0)}
-  const linked=!ride.split||I.touch.brake;return{thr,bf:b,br:linked?Math.max(r,b*.3):r,steer:st,push:d!==0||st!==A.steer}};
+  const linked=!ride.split||I.touch.brake;return{thr,bf:b,br:linked?Math.max(r,b*.3):r,steer:st,up,push:d*A.steer>0||st!==A.steer}};
 })();

@@ -35,7 +35,7 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車�
 | `js/textures.js`、`js/audio.js` | 程式產生的貼圖與音效（系統、介面、引擎、環境四組音量） |
 | `js/assets.js` | 實拍材質、植物、天空與騎士（自動產生）。「順暢」畫質不會載入 |
 | `tools/serve.py` | 開發用本機伺服器（不快取） |
-| `tools/simtest.js`、`devtest.js`、`npctest.js`、`bench.js`、`live.js`、`shots.js`、`mirrortest.js`、`look.js`、`refview.js`（`boot.js` 一次全部載入） | 在主控台載入的物理、操作、車流、效能、鏡面與音量測試，以及多角度外觀拼圖（`sheet`） |
+| `tools/simtest.js`、`uptest.js`、`devtest.js`、`npctest.js`、`bench.js`、`live.js`、`shots.js`、`mirrortest.js`、`look.js`、`refview.js`（`boot.js` 一次全部載入） | 在主控台載入的物理、操作、車流、效能、鏡面與音量測試，以及多角度外觀拼圖（`sheet`） |
 | `tools/make_materials.py`、`make_plants.py`、`make_sky.py`、`make_road.py`、`tools/bake/`、`build_assets.py` | 把下載的免費素材轉成 `js/assets.js` |
 | `tools/build_data.py` | 由 `data/` 重建 `js/data136.js` |
 
