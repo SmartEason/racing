@@ -64,8 +64,8 @@ irr+=directionalLights[0].color*(sl*sh);}
 {IncidentLight il;getSpotLightInfo(spotLights[0],-vViewPosition,il);if(il.visible)irr+=il.color*max(dot(normalize(vNormal)*fd,il.direction),0.);}
 #endif
 reflectedLight.directDiffuse=irr*RECIPROCAL_PI*diffuseColor.rgb;`;
-W.fog=function(m,o={}){const lam=!!m.isMeshLambertMaterial,key='f'+(o.wind||0)+(o.far||0)+(lam?'L':'')+(o.pho?'P'+(o.road||0):'')+(o.leaf?'T':'')+(o.back?'K':'')+(o.flip?'V'+o.flip:'')+(o.grain?'G'+o.grain+o.grainK:'');
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);if(o.pho)Object.assign(s.uniforms,o.pho);
+W.fog=function(m,o={}){const lam=!!m.isMeshLambertMaterial,key='f'+(o.wind||0)+(o.far||0)+(lam?'L':'')+(o.pho?'P'+(o.road||0):'')+(o.leaf?'T':'')+(o.back?'K':'')+(o.cloth?'C':'')+(o.flip?'V'+o.flip:'')+(o.grain?'G'+o.grain+o.grainK:'');
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);if(o.pho)Object.assign(s.uniforms,o.pho);if(o.cloth)s.uniforms.uCl=o.cloth;
     s.vertexShader=FOG+(lam?'varying vec2 vLit;':'')+(o.far?'varying vec2 vXZ;':'')+'uniform float uTime;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+(o.wind?`
 	      {float ph=0.;
 	      #ifdef USE_INSTANCING
@@ -79,6 +79,12 @@ W.fog=function(m,o={}){const lam=!!m.isMeshLambertMaterial,key='f'+(o.wind||0)+(
 	      wq=modelMatrix*wq;vFg=fogAt(wq.xyz);`+(o.far?'vXZ=wq.xz;':'')+(lam?'{vec3 ln=normalize(transformedNormal);vLit=vec2(dot(ln,(viewMatrix*vec4(uSun,0.)).xyz),dot(ln,(viewMatrix*vec4(0.,1.,0.,0.)).xyz));}':''));
     let f=s.fragmentShader;
     if(lam)f=f.replace('#include <normal_fragment_begin>','').replace('#include <normal_fragment_maps>','').replace('#include <lights_lambert_fragment>','').replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','').replace('#include <lights_fragment_begin>',o.pho?LITP(o.road):o.leaf?LIT.replace('float sl=vLit.x*fd;','float sl=vLit.x*fd;vec3 thru=vec3(1.);if(sl<0.){sl*=-.62;thru=vec3(.86,1.02,.42);}else sl=sl*.72+.28;').replace('directionalLights[0].color*(sl*sh)','directionalLights[0].color*thru*(sl*sh)'):LIT);
+    if(o.cloth){ // 外套隨風：往下風處跑的波浪（頂點）＋細皺褶（法線）。uCl＝風力、相位、鬆緊
+      const PH='float wl(vec3 p){return mix(1.45-p.y,-1.15*abs(p.x),smoothstep(.2,.3,abs(p.x)));}';
+      s.vertexShader='attribute float flap;varying vec3 vCp;varying float vFl;uniform vec4 uCl;'+PH+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      {float fw=flap*uCl.x*uCl.z,q=wl(position);vCp=position;vFl=fw;transformed+=objectNormal*fw*(.024+.019*sin(q*26.-uCl.y)+.011*sin(q*41.-uCl.y*1.63+position.x*19.)+.008*sin(position.x*31.+uCl.y*.71));}`);
+      f='varying vec3 vCp;varying float vFl;uniform vec4 uCl;'+PH+'float ch(vec3 p){float q=wl(p),w=.7*sin(p.x*23.+uCl.y*.37)+.5*sin(p.y*17.-uCl.y*.29);return sin(q*62.-uCl.y*1.3+w*1.7)*.0042+sin(q*97.-uCl.y*2.1+p.x*34.+w)*.0022;}\n'+f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if(vFl>.01){float h=ch(vCp)*vFl*clamp(3.-length(vViewPosition)*.25,0.,1.);vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),r1=cross(Y,normal),r2=cross(normal,X);float dt=dot(X,r1);vec3 gr=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(dt)*normal-gr);}`)}
     if(o.grain){ // 塑膠、皮革、鑄件的細微顆粒：用物件座標的雜訊擾動法線
       s.vertexShader='varying vec3 vOp;'+s.vertexShader.replace('#include <fog_vertex>','vOp=position;#include <fog_vertex>').replace('vec4 wq=','vOp=position;vec4 wq=');
       f=`varying vec3 vOp;float gh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}vec3 gn3(vec3 x){vec3 i=floor(x);return vec3(gh(i),gh(i+vec3(3.,7.,1.)),gh(i+vec3(9.,2.,5.)))-.5;}

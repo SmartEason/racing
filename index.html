@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>跑山 136</title>
 <meta name="claude:search" content="3D 機車跑山網頁遊戲，賽道取自台中太平到南投國姓的縣道 136 真實路線與地形。玩家選路線、機車與天色，用鍵盤、手把或觸控壓車過彎，計時、賺獎金並與自己的幽靈車比快。Motorcycle mountain road racing game, Taiwan Route 136.">
-<meta name="assets" content="js/assets.js?v=ab8b3c85">
-<link rel="stylesheet" href="style.css?v=0366a187">
+<meta name="assets" content="js/assets.js?v=4eb73b8a">
+<link rel="stylesheet" href="style.css?v=3f960279">
 </head>
 <body>
 <div id="view"></div>
@@ -37,7 +37,7 @@
   <div id="line" role="status"></div>
   <div id="cd"></div><div id="pop" class="pop"></div>
   <canvas id="prof" aria-label="海拔進度"></canvas>
-  <div class="lean"><svg viewBox="-60 -62 120 70"><path d="M-50 0A50 50 0 0 1 50 0" class="arc"/><path d="M-32.1 -38.3A50 50 0 0 0 -50 0M32.1 -38.3A50 50 0 0 1 50 0M-31.8 -31.8L-40.3 -40.3M31.8 -31.8L40.3 -40.3" class="arc hot"/><g id="leanN"><path d="M0 4V-44" /><circle r="5"/></g></svg><b id="leanV">0°</b></div>
+  <div class="lean"><svg viewBox="-60 -62 120 70"><path d="M-50 0A50 50 0 0 1 50 0" class="arc"/><path d="M-31.8 -31.8L-39 -39M31.8 -31.8L39 -39" class="arc"/><g id="leanN"><path d="M0 4V-44" /><circle r="5"/></g></svg><b id="leanV">0°</b></div>
   <div class="dash"><div class="ped" aria-hidden="true"><i class="b"><u id="pgB"></u></i><i class="b"><u id="pgR"></u></i><i><u id="pgT"></u></i></div><svg id="beam" viewBox="0 0 32 24" aria-hidden="true"><path d="M17 3c10 0 13 5 13 9s-3 9-13 9c-2-3-2-15 0-18z"/><path d="M12 5H2M12 10H2M12 15H2M12 20H2"/></svg><div class="g" id="gear">1</div><div class="sp"><b id="spd">0</b><span>km/h</span></div><div class="rb"><i id="rpm"></i></div></div>
   <div class="tools"><button id="bCam" aria-label="切換視角">視角</button><button id="bHorn">喇叭</button><button id="bLight" aria-label="切換大燈">大燈</button><button id="bPause" aria-label="暫停">暫停</button></div>
   <div id="aids"></div>
@@ -61,22 +61,23 @@
 <div id="load"><div class="shield">136</div><p id="ltx">正在鋪設 136 縣道…</p><div class="lb"><i id="lbar"></i></div></div>
 <script src="lib/three.min.js?v=bc138621"></script>
 <script src="js/data136.js?v=6736b922"></script>
-<script src="js/version.js?v=9104d98a"></script>
+<script src="js/version.js?v=057361ec"></script>
 <script src="js/track.js?v=0af318ee"></script>
 <script src="js/textures.js?v=630ab8de"></script>
-<script src="js/world.js?v=879669e4"></script>
+<script src="js/world.js?v=7550b452"></script>
 <script src="js/mirror.js?v=c57ea0b5"></script>
-<script src="js/bike.js?v=ebedc9c8"></script>
+<script src="js/bike.js?v=f9b2fe53"></script>
+<script src="js/rider.js?v=70ee4de3"></script>
 <script src="js/scooter.js?v=2b55fdaa"></script>
 <script src="js/helmet.js?v=f03113e3"></script>
-<script src="js/physics.js?v=5b0b6381"></script>
-<script src="js/hit.js?v=ee446deb"></script>
-<script src="js/input.js?v=966cc4ac"></script>
-<script src="js/settings.js?v=a000b78c"></script>
+<script src="js/physics.js?v=2c5a47fa"></script>
+<script src="js/hit.js?v=47b78db6"></script>
+<script src="js/input.js?v=fbd96f67"></script>
+<script src="js/settings.js?v=611d385b"></script>
 <script src="js/garage.js?v=6ea9d5ff"></script>
-<script src="js/audio.js?v=967086d2"></script>
+<script src="js/audio.js?v=95a77c02"></script>
 <script src="js/cars.js?v=d253fa20"></script>
-<script src="js/traffic.js?v=da06fcdf"></script>
-<script src="js/game.js?v=3ccaf962"></script>
+<script src="js/traffic.js?v=9c10a83b"></script>
+<script src="js/game.js?v=18e78cde"></script>
 </body>
 </html>

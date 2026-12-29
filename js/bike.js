@@ -1,7 +1,7 @@
 /* 機車規格 + 模型 + 騎士姿態（物理在 physics.js） */
 (function(){
 const K=window.Bike={};const T=Track,{clamp,lerp,sstep}=T;const G=9.81;
-// mu 抓地力（煞車、加速），lat 過彎抓地力倍率（調小會推頭），lean 極限傾角（到了就摔車）；brake 煞車力道，bk 前輪煞車抓地倍率
+// mu 抓地力（煞車、加速），lat 過彎抓地力倍率（調小會推頭），lean 極限傾角（最多壓到這裡，不會因此摔車）；brake 煞車力道，bk 前輪煞車抓地倍率
 K.SPECS={
  // 白牌：158 c.c. 水冷、16.3 匹（另有 0.5 匹電驅）、車重 123 公斤＋騎士 72 公斤；imu 有慣性感測器，彎道 ABS、彎道 TCS 介入更細
  scooter:{name:'白牌速克達',cc:'158 c.c.',plate:['MKR-1360','#f4f4f0','#111'],mass:195,power:12.35e3,top:120,imu:1,mu:1.02,lat:1.3,wf:.42,hl:.41,agile:1.25,brake:8.9,absk:.92,bk:1.04,lean:45,gears:0,idle:1700,red:9500,cyl:1,desc:'158 水冷、16 匹，有彎道 ABS 和 TCS',bars:[.40,.95,.72],body:'#352b58',acc:'#d3233c'},
@@ -46,16 +46,6 @@ K.bakeAO=function(root,key,gain=1){root.updateMatrixWorld(true);const inv=root.m
   let C=AOC[key];if(!C||C.length!==M.length){const S=.025,X=48,Y=64,Z=100,g=new Uint8Array(X*Y*Z),at=(x,y,z)=>{const i=x/S+X/2|0,j=y/S+2|0,k=z/S+Z/2|0;return i<0||j<0||k<0||i>=X||j>=Y||k>=Z?-1:i+X*(j+Y*k)};const L=M.map(q=>{m4.multiplyMatrices(inv,q.matrixWorld);n3.getNormalMatrix(m4);const p=q.geometry.attributes.position,o=q.geometry.attributes.normal,P=new Float32Array(p.count*3),N=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m4);n.fromBufferAttribute(o,i).applyMatrix3(n3).normalize();P.set([v.x,v.y,v.z],i*3);N.set([n.x,n.y,n.z],i*3);if(!q.material.transparent){const c=at(v.x,v.y,v.z);if(c>=0)g[c]=1}}return{P,N}});
     C=AOC[key]=L.map(({P,N})=>{const c=new Uint8Array(P.length/3);for(let i=0;i<c.length;i++){const a=i*3;let t=0,h=0;for(const d of DIRS){const w=d[0]*N[a]+d[1]*N[a+1]+d[2]*N[a+2];if(w<.15)continue;const u=w*(d[1]>-.2?1:.35);t+=w;if(d[1]<=-.2)h+=w*.4;for(let s=.055;s<.34;s+=.036){const k=at(P[a]+N[a]*.02+d[0]*s,P[a+1]+N[a+1]*.02+d[1]*s,P[a+2]+N[a+2]*.02+d[2]*s);if(k>=0&&g[k]){h+=u*(1-s*2.1);break}}}c[i]=255*Math.pow(Math.max(0,1-h/Math.max(t,.01)),1.35)}return c})}
   M.forEach((q,j)=>{const c=C[j],a=new Uint8Array(c.length*4);for(let i=0;i<c.length;i++){const b=Math.round(255*(1-gain*(1-c[i]/255)*.86));a[i*4]=a[i*4+1]=a[i*4+2]=b;a[i*4+3]=255}q.geometry.setAttribute('color',new THREE.BufferAttribute(a,4,true))})};
-/* ---------- 真人比例騎士（Microsoft Rocketbox，MIT） ---------- */
-const AV={};
-/* 解開網格：共用 UV、索引、權重，加上各姿勢的位置與法線 */
-function avatar(n){if(AV[n])return AV[n];const A=window.ASSETS,b=A&&A.bin[n],m=A&&A.meta[n],t=World.tx&&World.tx[n];if(!b||!m||!t)return null;const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);const D=new DataView(u.buffer),N=m.n,uv=new Float32Array(N*2),w=new Float32Array(N),gl=new Uint8Array(N),ix=new Uint16Array(m.i),P={};
-  for(let i=0;i<N;i++){uv[i*2]=D.getUint16(i*4,true)/65535;uv[i*2+1]=D.getUint16(i*4+2,true)/65535;w[i]=D.getUint8(N*4+i*2)/255;gl[i]=D.getUint8(N*4+i*2+1)}for(let i=0;i<m.i;i++)ix[i]=D.getUint16(N*6+i*2,true);
-  m.kinds.forEach((k,q)=>{const o=N*6+m.i*2+q*N*9,p=new Float32Array(N*3),r=new Float32Array(N*3);for(let i=0;i<N*3;i++){p[i]=D.getInt16(o+i*2,true)/16000;r[i]=D.getInt8(o+N*6+i)/127}P[k]={p,n:r}});return AV[n]={N,uv,w,gl,ix,P,body:m.body,log:m.log,map:t,nm:World.tx[n+'_n']}}
-/* jk：外套染色；part：'body' 或 'arms' */
-function avGeo(a,pose,part,jk,own){const g=new THREE.BufferGeometry(),P=a.P[pose],c=new Float32Array(a.N*3),C=new THREE.Color(jk);for(let i=0;i<a.N;i++){const u=a.gl[i]?0:a.w[i];c[i*3]=a.gl[i]?.055:1+(C.r-1)*u;c[i*3+1]=a.gl[i]?.055:1+(C.g-1)*u;c[i*3+2]=a.gl[i]?.06:1+(C.b-1)*u}
-  g.setAttribute('position',new THREE.BufferAttribute(own?P.p.slice():P.p,3));g.setAttribute('normal',new THREE.BufferAttribute(own?P.n.slice():P.n,3));g.setAttribute('uv',new THREE.BufferAttribute(a.uv,2));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(part==='body'?a.ix.subarray(0,a.body):part==='arms'?a.ix.subarray(a.body):a.ix,1));return g}
-K.avatar=avatar;K.avGeo=avGeo;
 /* ---------- 三台車 ---------- */
 K.build=function(type,ghost,skin={}){const sp=K.SPECS[type],root=new THREE.Group(),lean=new THREE.Group(),body=new THREE.Group();root.add(lean);lean.add(body);root.rotation.order='YXZ';
   const PH=World.photo&&!ghost;const std=(o,f)=>{const q=World.fog(new THREE.MeshStandardMaterial({envMap:World.env,envMapIntensity:.8,vertexColors:!!PH,...o}),f);if(ghost){q.transparent=true;q.opacity=.32;q.depthWrite=false}return q},mk=(c,r=.4,m=.1,o={},f)=>std({color:c,roughness:r,metalness:m,...o},f),gr=(s,k)=>PH?{grain:s,grainK:k}:undefined;
@@ -132,7 +122,7 @@ else{
       J={hip:V(0,.9,-.34),chest:V(0,1.32,-.08),hand:V(.34,1.08,.34),foot:V(.17,.43,-.24),knee:V(.23,.76,.08),head:V(0,1.56,.06)}}}
   if(!ghost){const p=new THREE.Mesh(new THREE.PlaneGeometry(.23,.115),World.fog(new THREE.MeshLambertMaterial({map:Tex.plate(skin.plate||sp.plate[0],sp.plate[1],sp.plate[2]),emissive:'#222'})));p.position.set(0,sc?.532:.63,sc?-.906:-.995);p.rotation.set(sc?-.44:.25,PI,0,'YXZ');body.add(p)}
   /* ---------- 騎士 ---------- */
-  const rider=new THREE.Group();body.add(rider);const jkt=skin.jacket,jTex=World.photo&&jkt&&K.jacketTex(jkt.color,jkt.ink,jkt.text),av=World.photo&&avatar(jTex||sport?'rider10':'rider18');let avBody=null;const jac=mk(sc?'#2f3b4a':street?'#26292e':'#b71f24',.62,.05),jac2=mk(sport?'#efefec':'#d9a528',.55,.05),pant=mk(sport?'#191a1d':'#20242b',.78,0),glove=mk('#111215',.7,0),helm=mk(hm?hm.color:street?'#e0762a':'#f2f2ef',hm?hm.rough:.16,hm?hm.metal:.1,{envMapIntensity:1}),visor=mk('#232a33',.045,.86,{envMapIntensity:1.5}),M={jac,jac2,pant,glove,helm,visor,blk,hacc:mk(skin.hacc||(sport?'#c81f25':'#23262b'),.2,.1),liner:mk('#141518',.95,0)};
+  const rider=new THREE.Group();body.add(rider);const jkt=skin.jacket,jTex=World.photo&&jkt&&K.jacketTex(jkt.color,jkt.ink,jkt.text),av=World.photo&&!skin.lo&&K.avatar(jTex||sport?'rider10':'rider18');let avBody=null,rig=null,cloth=null;const jac=mk(sc?'#2f3b4a':street?'#26292e':'#b71f24',.62,.05),jac2=mk(sport?'#efefec':'#d9a528',.55,.05),pant=mk(sport?'#191a1d':'#20242b',.78,0),glove=mk('#111215',.7,0),helm=mk(hm?hm.color:street?'#e0762a':'#f2f2ef',hm?hm.rough:.16,hm?hm.metal:.1,{envMapIntensity:1}),visor=mk('#232a33',.045,.86,{envMapIntensity:1.5}),M={jac,jac2,pant,glove,helm,visor,blk,hacc:mk(skin.hacc||(sport?'#c81f25':'#23262b'),.2,.1),liner:mk('#141518',.95,0)};
   const up=new THREE.Group();up.position.copy(J.hip);rider.add(up);const L=p=>p.clone().sub(J.hip),chest=L(J.chest),cl=chest.length(),cu=chest.clone().normalize(),at=t=>[cu.z*cl*t,cu.y*cl*t]; // 沿脊椎的位置
   const put=(g,m,p)=>{const q=new THREE.Mesh(g,m);q.castShadow=!ghost&&!m.map&&m!==glove&&m!==jac2;p.add(q);return q},ball=(r,m,x,y,z,p,a=1,b=1,c=1)=>{const q=put(new THREE.SphereGeometry(r,14,10),m,p);q.position.set(x,y,z);q.scale.set(a,b,c);return q};
   if(!av){const to=surf([[...at(-.14),.135,.1,2.4],[...at(.08),.155,.115,2.5],[...at(.36),.152,.112,2.5],[...at(.68),.178,.122,2.6],[...at(.95),.2,.118,2.6],[...at(1.1),.165,.092,2.5],[...at(1.22),.075,.062,2.2]],{s:1});
@@ -147,21 +137,22 @@ else{
   if(!av)put(surf([[J.hip.z-.09,J.hip.y-.02,.12,.07,2.4],[J.hip.z+.02,J.hip.y,.155,.095,2.4],[J.hip.z+.12,J.hip.y-.005,.12,.07,2.4]]).mesh(10,18),pant,rider);
   const head=new THREE.Group();const hp=L(J.head);head.position.copy(hp);up.add(head);K.helmet(head,M,0,0,!ghost,skin.shell||(sport?'aero':'round')).userData.static=1;
   if(!av)limb(chest.clone().addScaledVector(cu,.05),hp.clone().add(V(0,-.09,-.01)),.06,.055,glove,up);
-  else{const h=av.log[type].head;head.position.copy(L(V(h[0],h[1]+(sport?.065:.085),h[2]+(sport?.065:.03))));const mt=std({map:jTex||av.map,vertexColors:true,color:'#ffffff',roughness:jTex?.56:.82,metalness:0,envMapIntensity:jTex?.6:.45,...(av.nm?{normalMap:av.nm,normalScale:new THREE.Vector2(1,1)}:{})}),sk=new THREE.Skeleton([rider,up],[new THREE.Matrix4(),new THREE.Matrix4().makeTranslation(-J.hip.x,-J.hip.y,-J.hip.z)]);
-    for(const part of['body','arms']){const g=avGeo(av,type,part,jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'),si=new Uint16Array(av.N*4),sw=new Float32Array(av.N*4);for(let i=0;i<av.N;i++){si[i*4+1]=1;sw[i*4]=1-av.w[i];sw[i*4+1]=av.w[i]}g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));const q=new THREE.SkinnedMesh(g,mt);q.bind(sk,new THREE.Matrix4());q.frustumCulled=false;q.castShadow=!ghost;rider.add(q);if(part==='body')avBody=q}}
+  else{ // 真人網格＋骨架（js/rider.js）
+    up.position.set(0,0,0);rig=new K.Rig(av).solve(K.riderPose(type)).attach(rider);K.headAt(rig,head);cloth={value:new THREE.Vector4(0,0,1,0)};
+    const mt=World.fog(new THREE.MeshStandardMaterial({envMap:World.env,map:jTex||av.map,vertexColors:true,roughness:jTex?.56:.82,metalness:0,envMapIntensity:jTex?.6:.45,...(av.nm?{normalMap:av.nm,normalScale:new THREE.Vector2(1,1)}:{}),...(ghost?{transparent:true,opacity:.32,depthWrite:false}:{})}),{cloth});
+    for(const part of['body','arms']){const q=K.avSkin(av,part,jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6',mt,rig);q.castShadow=!ghost;rider.add(q);if(part==='body')avBody=q}}
   for(const g of[steer,fw,rw,body,rider,up,arms,head])merge(g);if(PH)K.bakeAO(root,type+(av?'a':'')+(skin.lo?'l':''));
   if(!ghost)root.add(World.contact(sc?1.75:1.95,.62,1));
-  return{av:av?{a:av,mat:avBody.material,jk:jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'}:null,avBody,mats:M,root,lean,body,steer,fw,rw,wr,rider,up,arms,head,lampM,tailM,tailT,J,spec:sp,type,mirrorAt:mAt,shell:skin.shell||(sport?'aero':'round'),fpAt:sc?V(0,1.55,-.195):V(0,J.head.y+.02,J.head.z-.2),lampAt:sc?V(0,.693,.75):sport?V(0,.77,.80):V(0,.94,.64),eye:J.head.clone().add(V(0,.03,.1))}};
+  return{rig,cloth,loose:jTex?1:sport?.12:.6,av:av?{a:av,mat:avBody.material,jk:jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'}:null,avBody,mats:M,root,lean,body,steer,fw,rw,wr,rider,up,arms,head,lampM,tailM,tailT,J,spec:sp,type,mirrorAt:mAt,shell:skin.shell||(sport?'aero':'round'),fpAt:sc?V(0,1.55,-.195):V(0,J.head.y+.02,J.head.z-.2),lampAt:sc?V(0,.693,.75):sport?V(0,.77,.80):V(0,.94,.64),eye:J.head.clone().add(V(0,.03,.1))}};
 /* 套用姿態 */
 K.pose=function(b,st,dt){b.root.position.set(st.x,st.y,st.z);b.root.rotation.set(-st.slope,st.h+(st.yaw||0),0);
   b.lean.rotation.z=st.lean;b.body.rotation.x=st.pitch||0;b.body.position.y=-(Math.abs(st.pitch||0))*.12+(st.bump||0);
   b.steer.rotation.y=clamp(-(st.lean)*.16-(st.steerVis||0)*.18,-.4,.4);const w=st.v/b.wr*dt;b.fw.rotation.x+=w;b.rw.rotation.x+=w;
-  const hang=b.type==='sport'?.4:b.type==='street'?.28:.16;b.up.rotation.z=lerp(b.up.rotation.z,st.lean*hang,Math.min(1,dt*7));b.up.position.x=lerp(b.up.position.x,b.J.hip.x-st.lean*(b.type==='sport'?.13:.05),Math.min(1,dt*7));b.head.rotation.z=-st.lean*.55;b.head.rotation.y=-st.lean*.35;
-  b.up.rotation.x=lerp(b.up.rotation.x,b.type==='scooter'?0:clamp(st.v/60,0,.35)*.5-(st.brk||0)*.12,Math.min(1,dt*4));
+  if(b.rider.visible)K.poseRider(b,st,dt);
   b.tailM.color.set(st.brk>.05?'#ff2a1c':st.lit===false?'#3d0d0b':'#8a120e');if(b.tailT)b.tailT.color.setScalar(st.brk>.05?1.35:st.lit===false?.34:.78)};
 /* ---------- 摔車時飛出去的騎士 ---------- */
 K.dummy=function(b){const M=b.mats,root=new THREE.Group(),roll=new THREE.Group();root.rotation.order='YXZ';root.add(roll);
-  if(b.av){const a=b.av.a,g=avGeo(a,'air1','all',b.av.jk,true),m=new THREE.Mesh(g,b.av.mat);m.castShadow=true;m.frustumCulled=false;roll.add(m);const hd=new THREE.Group();roll.add(hd);if(b.hat)hd.add(b.hat());else{K.helmet(hd,M,0,0,true,b.shell).userData.static=1;merge(hd)}return{root,roll,av:a,g,hd,mix:[1,0,0],o:{i:0}}}
+  if(b.av){const a=b.av.a,F=K.freeRigs(a),rig=new K.Rig(a).mix(F,[1,0,0]).attach(roll),m=K.avSkin(a,'all',b.av.jk,b.av.mat,rig);m.castShadow=true;roll.add(m);const hd=new THREE.Group();roll.add(hd);if(b.hat)hd.add(b.hat());else{K.helmet(hd,M,0,0,true,b.shell).userData.static=1;merge(hd)}return{root,roll,av:a,rig,F,hd,cloth:b.cloth,mix:[1,0,0],o:{i:0}}}
   const ball=(r,m,x,y,z,p,sx=1,sy=1,sz=1)=>{const q=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.castShadow=true;p.add(q)};
   limb(V(0,0,0),V(0,.48,0),.15,.185,M.jac,roll).scale.set(1.1,1,.8);limb(V(0,.14,-.03),V(0,.44,-.045),.1,.135,M.jac2,roll).scale.set(.85,1,1.05);
   if(b.hat){const h=b.hat();h.position.set(0,.76,.01);roll.add(h)}else K.helmet(roll,M,.76,.01,true,b.shell);
@@ -181,7 +172,7 @@ K.stepDummy=function(D,dt,top=0){D.t+=dt;D.vy-=G*dt;D.x+=D.vx*dt;D.y+=D.vy*dt;D.
   D.lean=lerp(D.lean,0,1-Math.exp(-dt*5));D.v=sp;D.root.position.set(D.x,D.y,D.z);D.root.rotation.set(D.phi,D.yaw,D.lean);D.roll.rotation.y=D.rho;
   const f=Math.min(1,sp/8),T_=D.t*9,q=1-Math.exp(-dt*(dt?10:0)||-9);
   if(D.av){ // 三個姿勢依翻滾狀態混合，落地後攤平
-    const s=.5+.5*Math.sin(T_*.75),w=[s*f,(1-s)*f,1-f],P=['air1','air2','lie'].map(k=>D.av.P[k]);for(let i=0;i<3;i++)D.mix[i]=lerp(D.mix[i],w[i],q);const[a,b,c]=D.mix,p=D.g.attributes.position.array,n=D.g.attributes.normal.array;for(let i=0;i<p.length;i++){p[i]=P[0].p[i]*a+P[1].p[i]*b+P[2].p[i]*c;n[i]=P[0].n[i]*a+P[1].n[i]*b+P[2].n[i]*c}D.g.attributes.position.needsUpdate=D.g.attributes.normal.needsUpdate=true;const L=['air1','air2','lie'].map(k=>D.av.log[k].head);D.hd.position.set(0,L[0][1]*a+L[1][1]*b+L[2][1]*c+.085,L[0][2]*a+L[1][2]*b+L[2][2]*c+.03);return}
+    const s=.5+.5*Math.sin(T_*.75),w=[s*f,(1-s)*f,1-f],_=0;for(let i=0;i<3;i++)D.mix[i]=lerp(D.mix[i],w[i],q);D.rig.mix(D.F,D.mix).push();K.headAt(D.rig,D.hd);if(D.cloth){const c=D.cloth.value;c.x=lerp(c.x,clamp(sp/20,0,1),q);c.y+=dt*(6+30*c.x)}return}
   D.arms.forEach((a,i)=>{const z=a.x*(1.25+.5*f*Math.sin(T_+i*2)),x=-.5*f+.7*f*Math.sin(T_*.8+i*2.4);a.a.rotation.z=lerp(a.a.rotation.z,z,q);a.a.rotation.x=lerp(a.a.rotation.x,x,q);a.e.rotation.x=-.35-.4*f*(1+Math.sin(T_+i))});
   D.legs.forEach((a,i)=>{a.a.rotation.z=lerp(a.a.rotation.z,a.x*(.2+.12*f),q);a.a.rotation.x=lerp(a.a.rotation.x,f*.6*Math.sin(T_*.7+i*2.6)-.12,q);a.e.rotation.x=.25+.5*f*(1+Math.sin(T_*.9+i*1.7))})};
 })();

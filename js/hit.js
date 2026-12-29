@@ -13,17 +13,21 @@ const solid=q=>q.isMesh&&!q.userData.shared&&q.geometry.attributes.position&&!(q
 X.vol=(root,w=9)=>{const lo=new Float32Array(NY*NZ).fill(9),hi=new Float32Array(NY*NZ).fill(-9);for(const q of root.children){if(!solid(q))continue;q.updateMatrix();scan(q,q.matrix,(x,y,z)=>{const i=Math.floor(y/C),j=Math.floor((z-Z0)/C);if(i<0||j<0||i>=NY||j>=NZ||Math.abs(x)>w)return;const k=i*NZ+j;if(x<lo[k])lo[k]=x;if(x>hi[k])hi[k]=x})}
   return{lo,hi}};
 X.inside=(v,x,y,z)=>{const i=Math.floor(y/C),j=Math.floor((z-Z0)/C);if(i<0||j<0||i>=NY||j>=NZ)return false;const k=i*NZ+j;return x>=v.lo[k]&&x<=v.hi[k]};
-/* 玩家外形：分成機車、腿、上半身三組點；把手以上的後照鏡不算 */
+/* 玩家外形：機車的點固定；騎士的點跟著各自的骨頭（或上半身群組）走，側掛、膝蓋打開都算。把手以上的後照鏡不算 */
 const memo={};
-X.body=(b,key)=>{if(memo[key])return memo[key];b.root.updateMatrixWorld(true);const inv=b.root.matrixWorld.clone().invert(),m4=new THREE.Matrix4(),G=[new Map(),new Map(),new Map()];
-  b.root.traverse(q=>{if(!solid(q))return;let t=0;for(let p=q;p;p=p.parent){if(p===b.up){t=2;break}if(p===b.rider){t=1;break}}const sw=q.isSkinnedMesh&&q.geometry.attributes.skinWeight;m4.multiplyMatrices(inv,q.matrixWorld);
-    scan(q,m4,(x,y,z,i)=>{if(!t&&Math.abs(x)>.2&&y>b.J.hand.y+.06)return;const g=G[sw?(sw.getY(i)>.5?2:1):t],k=Math.floor(y/PC)*1000+Math.floor(z/PC)+500,o=g.get(k);if(!o)g.set(k,[x,x,(Math.floor(y/PC)+.5)*PC,(Math.floor(z/PC)+.5)*PC]);else{if(x<o[0])o[0]=x;if(x>o[1])o[1]=x}})});
-  const L=G.map(g=>{const a=[];for(let[l,h,y,z]of g.values()){const e=Math.min(SLIM,(h-l)/2);l+=e;h-=e;const n=Math.max(1,Math.ceil((h-l)/.12));for(let i=0;i<=n;i++)a.push(l+(h-l)*i/n,y,z)}return new Float32Array(a)});
-  return memo[key]={bike:L[0],legs:L[1],up:L[2],hip:b.J.hip.clone(),hang:b.type==='sport'?.4:b.type==='street'?.28:.16,shift:b.type==='sport'?.13:.05}};
+X.body=(b,key)=>{const nodes=b.rig?[...b.rig.nodes,b.head]:[b.rider,b.up],hn=nodes.length-1;let S=memo[key];
+  if(!S){b.root.updateMatrixWorld(true);const inv=b.root.matrixWorld.clone().invert(),ri=b.rider.matrixWorld.clone().invert(),m4=new THREE.Matrix4(),bk=new Map(),rd=nodes.map(()=>new Map()),v=V();
+    const put=(g,x,y,z)=>{const k=Math.floor(y/PC)*1000+Math.floor(z/PC)+500,o=g.get(k);if(!o)g.set(k,[x,x,(Math.floor(y/PC)+.5)*PC,(Math.floor(z/PC)+.5)*PC]);else{if(x<o[0])o[0]=x;if(x>o[1])o[1]=x}};
+    const flat=g=>{const a=[];for(let[l,h,y,z]of g.values()){const e=Math.min(SLIM,(h-l)/2);l+=e;h-=e;const n=Math.max(1,Math.ceil((h-l)/.12));for(let i=0;i<=n;i++)a.push(l+(h-l)*i/n,y,z)}return a};
+    b.root.traverse(q=>{if(!solid(q))return;let t=-1;for(let p=q;p;p=p.parent){if(p===b.head&&b.rig){t=hn;break}if(p===b.up){t=1;break}if(p===b.rider){t=0;break}}
+      if(q.isSkinnedMesh){const g=new THREE.BufferGeometry(),a=b.rig.a;g.setAttribute('position',new THREE.BufferAttribute(b.rig.skin(),3));g.setIndex(q.geometry.index);scan({geometry:g},m4.identity(),(x,y,z,i)=>{let m=0;for(let e=1;e<4;e++)if(a.sw[i*4+e]>a.sw[i*4+m])m=e;put(rd[a.si[i*4+m]],x,y,z)});return}
+      m4.multiplyMatrices(t<0?inv:ri,q.matrixWorld);scan(q,m4,(x,y,z)=>{if(t<0){if(Math.abs(x)>.2&&y>b.J.hand.y+.06)return;put(bk,x,y,z)}else put(rd[t],x,y,z)})});
+    const L=[],id=[];rd.forEach((g,i)=>{const n=nodes[i];n.updateMatrix();m4.copy(n.matrix).invert();const f=flat(g);for(let j=0;j<f.length;j+=3){v.set(f[j],f[j+1],f[j+2]).applyMatrix4(m4);L.push(v.x,v.y,v.z);id.push(i)}});
+    S=memo[key]={bike:new Float32Array(flat(bk)),loc:new Float32Array(L),id:Uint8Array.from(id)}}
+  const s={bike:S.bike,rd:new Float32Array(S.loc.length)};s.update=()=>{for(const n of nodes)n.updateMatrix();const L=S.loc,o=s.rd;for(let i=0,j=0;i<S.id.length;i++,j+=3){const e=nodes[S.id[i]].matrix.elements,x=L[j],y=L[j+1],z=L[j+2];o[j]=e[0]*x+e[4]*y+e[8]*z+e[12];o[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];o[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}return s};return s.update()};
 /* 逐點走過玩家外形，座標為「壓車之後、還沒轉車頭」：x 左、y 離地、z 前；f 回傳 true 就停 */
-X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l),s=Math.sin(l),run=(A,cu,su,dx)=>{for(let i=0;i<A.length;i+=3){let x=A[i],y=A[i+1];if(cu!==1){const u=x-S.hip.x,v=y-S.hip.y;x=S.hip.x+dx+u*cu-v*su;y=S.hip.y+u*su+v*cu}if(f(x*c-y*s,x*s+y*c,A[i+2]))return true}return false};
-  if(run(S.bike,1,0,0))return true;if(p.crash)return false; // 摔車後騎士已經飛出去，只剩車
-  if(run(S.legs,1,0,0))return true;const a=l*S.hang;return run(S.up,Math.cos(a)||1,Math.sin(a),-l*S.shift)};
+X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l),s=Math.sin(l),run=A=>{for(let i=0;i<A.length;i+=3)if(f(A[i]*c-A[i+1]*s,A[i]*s+A[i+1]*c,A[i+2]))return true;return false};
+  return run(S.bike)||!p.crash&&run(S.rd)}; // 摔車後騎士已經飛出去，只剩車
 /* 護欄、擋土牆的內側面在高度 y 處離中線多遠；沒擋到就回傳很大的數 */
 const face=(t,h,y)=>t===1?(y<=h?5.05+.16*h*Math.max(0,y+.5)/(h+.5):99):t===2?(y<=.78?4.92:99):t===3?(y<=.46?4.62:y<=1.18?4.68:99):99;
 /* 車身或騎士超出路側多少公尺（>0 表示碰到） */

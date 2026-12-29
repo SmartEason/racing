@@ -20,7 +20,7 @@ const A=I.a={thr:0,b:0,r:0,steer:0};let wait=0,dirHeld=0;
 I.zero=()=>{A.thr=A.b=A.r=A.steer=0;wait=0};
 const HALF_BRAKE=.28; // 按住半力鍵時的煞車力道（油門和傾車是一半）
 const rate=(n,k)=>k*Math.pow(6,(n-5)/5); // 敏感度 1–10，5 為標準
-const clampS=v=>Math.max(-.75,Math.min(.75,v)); // 維持傾角時從實際傾角附近開始起身
+const clampS=v=>Math.max(-.9,Math.min(.9,v)); // 維持傾角時從實際傾角附近開始起身
 const to=(v,t,up,dn,dt)=>{const r=Math.abs(t)>Math.abs(v)?up:dn;return v<t?Math.min(t,v+r*dt):Math.max(t,v-r*dt)};
 /* ride：騎法設定；sens：敏感度 */
 I.update=(dt,ride,sens)=>{const hf=on('half'),h=hf?.5:1,hb=hf?HALF_BRAKE:1;
@@ -34,5 +34,5 @@ I.update=(dt,ride,sens)=>{const hf=on('half'),h=hf?.5:1,hb=hf?HALF_BRAKE:1;
   let thr=A.thr,b=A.b,r=A.r,st=A.steer;
   const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
   if(gp){const x=gp.axes[0]||0;if(Math.abs(x)>.1)st=Math.sign(x)*Math.pow((Math.abs(x)-.1)/.9,1.4);thr=Math.max(thr,gp.buttons[7]?.value||0);b=Math.max(b,gp.buttons[6]?.value||0)}
-  const linked=!ride.split||I.touch.brake;return{thr,bf:b,br:linked?Math.max(r,b*.3):r,steer:st,up,push:d*A.steer>0||st!==A.steer}};
+  const linked=!ride.split||I.touch.brake;return{thr,bf:b,br:linked?Math.max(r,b*.3):r,steer:st,up}};
 })();
