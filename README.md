@@ -19,7 +19,7 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車�
 | --- | --- |
 | `js/game.js` | 流程、路線清單、獎金（`PAY`）與壓線判定、鏡頭、HUD、選單 |
 | `js/bike.js` | 三台車的規格（`SPECS`；覺得推頭就加大 `lat`、傾角不夠就加大 `lean`）、曲面放樣工具（`surf`）、三台車與騎士模型、騎士姿態、摔車時飛出去的騎士 |
-| `js/physics.js` | 前後輪抓地力、煞車、檔位、摔車、AI。改動會影響秒數時，把 `VER` 加一讓舊紀錄失效 |
+| `js/physics.js` | 前後輪抓地力、煞車、檔位、摔車、AI。改動會影響秒數時，把 `K.ver` 裡該車的版本加一，讓該車舊紀錄失效 |
 | `js/input.js` | 按鍵對應、漸進力道（半力煞車是 `HALF_BRAKE`）、手把、觸控 |
 | `js/garage.js` | 車庫：買車價格（`BIKES`）、改裝效果與價格（`UP`、`LV`）、塗裝與安全帽 |
 | `js/settings.js` | 騎法／按鍵／畫質設定視窗、三種騎法的內容（`PRESETS`） |
@@ -34,7 +34,7 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車�
 | `js/textures.js`、`js/audio.js` | 程式產生的貼圖與音效（系統、介面、引擎、環境四組音量） |
 | `js/assets.js` | 實拍材質、植物、天空與騎士（自動產生）。「順暢」畫質不會載入 |
 | `tools/serve.py` | 開發用本機伺服器（不快取） |
-| `tools/simtest.js`、`devtest.js`、`npctest.js`、`bench.js`、`live.js`、`shots.js`、`mirrortest.js`、`look.js`、`refview.js` | 在主控台載入的物理、操作、車流、效能、鏡面與音量測試，以及多角度外觀拼圖（`sheet`） |
+| `tools/simtest.js`、`devtest.js`、`npctest.js`、`bench.js`、`live.js`、`shots.js`、`mirrortest.js`、`look.js`、`refview.js`（`boot.js` 一次全部載入） | 在主控台載入的物理、操作、車流、效能、鏡面與音量測試，以及多角度外觀拼圖（`sheet`） |
 | `tools/make_materials.py`、`make_plants.py`、`make_sky.py`、`make_road.py`、`tools/bake/`、`build_assets.py` | 把下載的免費素材轉成 `js/assets.js` |
 | `tools/build_data.py` | 由 `data/` 重建 `js/data136.js` |
 

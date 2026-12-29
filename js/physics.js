@@ -1,7 +1,7 @@
 /* 機車物理：前後輪荷重、摩擦圓、ABS/TCS、檔位、摔車；以及 AI 駕駛 */
 (function(){
 const K=window.Bike,T=Track,{clamp,lerp}=T,G=9.81;
-K.VER='v3'; // 物理改版時遞增，舊紀錄即失效
+K.ver=b=>b==='scooter'?'v4':'v3'; // 各車的物理版本：性能改版時遞增，該車舊紀錄即失效
 const _t=new THREE.Vector3();
 const FALL={loose:{slip:Infinity,hit:1.5},std:{slip:.5,hit:1},strict:{slip:.28,hit:.75}};
 // 扭力曲線：轉速比 → 相對扭力（1 = 紅線處的最大馬力扭力）
@@ -51,12 +51,12 @@ class Phys{
     const roomF=cb*Math.max(.17,left(fyF/cf)),roomR=cr*Math.max(.17,left(fyR/cr));
     // 加速時荷重會壓到後輪，判斷空轉要用轉移後的抓地力（直線猛補油是翹孤輪，不是打滑）
     const NrD=clamp(W*(1-sp.wf)+(Fd+m*G*Math.sin(slope))*sp.hl,W*.3,W*.98),roomD=mu*NrD*Math.max(.17,left(lat/(mu*W)));
-    if(o.abs){const need=Math.min(1,Math.abs(want)/(mu*K_*G))*.93,l=cb*Math.min(sp.absk||.88,Math.max(.3,left(need))); // 彎道 ABS：壓車時先保留轉彎的抓地力
+    if(o.abs){const need=Math.min(1,Math.abs(want)/(mu*K_*G))*(sp.imu?.97:.93),l=cb*Math.min(sp.absk||.88,Math.max(.3,left(need))); // 彎道 ABS：壓車時先保留轉彎的抓地力
       if(xF>l){xF=l;if(mv)this.absOn=.12}const l2=cr*.8;if(xB>l2){xB=l2;if(mv)this.absOn=.12}this.lockF=this.lockR=false}
     else{this.lockF=mv&&(this.lockF?xF>roomF*.8:xF>roomF);this.lockR=mv&&(this.lockR?xB>roomR*.8:xB>roomR);xF=Math.min(xF,cb);xB=Math.min(xB,cr)}
     if(this.lockF){xF=Math.min(xF,cb*.72);latF=cf*.2}else latF=cf*left(xF/cb);
     let xR=Fd;this.spin=false;
-    if(o.tcs){const l=Math.min(roomD*.95,m*(G*sp.wf/sp.hl*.86+G*Math.sin(slope)));if(xR>l){xR=l;if(v>1)this.tcsOn=.12}}else if(xR>roomD&&v>1){this.spin=true;xR=cr*.8}
+    if(o.tcs){const l=Math.min(roomD*(sp.imu?.98:.95),m*(G*sp.wf/sp.hl*.86+G*Math.sin(slope)));if(xR>l){xR=l;if(v>1)this.tcsOn=.12}}else if(xR>roomD&&v>1){this.spin=true;xR=cr*.8}
     if(this.lockR){xB=Math.min(xB,cr*.72);latR=cr*.3}else{const c=xR>xB?Math.max(cr,mu*clamp(W*(1-sp.wf)+(xR+m*G*Math.sin(slope))*sp.hl,0,W*.98)):cr,x=Math.min(c,Math.abs(xR-xB-eb));latR=this.spin?cr*.35:c*left(x/c)}
     const amax=(latF+latR)/m*K_; // 煞車或補油後，剩下多少抓地力可以拿來過彎
     /* --- 打滑累積 → 摔車 --- */
