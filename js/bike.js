@@ -161,10 +161,10 @@ K.pose=function(b,st,dt){b.root.position.set(st.x,st.y,st.z);b.root.rotation.set
   b.tailM.color.set(st.brk>.05?'#ff2a1c':st.lit===false?'#3d0d0b':'#8a120e');if(b.tailT)b.tailT.color.setScalar(st.brk>.05?1.35:st.lit===false?.34:.78)};
 /* ---------- 摔車時飛出去的騎士 ---------- */
 K.dummy=function(b){const M=b.mats,root=new THREE.Group(),roll=new THREE.Group();root.rotation.order='YXZ';root.add(roll);
-  if(b.av){const a=b.av.a,g=avGeo(a,'air1','all',b.av.jk,true),m=new THREE.Mesh(g,b.av.mat);m.castShadow=true;m.frustumCulled=false;roll.add(m);const hd=new THREE.Group();roll.add(hd);K.helmet(hd,M,0,0,true,b.shell).userData.static=1;merge(hd);return{root,roll,av:a,g,hd,mix:[1,0,0],o:{i:0}}}
+  if(b.av){const a=b.av.a,g=avGeo(a,'air1','all',b.av.jk,true),m=new THREE.Mesh(g,b.av.mat);m.castShadow=true;m.frustumCulled=false;roll.add(m);const hd=new THREE.Group();roll.add(hd);if(b.hat)hd.add(b.hat());else{K.helmet(hd,M,0,0,true,b.shell).userData.static=1;merge(hd)}return{root,roll,av:a,g,hd,mix:[1,0,0],o:{i:0}}}
   const ball=(r,m,x,y,z,p,sx=1,sy=1,sz=1)=>{const q=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.castShadow=true;p.add(q)};
   limb(V(0,0,0),V(0,.48,0),.15,.185,M.jac,roll).scale.set(1.1,1,.8);limb(V(0,.14,-.03),V(0,.44,-.045),.1,.135,M.jac2,roll).scale.set(.85,1,1.05);
-  K.helmet(roll,M,.76,.01,true,b.shell);
+  if(b.hat){const h=b.hat();h.position.set(0,.76,.01);roll.add(h)}else K.helmet(roll,M,.76,.01,true,b.shell);
   const joint=(x,y,l1,l2,r0,r1,r2,m,foot)=>{const a=new THREE.Group(),e=new THREE.Group();a.position.set(x,y,0);roll.add(a);limb(V(0,0,0),V(0,-l1,0),r0,r1,m,a);e.position.y=-l1;a.add(e);limb(V(0,0,0),V(0,-l2,0),r1,r2,m,e);foot?ball(.062,M.glove,0,-l2-.03,.05,e,.85,.8,1.8):ball(.05,M.glove,0,-l2-.03,0,e,1,1.3,1);return{a,e,x:Math.sign(x)}};
   return{root,roll,arms:[-1,1].map(x=>joint(x*.21,.45,.27,.25,.066,.052,.04,M.jac)),legs:[-1,1].map(x=>joint(x*.1,0,.42,.4,.095,.066,.046,M.pant,1)),o:{i:0}}};
 const _q=new THREE.Vector3();
@@ -176,7 +176,7 @@ K.stepDummy=function(D,dt,top=0){D.t+=dt;D.vy-=G*dt;D.x+=D.vx*dt;D.y+=D.vy*dt;D.
   if(Math.abs(o.d)>lim){T.pos(o.s,lim*Math.sign(o.d),0,_q);o.d=lim*Math.sign(o.d);D.x=_q.x;D.z=_q.z;const h=T.at(o.s,D.a||(D.a={})).h,al=D.vx*Math.sin(h)+D.vz*Math.cos(h);D.vx=Math.sin(h)*al*.8;D.vz=Math.cos(h)*al*.8} // 撞到護欄：只剩沿路方向的速度
   D.s=o.s;D.d=o.d;const road=T.pos(o.s,o.d,0,_q).y-Math.max(0,Math.abs(o.d)-4.7)*.3,gy=road+top,minH=.16+.66*Math.abs(Math.cos(D.phi));
   if(D.y<=gy+minH){if(D.vy<-1.6){D.vy*=-.24;D.w*=.6}else D.vy=0;D.y=gy+minH;D.gr=true}
-  if(D.gr){const k=Math.max(0,1-(top?1:7+sp*.1)*dt/Math.max(sp,.01));D.vx*=k;D.vz*=k;sp*=k;const to=Math.max(0,Math.round((D.phi-Math.PI/2)/Math.PI+.1))*Math.PI+Math.PI/2;D.phi=lerp(D.phi,to,1-Math.exp(-dt*7));
+  if(D.gr){const k=Math.max(0,1-(top?1:7+sp*.1)*dt/Math.max(sp,.01));D.vx*=k;D.vz*=k;sp*=k;const bk=D.bk||1,to=bk*(Math.max(0,Math.round((bk*D.phi-Math.PI/2)/Math.PI+.1))*Math.PI+Math.PI/2);D.phi=lerp(D.phi,to,1-Math.exp(-dt*7));
     if(sp>1.2)D.rho+=Math.min(5,sp*.55)*D.side*dt;else D.rho=lerp(D.rho,Math.round(D.rho/Math.PI)*Math.PI,1-Math.exp(-dt*6))}else D.phi+=D.w*dt;
   D.lean=lerp(D.lean,0,1-Math.exp(-dt*5));D.v=sp;D.root.position.set(D.x,D.y,D.z);D.root.rotation.set(D.phi,D.yaw,D.lean);D.roll.rotation.y=D.rho;
   const f=Math.min(1,sp/8),T_=D.t*9,q=1-Math.exp(-dt*(dt?10:0)||-9);

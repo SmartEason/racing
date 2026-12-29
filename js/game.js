@@ -141,10 +141,10 @@ function lineRule(dt){const p=phys,r=run,L=r.line,off=p.d*p.dir;
   r.crossT+=dt;r.cleanS=p.s;if(r.cur)r.cur.x=1}
 function rules(dt){const p=phys,r=run;r.t+=dt;
   if(p.event==='crash'){p.event=null;crash(p.why||'摔車',/撞上|衝出/.test(p.why));return}
-  if(p.crash){const h=Traffic.check(p);if(h){const c=h.c,w=p.s>=c.s?1:-1;Traffic.halt(c,p,true);p.v=0;T.pos(c.s+w*(c.L/2+.95),p.d,0,v3);p.x=v3.x;p.z=v3.z;p.locate()} // 倒地的車被車身擋住，不會穿過去
+  if(p.crash){const h=Traffic.check(p);if(h&&!(h.rel>4&&Traffic.knock(h.c,p))){const c=h.c,w=p.s>=c.s?1:-1;Traffic.halt(c,p,true);p.v=0;T.pos(c.s+w*(c.L/2+.95),p.d,0,v3);p.x=v3.x;p.z=v3.z;p.locate()} // 倒地的車被車身擋住，不會穿過去
     if(p.crash.t>2.6){dropDummy();p.reset(Traffic.clearS(p.s,p.dir));p.v=3;Input.zero();camH=p.h}return}
   if(p.event==='hit'){shake=.5;Sound.bad();r.combo=0;if(r.cur)r.cur.hit=1}
-  const q=Traffic.check(p);if(q){const c=q.c;if(q.rel>6.5){Traffic.halt(c,p,true);c.v*=.5;p.fall(p.d<c.d?-p.dir:p.dir);crash('與來車碰撞',true);return}
+  const q=Traffic.check(p);if(q){const c=q.c;if(q.rel>6.5){Traffic.halt(c,p,true);p.fall(p.d<c.d?-p.dir:p.dir);crash(c.k==='cyclist'?'撞上腳踏車':c.k==='moped'?'撞上機車':'與來車碰撞',true);if(!Traffic.knock(c,p))c.v*=.5;return} // 機車、腳踏車會一起倒，騎士也飛出去
     if(q.first){Traffic.halt(c,p,false);Sound.bad();shake=.4}r.combo=0; // 輕碰：對方停下，玩家被往旁邊推開，仍可慢慢繞過去
     const w=p.d>c.d&&p.d<4.2||p.d<-4.2?1:-1;p.v=Math.max(Math.min(p.v,c.v*.8),Math.min(p.v,2));T.pos(p.s,p.d+w*2.2*dt,0,v3);p.x=v3.x;p.z=v3.z;p.d+=w*2.2*dt}
   r.maxV=Math.max(r.maxV,p.v*3.6);r.maxL=Math.max(r.maxL,Math.abs(p.lean)*57.3);
