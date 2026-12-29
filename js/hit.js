@@ -1,0 +1,35 @@
+/* 貼身碰撞：直接從模型量出外形，不用方框估。
+   車輛＝8 公分格子的左右邊界；玩家＝填滿機車、腿、上半身的點，跟著壓車和重心側掛一起動 */
+(function(){
+const X=window.Hit={},V=()=>new THREE.Vector3();
+const C=X.C=.08,NY=36,NZ=80,Z0=-NZ*C/2,PC=.09,SLIM=.05; // SLIM：玩家兩側往內縮，寧可稍微重疊也不要沒碰到就摔。 PC：玩家取樣點的間距
+/* 把網格表面撒成間距約 5 公分的點；f(x,y,z,頂點編號) */
+function scan(q,m4,f){const g=q.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count,a=V(),b=V(),c=V();
+  for(let i=0;i+2<n;i+=3){const p=I?I.getX(i):i,r=I?I.getX(i+1):i+1,s=I?I.getX(i+2):i+2;a.fromBufferAttribute(P,p).applyMatrix4(m4);b.fromBufferAttribute(P,r).applyMatrix4(m4);c.fromBufferAttribute(P,s).applyMatrix4(m4);
+    const k=Math.min(120,Math.max(1,Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/.05)));
+    for(let u=0;u<=k;u++)for(let v=0;v<=k-u;v++){const s_=u/k,t=v/k,w=1-s_-t;f(a.x*w+b.x*s_+c.x*t,a.y*w+b.y*s_+c.y*t,a.z*w+b.z*s_+c.z*t,p)}}}
+const solid=q=>q.isMesh&&!q.userData.shared&&q.geometry.attributes.position&&!(q.material.transparent&&q.material.map);
+/* 車輛外形（以車子自己的座標）；w：半車寬，突出去的後照鏡不算 */
+X.vol=(root,w=9)=>{const lo=new Float32Array(NY*NZ).fill(9),hi=new Float32Array(NY*NZ).fill(-9);for(const q of root.children){if(!solid(q))continue;q.updateMatrix();scan(q,q.matrix,(x,y,z)=>{const i=Math.floor(y/C),j=Math.floor((z-Z0)/C);if(i<0||j<0||i>=NY||j>=NZ||Math.abs(x)>w)return;const k=i*NZ+j;if(x<lo[k])lo[k]=x;if(x>hi[k])hi[k]=x})}
+  return{lo,hi}};
+X.inside=(v,x,y,z)=>{const i=Math.floor(y/C),j=Math.floor((z-Z0)/C);if(i<0||j<0||i>=NY||j>=NZ)return false;const k=i*NZ+j;return x>=v.lo[k]&&x<=v.hi[k]};
+/* 玩家外形：分成機車、腿、上半身三組點；把手以上的後照鏡不算 */
+const memo={};
+X.body=(b,key)=>{if(memo[key])return memo[key];b.root.updateMatrixWorld(true);const inv=b.root.matrixWorld.clone().invert(),m4=new THREE.Matrix4(),G=[new Map(),new Map(),new Map()];
+  b.root.traverse(q=>{if(!solid(q))return;let t=0;for(let p=q;p;p=p.parent){if(p===b.up){t=2;break}if(p===b.rider){t=1;break}}const sw=q.isSkinnedMesh&&q.geometry.attributes.skinWeight;m4.multiplyMatrices(inv,q.matrixWorld);
+    scan(q,m4,(x,y,z,i)=>{if(!t&&Math.abs(x)>.2&&y>b.J.hand.y+.06)return;const g=G[sw?(sw.getY(i)>.5?2:1):t],k=Math.floor(y/PC)*1000+Math.floor(z/PC)+500,o=g.get(k);if(!o)g.set(k,[x,x,(Math.floor(y/PC)+.5)*PC,(Math.floor(z/PC)+.5)*PC]);else{if(x<o[0])o[0]=x;if(x>o[1])o[1]=x}})});
+  const L=G.map(g=>{const a=[];for(let[l,h,y,z]of g.values()){const e=Math.min(SLIM,(h-l)/2);l+=e;h-=e;const n=Math.max(1,Math.ceil((h-l)/.12));for(let i=0;i<=n;i++)a.push(l+(h-l)*i/n,y,z)}return new Float32Array(a)});
+  return memo[key]={bike:L[0],legs:L[1],up:L[2],hip:b.J.hip.clone(),hang:b.type==='sport'?.4:b.type==='street'?.28:.16,shift:b.type==='sport'?.13:.05}};
+/* 逐點走過玩家外形，座標為「壓車之後、還沒轉車頭」：x 左、y 離地、z 前；f 回傳 true 就停 */
+X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l),s=Math.sin(l),run=(A,cu,su,dx)=>{for(let i=0;i<A.length;i+=3){let x=A[i],y=A[i+1];if(cu!==1){const u=x-S.hip.x,v=y-S.hip.y;x=S.hip.x+dx+u*cu-v*su;y=S.hip.y+u*su+v*cu}if(f(x*c-y*s,x*s+y*c,A[i+2]))return true}return false};
+  if(run(S.bike,1,0,0))return true;if(p.crash)return false; // 摔車後騎士已經飛出去，只剩車
+  if(run(S.legs,1,0,0))return true;const a=l*S.hang;return run(S.up,Math.cos(a)||1,Math.sin(a),-l*S.shift)};
+/* 護欄、擋土牆的內側面在高度 y 處離中線多遠；沒擋到就回傳很大的數 */
+const face=(t,h,y)=>t===1?(y<=h?5.05+.16*h*Math.max(0,y+.5)/(h+.5):99):t===2?(y<=.78?4.92:99):t===3?(y<=.46?4.62:y<=1.18?4.68:99):99;
+/* 車身或騎士超出路側多少公尺（>0 表示碰到） */
+X.over=(p,sg,t,wallH,hr)=>{let m=-9;const a=p.h+(p.yaw||0)-hr,c=Math.cos(a)*sg,s=Math.sin(a)*sg,d=Math.abs(p.d);X.each(p,(x,y,z)=>{const q=d-x*c+z*-s-face(t,wallH,y);if(q>m)m=q;return false});return m};
+/* 玩家是否碰到車輛模型 g：回傳 {x,z}（接觸點在對方座標的平均位置）或 null */
+const M=new THREE.Matrix4(),N=new THREE.Matrix4(),E=new THREE.Euler(0,0,0,'YXZ');
+X.touch=(p,g,vol)=>{g.updateMatrixWorld(true);M.makeRotationFromEuler(E.set(-(p.slope||0),p.h+(p.yaw||0),0)).setPosition(p.x,p.y,p.z);N.copy(g.matrixWorld).invert().multiply(M);const e=N.elements;let n=0,sx=0,sz=0;
+  X.each(p,(x,y,z)=>{const a=e[0]*x+e[4]*y+e[8]*z+e[12],b=e[1]*x+e[5]*y+e[9]*z+e[13],c=e[2]*x+e[6]*y+e[10]*z+e[14];if(X.inside(vol,a,b,c)){n++;sx+=a;sz+=c}return false});return n?{x:sx/n,z:sz/n,n}:null};
+})();

@@ -56,7 +56,7 @@ async function prebuild(x,z,txt){$('load').classList.remove('off');$('ltx').text
 let dummy=null;const obs=[];
 function eject(hard){dropDummy();dummy=G.dummy=Bike.dummy(bike);Bike.throwDummy(dummy,phys,hard);scene.add(dummy.root);bike.rider.visible=false}
 function dropDummy(){if(dummy){scene.remove(dummy.root);dummy.root.traverse(q=>q.geometry&&q.geometry.dispose());dummy=G.dummy=null}if(bike)bike.rider.visible=true}
-function setBike(t){dropDummy();if(bike){scene.remove(bike.root);bike.root.traverse(q=>{q.geometry&&q.geometry.dispose();q.skeleton&&q.skeleton.dispose()})}bike=G.bike=Bike.build(t,false,Garage.skin(t));scene.add(bike.root)}
+function setBike(t){dropDummy();if(bike){scene.remove(bike.root);bike.root.traverse(q=>{q.geometry&&q.geometry.dispose();q.skeleton&&q.skeleton.dispose()})}bike=G.bike=Bike.build(t,false,Garage.skin(t));scene.add(bike.root);bike.shape=Hit.body(bike,t+(bike.av?'p':'l'))}
 function nightLight(){head.visible=!!World.time.night;head.intensity=World.time.night?520:0}
 function dropGates(){for(const g of gates){scene.remove(g);g.traverse(q=>{if(q.isMesh){q.geometry.dispose();if(q.material.emissiveMap&&q.material.emissiveMap===q.material.map&&!Object.values(World.mats).includes(q.material)){q.material.map.dispose();q.material.dispose()}}})}gates=[]}
 function toMenu(){G.state='menu';dropGates();Traffic.clear();if(ghostBike){scene.remove(ghostBike.root);ghostBike=null}setBike(S.bike);phys=G.phys=new Bike.Phys(S.bike,12050,1);phys.v=9;nightLight();show('menu');refreshUI()}
@@ -95,7 +95,7 @@ function autoRes(dt){fps=lerp(fps,1/Math.max(dt,.001),.04);if(!playing())return;
   q=Math.round(q*20)/20;if(Math.abs(q-prScale)>.01){prScale=q;size()}}
 G.fps=()=>fps;
 function frame(dt){
-  if(G.state==='pause'||G.busy)return;autoRes(dt);acc+=dt;
+  if(G.state==='pause'||G.busy)return;phys.shape=bike.shape;autoRes(dt);acc+=dt;
   if(G.state==='count'){const o=run.cd;run.cd-=dt;const n=Math.ceil(run.cd);if(n!==Math.ceil(o)&&n<=3&&n>=1)Sound.beep(0);$('cd').textContent=run.cd>3?'':n>0?n:'';if(run.cd<=0){G.state='ride';Sound.beep(1);pop('出發','go');$('cd').textContent=''}
     const i=Input.update(dt,cfg(),S.sens);phys.thr=i.thr;phys.bf=i.bf;phys.br=i.br;phys.brk=Math.max(i.bf,i.br);phys.rpm=lerp(phys.rpm,phys.sp.idle+i.thr*(phys.sp.red*.55),Math.min(1,dt*8));acc=0;snap()}
   if(Garage.isOpen()){acc=0;snap()}
@@ -141,7 +141,7 @@ function lineRule(dt){const p=phys,r=run,L=r.line,off=p.d*p.dir;
   r.crossT+=dt;r.cleanS=p.s;if(r.cur)r.cur.x=1}
 let hotT=0;function rules(dt){const p=phys,r=run;r.t+=dt;
   if(p.event==='crash'){p.event=null;crash(p.why||'摔車',/撞上|衝出/.test(p.why));return}
-  if(p.crash){const h=Traffic.check(p);if(h&&!(h.rel>4&&Traffic.knock(h.c,p))){const c=h.c,w=p.s>=c.s?1:-1;Traffic.halt(c,p,true);p.v=0;T.pos(c.s+w*(c.L/2+.95),p.d,0,v3);p.x=v3.x;p.z=v3.z;p.locate()} // 倒地的車被車身擋住，不會穿過去
+  if(p.crash){const h=Traffic.check(p);if(h&&!(h.rel>4&&Traffic.knock(h.c,p))){const c=h.c,end=Math.abs(h.at.z)>c.L/2-.55;Traffic.halt(c,p,true);if(end)p.v=0;else{p.v*=.98;p.crash.h=T.at(p.s,{}).h+(Math.cos(p.crash.h-T.at(p.s,{}).h)<0?Math.PI:0)}T.pos(p.s+(end?Math.sign(h.at.z)*c.dir*.08:0),p.d+(end?0:Math.sign(p.d-c.d||1)*.04),0,v3);p.x=v3.x;p.z=v3.z;p.locate()} // 倒地的車被車身擋住：撞車頭車尾就停下，擦側面就順著滑，不會穿過去
     if(p.crash.t>2.6){dropDummy();p.reset(Traffic.clearS(p.s,p.dir));p.v=3;Input.zero();camH=p.h}return}
   if(p.hot){shake=Math.max(shake,.1+p.hot*.16);if((hotT-=dt)<=0){hotT=.26-.15*p.hot;Sound.warn(p.hot)}}else hotT=0; // 越接近極限，警示越急
   if(p.event==='hit'){shake=.5;Sound.bad();r.combo=0;if(r.cur)r.cur.hit=1}

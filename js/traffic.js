@@ -7,7 +7,7 @@ const POOL=['truck','truck','car','car','car','suv','suv','van','van','moped','m
 const memo=new Map(),COUNT={truck:4,car:6,suv:6,van:5,moped:5,cyclist:5};let hold=null;
 /* 出發前先把所有車建好（藏在場景裡讓著色器一起編譯），騎到一半才不會頓 */
 X.warm=async tick=>{const m=World.photo?'p':'l';if(hold&&hold.m===m)return;if(hold)scene.remove(hold.g);hold={m,g:new THREE.Group()};hold.g.visible=false;let t=performance.now();for(const k in COUNT)for(let i=0;i<COUNT[k];i++){hold.g.add(model(k,(i+.5)/COUNT[k]));if(performance.now()-t>60){tick&&tick();await new Promise(r=>setTimeout(r,0));t=performance.now()}}scene.add(hold.g)};
-function model(k,r){const n=COUNT[k],v=Math.min(n-1,r*n|0),key=k+v+(World.photo?'p':'');let m=memo.get(key);if(!m)memo.set(key,m=make(k,v));const g=new THREE.Group();for(const q of m){const w=new THREE.Mesh(q.geometry,q.material);w.castShadow=true;w.receiveShadow=true;w.userData.rd=q.userData.rd;w.userData.hd=q.userData.hd;g.add(w)}const q=KIND[k];g.userData.v=v;g.add(g.userData.ct=World.contact(q.L*(q.W<1?1.05:1.1),q.W<1?.62:q.W*1.22,q.W<1?1:0));if(World.time.night)glow(k,g);return g}
+function model(k,r){const n=COUNT[k],v=Math.min(n-1,r*n|0),key=k+v+(World.photo?'p':'');let m=memo.get(key);if(!m){memo.set(key,m=make(k,v));m.vol=Hit.vol({children:m},KIND[k].W>1?KIND[k].W/2+.03:9)}const g=new THREE.Group();for(const q of m){const w=new THREE.Mesh(q.geometry,q.material);w.castShadow=true;w.receiveShadow=true;w.userData.rd=q.userData.rd;w.userData.hd=q.userData.hd;g.add(w)}const q=KIND[k];g.userData.v=v;g.userData.vol=m.vol;g.add(g.userData.ct=World.contact(q.L*(q.W<1?1.05:1.1),q.W<1?.62:q.W*1.22,q.W<1?1:0));if(World.time.night)glow(k,g);return g}
 function make(k,vr){const g=new THREE.Group(),B=new World.Batch(),R=new World.Batch(),H=new World.Batch();let cur=B;const M=World.M4,P=World.mats.plain,C=World.mats.car,S=Bike.surf,I=M(0,0,0),cy=World.CYL,b=World.BOX;
   const bx=(x,y,z,sx,sy,sz,c,rx=0,m=P)=>cur.add(b,m,M(x,y,z,0,sx,sy,sz,rx),c),put=(geo,c,m=C,m4=I)=>cur.add(geo,m,m4,c),both=(s,c,u0,u1,a0,a1,off=.012,m=C)=>{put(s.patch(u0,u1,a0,a1,off,4,4),c,m);const f=q=>Array.isArray(q)?q.map(x=>180-x):180-q;put(s.patch(u0,u1,f(a1),f(a0),off,4,4),c,m)};
   const wh=(x,z,q,w)=>{B.add(WC,P,M(x,q,z,0,q,w,q,0,Math.PI/2),'#1a1b1d');const s=Math.sign(x);B.add(cy,C,M(x+s*w*.32,q,z,0,q*.66,w*.42,q*.66,0,Math.PI/2),'#b4b9be');B.add(cy,C,M(x+s*w*.5,q,z,0,q*.18,w*.14,q*.18,0,Math.PI/2),'#6c7176');for(let i=0;i<5;i++){const a=i*1.257;B.add(b,P,M(x+s*w*.535,q+Math.cos(a)*q*.4,z+Math.sin(a)*q*.4,0,.012,q*.2,q*.2,a),'#2a2c2e')}};
@@ -85,7 +85,7 @@ X.update=function(p,dt,range,level,obs=[]){const dir=p.dir;clock+=dt;const blink
     if((c.s-p.s)*dir<-90||Math.abs(c.s-p.s)>480||c.s<6||c.s>T.len-6){kill(c);X.list.splice(i,1)}}};
 let clock=0;
 /* 碰撞：回傳 {rel,c,first} 或 null */
-X.check=function(p){for(const c of X.list){if(!c.down&&Math.abs(c.s-p.s)<c.L/2+.85&&Math.abs(c.d-p.d)<c.W/2+.3){const first=c.hitT<=0;c.hitT=.8;return{first,rel:Math.abs(p.v-(c.dir===p.dir?1:-1)*c.v),c}}}return null};
+X.check=function(p){for(const c of X.list){const far=p.shape?1.6:0;if(!c.down&&Math.abs(c.s-p.s)<c.L/2+(far||.85)&&Math.abs(c.d-p.d)<c.W/2+(far||.3)){const at=far?Hit.touch(p,c.g,c.g.userData.vol):{x:0,z:9};if(!at)continue;const first=c.hitT<=0;c.hitT=.8;return{first,at,rel:Math.abs(p.v-(c.dir===p.dir?1:-1)*c.v),c}}}return null};
 /* 碰撞後停車：對向車停在原地；同向車停幾秒再靠邊開走，免得堵住車道 */
 X.halt=(c,p,hard)=>{c.stop=Math.max(c.stop,hard?c.dir===p.dir?7:99:3)};
 /* 騎士飛過車子上方時，腳下車頂的高度 */

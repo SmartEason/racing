@@ -209,6 +209,7 @@ window.DATA136={"step":3.0,"n":8701,"road":{"b":[-445585.0,-477400.0,11087.0],"z
 </script>
 <script>/* 版本號與更新紀錄。每次更新：在最上面加一筆，第一筆就是目前版本 */
 window.CHANGELOG=[
+ {v:'1.9.1',d:'2026-12-29',t:'貼身碰撞',c:['碰撞範圍改成貼著機車、騎士和對方車輛的實際外形，真的碰到才算','壓車時碰撞範圍會跟著身體傾斜；後照鏡擦到不算','護欄和擋土牆也改成車身或騎士碰到才算，直立時可以騎得更靠邊','擦撞車側時會順著車身滑開，不會瞬間跳到車頭']},
  {v:'1.9.0',d:'2026-12-29',t:'傾角極限 45°',c:['三台車的極限傾角都改成 45°，超過就會摔車','到 40° 會先提醒：畫面閃紅字、警示聲越來越急、腳架磨地','一直按著方向鍵會慢慢壓到極限，看到提醒就放開一下','「輕鬆騎」最多壓到 43°，不會因傾角摔車','過彎速度比以前低，所有車的舊紀錄已清除；過彎評分和獎牌時間跟著調整']},
  {v:'1.8.1',d:'2026-12-29',t:'撞車反應',c:['撞上腳踏車或機車時，對方的車會倒地滑出去，騎士也會被撞飛','撞飛的距離依兩車的重量和速度計算；你扶車起來時，對方也會回到路邊再出發']},
  {v:'1.8.0',d:'2026-12-29',t:'白牌 158 精細化',c:['白牌依真車長寬高重新校正比例，補上浮動碟、ABS 齒環、水箱護罩、油箱蓋、開關、縫線和螺絲等細節','白牌改為 158 c.c.、16.3 匹，加速更快，並有彎道 ABS 和彎道 TCS','白牌性能改變，舊的白牌紀錄已清除']},
@@ -1417,7 +1418,8 @@ class Phys{
     this.ax=lerp(this.ax,(nv-v)/dt,Math.min(1,dt*20));this.v=nv;this.thr=thr;this.bf=bf;this.br=br;this.brk=Math.max(bf,br);
     this.x+=Math.sin(this.h)*nv*dt;this.z+=Math.cos(this.h)*nv*dt;this.locate();
     /* --- 路側碰撞 --- */
-    const sg=this.d>0?1:-1,t=T.side[sg>0?1:0][clamp(this.i,0,T.n-1)],lb=t===3?4.3:t?4.62:6.4,ad=Math.abs(this.d);this.scrape=Math.max(0,this.scrape-dt*3);this.off=ad>4.75;
+    const sg=this.d>0?1:-1,t=T.side[sg>0?1:0][clamp(this.i,0,T.n-1)],ad=Math.abs(this.d),lb=t&&this.shape?ad>2.8?Math.min(4.9,ad-Hit.over(this,sg,t,T.wallH[sg>0?1:0][clamp(this.i,0,T.n-1)],hr)):9:t===3?4.3:t?4.62:6.4; // 車身或騎士真的碰到牆才算
+    this.scrape=Math.max(0,this.scrape-dt*3);this.off=ad>4.75;
     if(ad>lb){const out=Math.sin(e)*dir*sg*this.v;T.pos(this.s,lb*sg,0,_t);this.x=_t.x;this.z=_t.z;this.d=lb*sg;
       if(out>(t?5.2:7.5)*F.hit){this.why=t===1?'撞上擋土牆':t?'撞上護欄':'衝出路面';this.fall(sg*dir);this.event='crash';return}
       if(out>0){this.h=hr+dir*sg*.045;this.v*=1-clamp(out*.05+.03,0,.4);this.scrape=1;this.lean*=.4;this.event='hit'}else if(t){this.v*=1-.35*dt;this.scrape=Math.max(this.scrape,.4)}}
@@ -1440,6 +1442,42 @@ K.ai=function(p,skill=.8,lane=1.7){const sp=p.sp,dir=p.dir,v=p.v,L=5+v*.42,t=T.p
   const mx=Math.min(1,Math.tan((sp.lean-4)*DEG)*G/Math.max(.5,p.acmd(v)));return{steer:clamp(a/Math.max(.5,p.acmd(v)),-mx,mx),thr:dv>0?clamp(dv*.5,0,tl):0,brk:dv<-.3?clamp(-dv*.25,0,.8):0}};
 })();
 </script>
+<script>/* 貼身碰撞：直接從模型量出外形，不用方框估。
+   車輛＝8 公分格子的左右邊界；玩家＝填滿機車、腿、上半身的點，跟著壓車和重心側掛一起動 */
+(function(){
+const X=window.Hit={},V=()=>new THREE.Vector3();
+const C=X.C=.08,NY=36,NZ=80,Z0=-NZ*C/2,PC=.09,SLIM=.05; // SLIM：玩家兩側往內縮，寧可稍微重疊也不要沒碰到就摔。 PC：玩家取樣點的間距
+/* 把網格表面撒成間距約 5 公分的點；f(x,y,z,頂點編號) */
+function scan(q,m4,f){const g=q.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count,a=V(),b=V(),c=V();
+  for(let i=0;i+2<n;i+=3){const p=I?I.getX(i):i,r=I?I.getX(i+1):i+1,s=I?I.getX(i+2):i+2;a.fromBufferAttribute(P,p).applyMatrix4(m4);b.fromBufferAttribute(P,r).applyMatrix4(m4);c.fromBufferAttribute(P,s).applyMatrix4(m4);
+    const k=Math.min(120,Math.max(1,Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/.05)));
+    for(let u=0;u<=k;u++)for(let v=0;v<=k-u;v++){const s_=u/k,t=v/k,w=1-s_-t;f(a.x*w+b.x*s_+c.x*t,a.y*w+b.y*s_+c.y*t,a.z*w+b.z*s_+c.z*t,p)}}}
+const solid=q=>q.isMesh&&!q.userData.shared&&q.geometry.attributes.position&&!(q.material.transparent&&q.material.map);
+/* 車輛外形（以車子自己的座標）；w：半車寬，突出去的後照鏡不算 */
+X.vol=(root,w=9)=>{const lo=new Float32Array(NY*NZ).fill(9),hi=new Float32Array(NY*NZ).fill(-9);for(const q of root.children){if(!solid(q))continue;q.updateMatrix();scan(q,q.matrix,(x,y,z)=>{const i=Math.floor(y/C),j=Math.floor((z-Z0)/C);if(i<0||j<0||i>=NY||j>=NZ||Math.abs(x)>w)return;const k=i*NZ+j;if(x<lo[k])lo[k]=x;if(x>hi[k])hi[k]=x})}
+  return{lo,hi}};
+X.inside=(v,x,y,z)=>{const i=Math.floor(y/C),j=Math.floor((z-Z0)/C);if(i<0||j<0||i>=NY||j>=NZ)return false;const k=i*NZ+j;return x>=v.lo[k]&&x<=v.hi[k]};
+/* 玩家外形：分成機車、腿、上半身三組點；把手以上的後照鏡不算 */
+const memo={};
+X.body=(b,key)=>{if(memo[key])return memo[key];b.root.updateMatrixWorld(true);const inv=b.root.matrixWorld.clone().invert(),m4=new THREE.Matrix4(),G=[new Map(),new Map(),new Map()];
+  b.root.traverse(q=>{if(!solid(q))return;let t=0;for(let p=q;p;p=p.parent){if(p===b.up){t=2;break}if(p===b.rider){t=1;break}}const sw=q.isSkinnedMesh&&q.geometry.attributes.skinWeight;m4.multiplyMatrices(inv,q.matrixWorld);
+    scan(q,m4,(x,y,z,i)=>{if(!t&&Math.abs(x)>.2&&y>b.J.hand.y+.06)return;const g=G[sw?(sw.getY(i)>.5?2:1):t],k=Math.floor(y/PC)*1000+Math.floor(z/PC)+500,o=g.get(k);if(!o)g.set(k,[x,x,(Math.floor(y/PC)+.5)*PC,(Math.floor(z/PC)+.5)*PC]);else{if(x<o[0])o[0]=x;if(x>o[1])o[1]=x}})});
+  const L=G.map(g=>{const a=[];for(let[l,h,y,z]of g.values()){const e=Math.min(SLIM,(h-l)/2);l+=e;h-=e;const n=Math.max(1,Math.ceil((h-l)/.12));for(let i=0;i<=n;i++)a.push(l+(h-l)*i/n,y,z)}return new Float32Array(a)});
+  return memo[key]={bike:L[0],legs:L[1],up:L[2],hip:b.J.hip.clone(),hang:b.type==='sport'?.4:b.type==='street'?.28:.16,shift:b.type==='sport'?.13:.05}};
+/* 逐點走過玩家外形，座標為「壓車之後、還沒轉車頭」：x 左、y 離地、z 前；f 回傳 true 就停 */
+X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l),s=Math.sin(l),run=(A,cu,su,dx)=>{for(let i=0;i<A.length;i+=3){let x=A[i],y=A[i+1];if(cu!==1){const u=x-S.hip.x,v=y-S.hip.y;x=S.hip.x+dx+u*cu-v*su;y=S.hip.y+u*su+v*cu}if(f(x*c-y*s,x*s+y*c,A[i+2]))return true}return false};
+  if(run(S.bike,1,0,0))return true;if(p.crash)return false; // 摔車後騎士已經飛出去，只剩車
+  if(run(S.legs,1,0,0))return true;const a=l*S.hang;return run(S.up,Math.cos(a)||1,Math.sin(a),-l*S.shift)};
+/* 護欄、擋土牆的內側面在高度 y 處離中線多遠；沒擋到就回傳很大的數 */
+const face=(t,h,y)=>t===1?(y<=h?5.05+.16*h*Math.max(0,y+.5)/(h+.5):99):t===2?(y<=.78?4.92:99):t===3?(y<=.46?4.62:y<=1.18?4.68:99):99;
+/* 車身或騎士超出路側多少公尺（>0 表示碰到） */
+X.over=(p,sg,t,wallH,hr)=>{let m=-9;const a=p.h+(p.yaw||0)-hr,c=Math.cos(a)*sg,s=Math.sin(a)*sg,d=Math.abs(p.d);X.each(p,(x,y,z)=>{const q=d-x*c+z*-s-face(t,wallH,y);if(q>m)m=q;return false});return m};
+/* 玩家是否碰到車輛模型 g：回傳 {x,z}（接觸點在對方座標的平均位置）或 null */
+const M=new THREE.Matrix4(),N=new THREE.Matrix4(),E=new THREE.Euler(0,0,0,'YXZ');
+X.touch=(p,g,vol)=>{g.updateMatrixWorld(true);M.makeRotationFromEuler(E.set(-(p.slope||0),p.h+(p.yaw||0),0)).setPosition(p.x,p.y,p.z);N.copy(g.matrixWorld).invert().multiply(M);const e=N.elements;let n=0,sx=0,sz=0;
+  X.each(p,(x,y,z)=>{const a=e[0]*x+e[4]*y+e[8]*z+e[12],b=e[1]*x+e[5]*y+e[9]*z+e[13],c=e[2]*x+e[6]*y+e[10]*z+e[14];if(X.inside(vol,a,b,c)){n++;sx+=a;sz+=c}return false});return n?{x:sx/n,z:sz/n,n}:null};
+})();
+</script>
 <script>/* 輸入：按鍵綁定、漸進力道、半力鍵、手把、觸控 → 類比值 */
 (function(){
 const I=window.Input={};
@@ -1773,7 +1811,7 @@ const POOL=['truck','truck','car','car','car','suv','suv','van','van','moped','m
 const memo=new Map(),COUNT={truck:4,car:6,suv:6,van:5,moped:5,cyclist:5};let hold=null;
 /* 出發前先把所有車建好（藏在場景裡讓著色器一起編譯），騎到一半才不會頓 */
 X.warm=async tick=>{const m=World.photo?'p':'l';if(hold&&hold.m===m)return;if(hold)scene.remove(hold.g);hold={m,g:new THREE.Group()};hold.g.visible=false;let t=performance.now();for(const k in COUNT)for(let i=0;i<COUNT[k];i++){hold.g.add(model(k,(i+.5)/COUNT[k]));if(performance.now()-t>60){tick&&tick();await new Promise(r=>setTimeout(r,0));t=performance.now()}}scene.add(hold.g)};
-function model(k,r){const n=COUNT[k],v=Math.min(n-1,r*n|0),key=k+v+(World.photo?'p':'');let m=memo.get(key);if(!m)memo.set(key,m=make(k,v));const g=new THREE.Group();for(const q of m){const w=new THREE.Mesh(q.geometry,q.material);w.castShadow=true;w.receiveShadow=true;w.userData.rd=q.userData.rd;w.userData.hd=q.userData.hd;g.add(w)}const q=KIND[k];g.userData.v=v;g.add(g.userData.ct=World.contact(q.L*(q.W<1?1.05:1.1),q.W<1?.62:q.W*1.22,q.W<1?1:0));if(World.time.night)glow(k,g);return g}
+function model(k,r){const n=COUNT[k],v=Math.min(n-1,r*n|0),key=k+v+(World.photo?'p':'');let m=memo.get(key);if(!m){memo.set(key,m=make(k,v));m.vol=Hit.vol({children:m},KIND[k].W>1?KIND[k].W/2+.03:9)}const g=new THREE.Group();for(const q of m){const w=new THREE.Mesh(q.geometry,q.material);w.castShadow=true;w.receiveShadow=true;w.userData.rd=q.userData.rd;w.userData.hd=q.userData.hd;g.add(w)}const q=KIND[k];g.userData.v=v;g.userData.vol=m.vol;g.add(g.userData.ct=World.contact(q.L*(q.W<1?1.05:1.1),q.W<1?.62:q.W*1.22,q.W<1?1:0));if(World.time.night)glow(k,g);return g}
 function make(k,vr){const g=new THREE.Group(),B=new World.Batch(),R=new World.Batch(),H=new World.Batch();let cur=B;const M=World.M4,P=World.mats.plain,C=World.mats.car,S=Bike.surf,I=M(0,0,0),cy=World.CYL,b=World.BOX;
   const bx=(x,y,z,sx,sy,sz,c,rx=0,m=P)=>cur.add(b,m,M(x,y,z,0,sx,sy,sz,rx),c),put=(geo,c,m=C,m4=I)=>cur.add(geo,m,m4,c),both=(s,c,u0,u1,a0,a1,off=.012,m=C)=>{put(s.patch(u0,u1,a0,a1,off,4,4),c,m);const f=q=>Array.isArray(q)?q.map(x=>180-x):180-q;put(s.patch(u0,u1,f(a1),f(a0),off,4,4),c,m)};
   const wh=(x,z,q,w)=>{B.add(WC,P,M(x,q,z,0,q,w,q,0,Math.PI/2),'#1a1b1d');const s=Math.sign(x);B.add(cy,C,M(x+s*w*.32,q,z,0,q*.66,w*.42,q*.66,0,Math.PI/2),'#b4b9be');B.add(cy,C,M(x+s*w*.5,q,z,0,q*.18,w*.14,q*.18,0,Math.PI/2),'#6c7176');for(let i=0;i<5;i++){const a=i*1.257;B.add(b,P,M(x+s*w*.535,q+Math.cos(a)*q*.4,z+Math.sin(a)*q*.4,0,.012,q*.2,q*.2,a),'#2a2c2e')}};
@@ -1851,7 +1889,7 @@ X.update=function(p,dt,range,level,obs=[]){const dir=p.dir;clock+=dt;const blink
     if((c.s-p.s)*dir<-90||Math.abs(c.s-p.s)>480||c.s<6||c.s>T.len-6){kill(c);X.list.splice(i,1)}}};
 let clock=0;
 /* 碰撞：回傳 {rel,c,first} 或 null */
-X.check=function(p){for(const c of X.list){if(!c.down&&Math.abs(c.s-p.s)<c.L/2+.85&&Math.abs(c.d-p.d)<c.W/2+.3){const first=c.hitT<=0;c.hitT=.8;return{first,rel:Math.abs(p.v-(c.dir===p.dir?1:-1)*c.v),c}}}return null};
+X.check=function(p){for(const c of X.list){const far=p.shape?1.6:0;if(!c.down&&Math.abs(c.s-p.s)<c.L/2+(far||.85)&&Math.abs(c.d-p.d)<c.W/2+(far||.3)){const at=far?Hit.touch(p,c.g,c.g.userData.vol):{x:0,z:9};if(!at)continue;const first=c.hitT<=0;c.hitT=.8;return{first,at,rel:Math.abs(p.v-(c.dir===p.dir?1:-1)*c.v),c}}}return null};
 /* 碰撞後停車：對向車停在原地；同向車停幾秒再靠邊開走，免得堵住車道 */
 X.halt=(c,p,hard)=>{c.stop=Math.max(c.stop,hard?c.dir===p.dir?7:99:3)};
 /* 騎士飛過車子上方時，腳下車頂的高度 */
@@ -1918,7 +1956,7 @@ async function prebuild(x,z,txt){$('load').classList.remove('off');$('ltx').text
 let dummy=null;const obs=[];
 function eject(hard){dropDummy();dummy=G.dummy=Bike.dummy(bike);Bike.throwDummy(dummy,phys,hard);scene.add(dummy.root);bike.rider.visible=false}
 function dropDummy(){if(dummy){scene.remove(dummy.root);dummy.root.traverse(q=>q.geometry&&q.geometry.dispose());dummy=G.dummy=null}if(bike)bike.rider.visible=true}
-function setBike(t){dropDummy();if(bike){scene.remove(bike.root);bike.root.traverse(q=>{q.geometry&&q.geometry.dispose();q.skeleton&&q.skeleton.dispose()})}bike=G.bike=Bike.build(t,false,Garage.skin(t));scene.add(bike.root)}
+function setBike(t){dropDummy();if(bike){scene.remove(bike.root);bike.root.traverse(q=>{q.geometry&&q.geometry.dispose();q.skeleton&&q.skeleton.dispose()})}bike=G.bike=Bike.build(t,false,Garage.skin(t));scene.add(bike.root);bike.shape=Hit.body(bike,t+(bike.av?'p':'l'))}
 function nightLight(){head.visible=!!World.time.night;head.intensity=World.time.night?520:0}
 function dropGates(){for(const g of gates){scene.remove(g);g.traverse(q=>{if(q.isMesh){q.geometry.dispose();if(q.material.emissiveMap&&q.material.emissiveMap===q.material.map&&!Object.values(World.mats).includes(q.material)){q.material.map.dispose();q.material.dispose()}}})}gates=[]}
 function toMenu(){G.state='menu';dropGates();Traffic.clear();if(ghostBike){scene.remove(ghostBike.root);ghostBike=null}setBike(S.bike);phys=G.phys=new Bike.Phys(S.bike,12050,1);phys.v=9;nightLight();show('menu');refreshUI()}
@@ -1957,7 +1995,7 @@ function autoRes(dt){fps=lerp(fps,1/Math.max(dt,.001),.04);if(!playing())return;
   q=Math.round(q*20)/20;if(Math.abs(q-prScale)>.01){prScale=q;size()}}
 G.fps=()=>fps;
 function frame(dt){
-  if(G.state==='pause'||G.busy)return;autoRes(dt);acc+=dt;
+  if(G.state==='pause'||G.busy)return;phys.shape=bike.shape;autoRes(dt);acc+=dt;
   if(G.state==='count'){const o=run.cd;run.cd-=dt;const n=Math.ceil(run.cd);if(n!==Math.ceil(o)&&n<=3&&n>=1)Sound.beep(0);$('cd').textContent=run.cd>3?'':n>0?n:'';if(run.cd<=0){G.state='ride';Sound.beep(1);pop('出發','go');$('cd').textContent=''}
     const i=Input.update(dt,cfg(),S.sens);phys.thr=i.thr;phys.bf=i.bf;phys.br=i.br;phys.brk=Math.max(i.bf,i.br);phys.rpm=lerp(phys.rpm,phys.sp.idle+i.thr*(phys.sp.red*.55),Math.min(1,dt*8));acc=0;snap()}
   if(Garage.isOpen()){acc=0;snap()}
@@ -2003,7 +2041,7 @@ function lineRule(dt){const p=phys,r=run,L=r.line,off=p.d*p.dir;
   r.crossT+=dt;r.cleanS=p.s;if(r.cur)r.cur.x=1}
 let hotT=0;function rules(dt){const p=phys,r=run;r.t+=dt;
   if(p.event==='crash'){p.event=null;crash(p.why||'摔車',/撞上|衝出/.test(p.why));return}
-  if(p.crash){const h=Traffic.check(p);if(h&&!(h.rel>4&&Traffic.knock(h.c,p))){const c=h.c,w=p.s>=c.s?1:-1;Traffic.halt(c,p,true);p.v=0;T.pos(c.s+w*(c.L/2+.95),p.d,0,v3);p.x=v3.x;p.z=v3.z;p.locate()} // 倒地的車被車身擋住，不會穿過去
+  if(p.crash){const h=Traffic.check(p);if(h&&!(h.rel>4&&Traffic.knock(h.c,p))){const c=h.c,end=Math.abs(h.at.z)>c.L/2-.55;Traffic.halt(c,p,true);if(end)p.v=0;else{p.v*=.98;p.crash.h=T.at(p.s,{}).h+(Math.cos(p.crash.h-T.at(p.s,{}).h)<0?Math.PI:0)}T.pos(p.s+(end?Math.sign(h.at.z)*c.dir*.08:0),p.d+(end?0:Math.sign(p.d-c.d||1)*.04),0,v3);p.x=v3.x;p.z=v3.z;p.locate()} // 倒地的車被車身擋住：撞車頭車尾就停下，擦側面就順著滑，不會穿過去
     if(p.crash.t>2.6){dropDummy();p.reset(Traffic.clearS(p.s,p.dir));p.v=3;Input.zero();camH=p.h}return}
   if(p.hot){shake=Math.max(shake,.1+p.hot*.16);if((hotT-=dt)<=0){hotT=.26-.15*p.hot;Sound.warn(p.hot)}}else hotT=0; // 越接近極限，警示越急
   if(p.event==='hit'){shake=.5;Sound.bad();r.combo=0;if(r.cur)r.cur.hit=1}

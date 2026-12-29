@@ -86,7 +86,8 @@ class Phys{
     this.ax=lerp(this.ax,(nv-v)/dt,Math.min(1,dt*20));this.v=nv;this.thr=thr;this.bf=bf;this.br=br;this.brk=Math.max(bf,br);
     this.x+=Math.sin(this.h)*nv*dt;this.z+=Math.cos(this.h)*nv*dt;this.locate();
     /* --- 路側碰撞 --- */
-    const sg=this.d>0?1:-1,t=T.side[sg>0?1:0][clamp(this.i,0,T.n-1)],lb=t===3?4.3:t?4.62:6.4,ad=Math.abs(this.d);this.scrape=Math.max(0,this.scrape-dt*3);this.off=ad>4.75;
+    const sg=this.d>0?1:-1,t=T.side[sg>0?1:0][clamp(this.i,0,T.n-1)],ad=Math.abs(this.d),lb=t&&this.shape?ad>2.8?Math.min(4.9,ad-Hit.over(this,sg,t,T.wallH[sg>0?1:0][clamp(this.i,0,T.n-1)],hr)):9:t===3?4.3:t?4.62:6.4; // 車身或騎士真的碰到牆才算
+    this.scrape=Math.max(0,this.scrape-dt*3);this.off=ad>4.75;
     if(ad>lb){const out=Math.sin(e)*dir*sg*this.v;T.pos(this.s,lb*sg,0,_t);this.x=_t.x;this.z=_t.z;this.d=lb*sg;
       if(out>(t?5.2:7.5)*F.hit){this.why=t===1?'撞上擋土牆':t?'撞上護欄':'衝出路面';this.fall(sg*dir);this.event='crash';return}
       if(out>0){this.h=hr+dir*sg*.045;this.v*=1-clamp(out*.05+.03,0,.4);this.scrape=1;this.lean*=.4;this.event='hit'}else if(t){this.v*=1-.35*dt;this.scrape=Math.max(this.scrape,.4)}}
