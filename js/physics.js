@@ -21,7 +21,7 @@ class Phys{
   constructor(type,s,dir,opt){this.sp=opt?.spec||K.SPECS[type];this.dir=dir;this.opt={assist:0,ab:false,gear:'auto',abs:true,tcs:true,fall:'std',...opt};this.reset(s)}
   reset(s){const p=T.at(s,{}),d=1.85*this.dir,q=T.pos(s,d,0,new THREE.Vector3());
     this.v=0;this.lean=0;this.flick=0;this.steer=0;this.h=p.h+(this.dir<0?Math.PI:0);this.x=q.x;this.y=q.y;this.z=q.z;this.s=s;this.d=d;this.i=p.i;this.slope=Math.atan(p.g*this.dir);
-    this.pitch=0;this.yaw=0;this.wh=0;this.land=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
+    this.pitch=0;this.zf=this.zr=this.vf=this.vr=0;this.kf=0;this.kr=[];this.yaw=0;this.wh=0;this.land=0;this.gear=0;this.rpm=this.sp.idle;this.ax=0;this.axL=0;this.alat=0;this.thr=0;this.brk=0;this.bf=0;this.br=0;
     this.slide=0;this.slipF=0;this.slipR=0;this.lockF=false;this.lockR=false;this.spin=false;this.absOn=0;this.tcsOn=0;this.shiftT=0;this.shiftC=0;this.deny=0;this.scrape=0;this.off=false;this.crash=null;this.event=null;this.why='';this.err=0;this.nT=(this.nT||0)+1}
   vred(g){const G_=this.sp.gears;return this.sp.top/3.6*1.02*G_[G_.length-1]/G_[g]} // 該檔紅線時速
   // 方向鍵打到底所要求的側向加速度：比極限傾角多 3°，確保壓得到極限
@@ -102,11 +102,22 @@ class Phys{
       if(out>0){this.h=hr+dir*sg*.045;this.v*=1-clamp(out*.05+.03,0,.4);this.scrape=1;this.lean*=.4;this.event='hit'}else if(t){this.v*=1-.35*dt;this.scrape=Math.max(this.scrape,.4)}}
     if(this.s<4||this.s>T.len-4)this.v*=.9;
     const p=T.pos(this.s,this.d,0,_t);let gy=p.y;if(ad>4.7)gy-=(ad-4.7)*.3;this.y=lerp(this.y,gy,Math.min(1,dt*30));this.slope=lerp(this.slope,slope,Math.min(1,dt*10));
-    this.pitch=lerp(this.pitch,clamp(-this.axL*.0095,-.08,.1)*(1-Math.min(1,this.wh*5)),Math.min(1,dt*9))}
+    this.suspend(dt,road?1:4,slope)}
+  /* 前後避震：各是一組彈簧＋阻尼，zf／zr 是比靜止時多壓縮多少（公尺）。
+     荷重來自加減速的重心轉移、上下坡、過彎離心力、路面起伏和坑洞；只影響車身動作，抓地力的荷重轉移在 step() 裡算 */
+  suspend(dt,rough,slope){const sp=this.sp,q=sp.sus,v=this.v,W=sp.mass*G,F0=W*sp.wf,R0=W-F0,o=this._g||(this._g={});
+    const d=sp.mass*(this.ax+G*Math.sin(slope))*sp.hl,cn=Math.min(1.6,Math.hypot(1,this.alat/G))*Math.cos(slope),g1=T.at(this.s-this.dir*3,o).g,g2=T.at(this.s+this.dir*3,o).g,az=1+clamp(v*v*(g2-g1)*this.dir/6/G,-.35,.5); // 過凹處變重、過坡頂變輕
+    const up=Math.min(1,this.wh*25);let Lf=(F0*cn*az-d)*(1-up),Lr=R0*cn*az+d+up*(F0-d)*.6;
+    const k=this.kr;if(k.length&&(k[0][0]-=v*dt)<=0)this.vr+=k.shift()[1]; // 後輪晚一點壓到同一個坑
+    const n=Math.min(.10,v*.0042)*rough*Math.sqrt(dt*120);this.vf+=(Math.random()-.5)*n;this.vr+=(Math.random()-.5)*n;
+    const one=(z,vz,L,L0,sag,tr)=>{const w2=G/sag,lim=tr-sag,x=z/lim,t=sag*(L/L0-1);vz+=(w2*(t-z*(1+.8*Math.max(0,x)*x))-2*(vz>0?.38:.62)*Math.sqrt(w2)*vz)*dt;z+=vz*dt;if(z>lim){z=lim;vz=Math.min(0,vz)}else if(z<-sag){z=-sag;vz=Math.max(0,vz)}return[z,vz]};
+    [this.zf,this.vf]=one(this.zf,this.vf,Lf,F0,q[0],q[2]);[this.zr,this.vr]=one(this.zr,this.vr,Lr,R0,q[1],q[3]);this.pitch=(this.zf-this.zr)/1.3}
+  /* 坑洞、落地：f 是撞擊力道 0～1 */
+  kick(f,front){this.vf+=f*.95;if(!front&&this.kr.length<4)this.kr.push([1.3,f*.95])}
   stepCrash(dt){const c=this.crash;this.wh=lerp(this.wh,0,Math.min(1,dt*8));c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);c.w*=Math.exp(-dt*1.6);this.yaw+=c.w*Math.min(1,this.v*.25)*dt; // 倒地後邊滑邊轉
     this.x+=Math.sin(c.h)*this.v*dt;this.z+=Math.cos(c.h)*this.v*dt;this.locate();const lim=4.4;
     if(Math.abs(this.d)>lim){T.pos(this.s,lim*Math.sign(this.d),0,_t);this.x=_t.x;this.z=_t.z;this.d=lim*Math.sign(this.d);this.v*=.93}
-    this.lean=lerp(this.lean,c.side*1.42,Math.min(1,dt*7));this.pitch=lerp(this.pitch,0,Math.min(1,dt*5));this.thr=this.bf=this.br=this.brk=0;this.rpm=lerp(this.rpm,this.sp.idle,Math.min(1,dt*3));this.y=T.pos(this.s,this.d,0,_t).y+.06}
+    this.lean=lerp(this.lean,c.side*1.42,Math.min(1,dt*7));this.pitch=0;this.zf*=Math.exp(-dt*6);this.zr*=Math.exp(-dt*6);this.vf=this.vr=0;this.thr=this.bf=this.br=this.brk=0;this.rpm=lerp(this.rpm,this.sp.idle,Math.min(1,dt*3));this.y=T.pos(this.s,this.d,0,_t).y+.06}
   locate(){const q=T.project(this.x,this.z,this.i,this._o||(this._o={}));this.s=q.s;this.d=q.d;this.i=q.i}
   fall(side){if(this.crash)return;this.crash={t:0,side:side||1,h:this.h,v:this.v,w:-(side||1)*Math.min(3.2,this.v*.16)};this.slide=0;this.scrape=1}
 }

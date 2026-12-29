@@ -15,7 +15,7 @@ def bis(f,lo,hi):
         if f(m)>0:lo=m
         else:hi=m
     return m
-for n,(t80,t100,top) in enumerate([(7.5,17.5,125),(6.5,17,130),(5,16,135),(4,14,140)]):
+for n,(t80,t100,top) in enumerate([(7.5,17.5,125),(6.5,17,135),(5,16,142),(4,14,150)]):
     b,x=1,3
     for _ in range(12):
         x=bis(lambda q:run(top,b,q)[80]-t80,0,12);b=bis(lambda q:(lambda r:r[100]-r.get(80,0)-(t100-t80))(run(top,q,x)),.3,4)

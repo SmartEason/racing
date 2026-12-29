@@ -21,7 +21,7 @@ Garage.load({get:store.get,set:store.set,
 if(Garage.isNew&&!Garage.owned(S.bike)){S.bike='scooter'} // 第一次有車庫：從已擁有的白牌開始
 const course=()=>COURSES.find(c=>c.id===S.course)||COURSES[0];
 let view=null; // 物理狀態在兩個固定步之間的內插，畫面與鏡頭都用它
-const IK=['x','y','z','h','lean','slope','pitch','yaw','wh'];let prev=null,prevT=0;
+const IK=['x','y','z','h','lean','slope','zf','zr','yaw','wh'];let prev=null,prevT=0;
 function snap(){prev=prev||{};for(const k of IK)prev[k]=phys[k];prevT=phys.nT}
 function interp(a){if(!view||Object.getPrototypeOf(view)!==phys)view=Object.create(phys);if(!prev||prevT!==phys.nT)snap();for(const k of IK)view[k]=lerp(prev[k],phys[k],a);G.view=view}
 /* ---------- 輸入 ---------- */
@@ -112,8 +112,8 @@ function frame(dt){
 /* 前方彎道在目前車速下需要的傾角（正＝右彎），騎士用來提早挪身體 */
 function curveAhead(p){const o=curveAhead.o||(curveAhead.o={});let k=0;for(const t of[.35,.7,1.05])k-=T.at(clamp(p.s+p.dir*p.v*t,0,T.len),o).k*p.dir/3;return Math.atan(p.v*p.v*k/9.81)}
 function render(dt){const p=view;potholes(p,dt);
-  const bump=p.v>1?(Math.random()-.5)*Math.min(.008,p.v*.0003)*(p.off?7:1)+(p.absOn>0?(Math.random()-.5)*.012:0)-jolt*.05*Math.cos(jT*34):0;
-  Bike.pose(bike,{x:p.x,y:p.y,z:p.z,h:p.h,yaw:p.yaw,lean:p.lean,slope:p.slope,pitch:p.pitch,wh:p.wh,v:p.lockF&&p.lockR?0:p.v,steerVis:p.steer*(p.v<6?1.6:.5),brk:p.brk,bump,lit:lightOn(),pre:curveAhead(p)},dt);if(!p.crash)bike.shape.update();
+  const bump=p.v>1?(Math.random()-.5)*Math.min(.003,p.v*.0001)*(p.off?4:1):0; // 只剩細微震動，坑洞和路面起伏交給避震
+  Bike.pose(bike,{x:p.x,y:p.y,z:p.z,h:p.h,yaw:p.yaw,lean:p.lean,slope:p.slope,zf:p.zf,zr:p.zr,wh:p.wh,v:p.lockF&&p.lockR?0:p.v,steerVis:p.steer*(p.v<6?1.6:.5),brk:p.brk,bump,lit:lightOn(),pre:curveAhead(p)},dt);if(!p.crash)bike.shape.update();
   const on=lightOn(),ng=!!World.time.night,fpv=camMode===2&&playing()&&!p.crash;bike.lampM.color.set(on?'#fffbe8':ng?'#17181b':'#a3a29c');camera(dt);
   beamT=Math.max(0,beamT-dt);const lit=beamT>.38||beamT>0&&beamT<.24;beam.visible=lit||on&&!fpv;if(lit){beam.scale.setScalar(1.5);beam.position.set(p.x+Math.sin(p.h)*1.15,p.y+.9,p.z+Math.cos(p.h)*1.15)}else if(on){beam.scale.setScalar(ng?.95:.6);bike.root.updateMatrixWorld(true);bike.body.localToWorld(beam.position.copy(bike.lampAt))}$('beam').classList.toggle('on',lit);$('beam').classList.toggle('lo',on&&!lit);
   dashT+=dt;if(dashT>.12){dashT=0;if(S.bike==='scooter')Bike.dash(Math.round(p.v*3.6),p.rpm/p.sp.red)}
@@ -121,7 +121,7 @@ function render(dt){const p=view;potholes(p,dt);
   World.update(cam,v3.set(p.x+Math.sin(p.h)*26,p.y,p.z+Math.cos(p.h)*26),dt);R.render(scene,cam);fpN++;World.Mirror.update({R,scene,cam,p,bike,fp:camMode===2&&playing()&&!p.crash},dt)}
 const v3=new THREE.Vector3();
 /* 壓過坑洞：車身一沉、鏡頭一震、一聲悶響；只有感覺，不影響抓地力和秒數 */
-let hs=0,jolt=0,jT=0,dashT=0;function potholes(p,dt){jolt*=Math.exp(-dt*9);jT+=dt;if(phys.land){const f=phys.land;phys.land=0;if(!p.crash){jolt=Math.max(jolt,f*.8);jT=0;if(playing()){shake=Math.max(shake,f*.35);Sound.thud(f*.8)}}}const a=Math.min(hs,p.s),b=Math.max(hs,p.s);hs=p.s;if(b-a>6||b-a<1e-4||p.crash||p.v<3)return;const H=T.holes;let l=0,r=H.length;while(l<r){const m=l+r>>1;H[m].s<a?l=m+1:r=m}for(;l<H.length&&H[l].s<b;l++){const h=H[l];if(Math.abs(h.d-p.d)>h.r+.08)continue;const f=h.b*Math.min(1,p.v/16);if(f>jolt*.6){jolt=Math.max(jolt,f);jT=0;if(playing()){shake=Math.max(shake,f*.38);Sound.thud(f)}}}}
+let hs=0,jolt=0,jT=0,dashT=0;function potholes(p,dt){jolt*=Math.exp(-dt*9);jT+=dt;if(phys.land){const f=phys.land;phys.land=0;if(!p.crash){phys.kick(f*1.3,true);if(playing()){shake=Math.max(shake,f*.35);Sound.thud(f*.8)}}}const a=Math.min(hs,p.s),b=Math.max(hs,p.s);hs=p.s;if(b-a>6||b-a<1e-4||p.crash||p.v<3)return;const H=T.holes;let l=0,r=H.length;while(l<r){const m=l+r>>1;H[m].s<a?l=m+1:r=m}for(;l<H.length&&H[l].s<b;l++){const h=H[l];if(Math.abs(h.d-p.d)>h.r+.08)continue;const f=h.b*Math.min(1,p.v/16);if(f>jolt*.6){jolt=Math.max(jolt,f);phys.kick(f);if(playing()){shake=Math.max(shake,f*.38);Sound.thud(f)}}}}
 G.frame=frame;
 /* ---------- 規則 / 獎金（只賺不扣） ---------- */
 const TRIAL=.5; // 試騎（還沒買的車）獎金折半
