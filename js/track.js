@@ -61,6 +61,8 @@ T.project=(x,z,hint,o)=>{const X=T.x,Z=T.z,n=T.n;let a=0,b=n-1;if(hint>=0){a=Mat
   let m=1e18,bi=a;for(let i=a;i<=b;i++){const dx=X[i]-x,dz=Z[i]-z,d=dx*dx+dz*dz;if(d<m){m=d;bi=i}}
   let best=1e18;for(let i=Math.max(0,bi-1);i<=Math.min(n-2,bi);i++){const ex=X[i+1]-X[i],ez=Z[i+1]-Z[i],L=ex*ex+ez*ez,t=clamp(((x-X[i])*ex+(z-Z[i])*ez)/L,0,1);
     const px=x-X[i]-ex*t,pz=z-Z[i]-ez*t,d=px*px+pz*pz;if(d<best){best=d;o.i=bi;o.s=(i+t)*T.step;o.d=(-ez*px+ex*pz)/Math.sqrt(L)}}
+  // 折線只是近似：在彎裡再修兩次，讓 (s,d) 剛好是 T.pos 的反函數，過折點時才不會左右跳
+  if(Math.abs(T.k[bi])>1/90&&Math.abs(o.d)<9){const q=T._j||(T._j={});for(let e=0;e<2;e++){T.at(o.s,q);const c=Math.cos(q.h),w=Math.sin(q.h),rx=x-q.x,rz=z-q.z;o.d=-rx*c+rz*w;o.s=clamp(o.s+clamp((rx*w+rz*c)/Math.max(.3,1+q.k*o.d),-2,2),0,T.len)}o.i=clamp(Math.round(o.s/T.step),0,n-1)}
   return o};
 /* 路側：0 開放 1 擋土牆 2 護欄 3 橋欄 */
 function buildSides(){
@@ -86,6 +88,16 @@ function buildCorners(){
     while(j<n&&gap<4){if(K[j]*sg>=th){ang+=Math.abs(K[j])*st;if(Math.abs(K[j])>mk){mk=Math.abs(K[j]);mi=j}end=j;gap=0}else{if(K[j]*sg<-th/2)break;gap++}j++}
     ang*=180/Math.PI;if(ang>18)C.push({s0:i*st,s1:end*st,apex:mi*st,R:1/mk,ang,left:sg>0});i=Math.max(end+1,i+1)}
 }
+/* 把 o 往旁邊移到離路中心 d 的位置，只動左右、不動前後。
+   不能用 T.pos(o.s,d) 重設：彎道外側一整片都投影到同一個 s，會被一直放回原點，變成看不見的牆 */
+T.shift=(o,d)=>{const h=T.at(o.s,T._h||(T._h={})).h,e=d-o.d;o.x-=Math.cos(h)*e;o.z+=Math.sin(h)*e;o.d=d};
+/* 路側資料的索引：模型從 i*3 公尺畫到 (i+1)*3 公尺，碰撞也用同一格，看得到的牆和擋得住的牆才會對齊 */
+T.sideI=s=>clamp(Math.floor(s/3+1e-6),0,T.n-1);
+/* 沒有牆也沒有護欄的路段（side 0）：lim＝車子中心最多能離路中心多遠；ek：0 草地（軟，只會慢下來）、1 路緣矮坎、2 房屋正面 */
+T.edgeI=s=>clamp(Math.round(s),0,T.lim[0].length-1);
+/* 立在可騎範圍內的桿子（標誌、電線桿、拱門柱），每 6 公尺一格 */
+T.posts=new Map();T.addPost=(s,d,r,name)=>{const v=T.pos(s,d,0,new THREE.Vector3()),q={s,d,r,name,x:v.x,y:v.y,z:v.z},k=Math.floor(s/6);let a=T.posts.get(k);if(!a)T.posts.set(k,a=[]);a.push(q);return q};
+T.dropPost=q=>{const a=T.posts.get(Math.floor(q.s/6)),i=a?a.indexOf(q):-1;if(i>=0)a.splice(i,1)};
 /* 依曲率求某抓地力下的安全速度 */
 T.vmax=(s,a)=>Math.sqrt(a/Math.max(Math.abs(T.at(s,T._q||(T._q={})).k),1e-4));
 T.allowed=(s,dir,v,a,b)=>{let m=99;const L=v*v/(2*b)+12;for(let d=0;d<L;d+=3){const q=s+dir*d;if(q<0||q>T.len)break;const u=T.vmax(q,a);const w=Math.sqrt(u*u+2*b*Math.max(0,d-2));if(w<m)m=w}return m};

@@ -137,3 +137,7 @@ header p{color:var(--dim)}
 @media (max-width:480px){#menu header{gap:8px}#menu header .shield{width:62px;height:43px;font-size:23px}#menu header h1{font-size:24px}.vbtn{padding:9px 10px;font-size:15px}.vbtn+.gbtn{padding:5px 9px}}
 @media (max-width:350px){#menu header .shield{display:none}}
 @media (max-height:480px) and (min-width:560px){.vbtn{padding:5px 12px;font-size:14px}.corner{position:absolute;top:12px;left:204px;right:auto;bottom:auto;display:flex;margin:0}.corner .tip{display:none}}
+/* 搖桿設定 */
+.padlive{display:grid;grid-template-columns:auto minmax(0,1fr) 62px;gap:6px 12px;align-items:center;margin:2px 0 8px}.padlive span{color:var(--dim);font-size:14px}.padlive b{font:700 16px var(--num),var(--tc);text-align:right}.padlive i{display:block;height:12px;background:rgba(244,243,238,.14);border-radius:3px;overflow:hidden;position:relative}.padlive u{display:block;height:100%;background:var(--line);transform-origin:0 50%;transform:scaleX(0)}.padlive i.c u{background:linear-gradient(var(--line),var(--line)) 50% 0/6px 100% no-repeat;transform:none}
+.pad button:focus,.pad input:focus{outline:3px solid var(--line);outline-offset:2px}
+.sbody{overflow-x:hidden}.rng output[data-w],#sbox .rng output{width:auto;min-width:46px}

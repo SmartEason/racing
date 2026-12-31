@@ -1,0 +1,14 @@
+/* 模擬搖桿：fakePad({std:true}) 後改 FP.axes / FP.set(i,v)；padTest() 檢查線性與綁定；padRide(course,bike,ms) 用搖桿騎一趟 */
+window.fakePad=(o={})=>{const g={id:o.id||(o.std===false?'T.Flight Stick (Vendor: 044f Product: b108)':'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 02fd)'),mapping:o.std===false?'':'standard',connected:true,index:0,axes:o.axes||[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false})),set(i,v){this.buttons[i]={value:v,pressed:v>.5}},rum:0,vibrationActuator:{playEffect(){g.rum++;return Promise.resolve()}}};window.FP=g;navigator.getGamepads=()=>[g,null,null,null];return g};
+window.noPad=()=>{navigator.getGamepads=()=>[null,null,null,null];Pad.poll(.016,false)};
+window.padTest=()=>{const o={},P=(n=1,pl=true)=>{for(let i=0;i<n;i++)Pad.poll(1/60,pl)};const g=fakePad();P(2);o.名稱=Pad.name();
+ o.油門=[0,.25,.5,.75,1].map(v=>{g.set(7,v);P();return +Input.update(1/60,G.S.ride,G.S.sens).thr.toFixed(2)});g.set(7,0);o.煞車=[0,.25,.5,.75,1].map(v=>{g.set(6,v);P();return +Input.update(1/60,G.S.ride,G.S.sens).bf.toFixed(2)});g.set(6,0);
+ o.傾角指令=[-1,-.5,-.25,0,.25,.5,1].map(v=>{g.axes[0]=v;P();return +Input.update(1/60,G.S.ride,G.S.sens).steer.toFixed(2)});
+ /* 實際壓到的角度（60 km/h，直線上維持 1.2 秒） */
+ o.實際傾角=[.25,.5,.75,1].map(v=>{const p=new Bike.Phys('scooter',12000,1,{});p.v=17;g.axes[0]=v;P();let L=0;for(let i=0;i<150;i++){p.step(Input.update(1/120,G.S.ride,G.S.sens),1/120);p.v=17;p.d=1.8;L=Math.max(L,p.lean*57.3)}return +L.toFixed(1)});g.axes[0]=0;P();
+ const seq=(act,f)=>{Pad.bind(act);P(3,false);for(const[v,n]of f){v();P(n,false)}return Pad.label(act)};
+ fakePad({std:false,axes:[0,0,0,-1,0,0]});P(2,false);const q=FP;o.飛行搖桿=['lean','gas','brake','horn'].map(k=>k+'='+Pad.label(k));
+ o.綁踏板=seq('gas',[[()=>q.axes[3]=.2,8],[()=>q.axes[3]=1,30],[()=>q.axes[3]=-1,40]]);o.踏板值=[-1,-.5,0,.5,1].map(v=>{q.axes[3]=v;P();return +Pad.v.gas.toFixed(2)});q.axes[3]=-1;
+ o.綁反向傾車=seq('lean',[[()=>q.axes[2]=-.6,8],[()=>q.axes[2]=-1,30],[()=>q.axes[2]=0,40]]);o.反向值=[-1,-.5,0,.5,1].map(v=>{q.axes[2]=v;P();return +Pad.v.lean.toFixed(2)});q.axes[2]=0;
+ o.綁喇叭=seq('horn',[[()=>q.set(4,1),5],[()=>q.set(4,0),5]]);o.原視角鍵=Pad.label('cam');Pad.reset();G.S.pad.maps={};noPad();return o};
+window.padRide=async(course,bike,ms=20000,skill=.62,o={})=>{const g=fakePad(o.pad);G.S.course=course;G.S.bike=bike;G.S.ride={...Settings.PRESETS.std.ride,...o.ride};await G.start();const rr=G.R.render;if(!o.draw)G.R.render=()=>{};const t0=performance.now();while((G.state==='ride'||G.state==='count')&&performance.now()-t0<ms){const p=G.phys,i=Bike.ai(p,skill);const want=i.steer*p.acmd(p.v);g.axes[0]=Math.max(-1,Math.min(1,Math.atan(want/9.81)*57.3/46*.95+Math.sign(want)*.05));g.set(7,i.thr*.94+(i.thr>0?.03:0));g.set(6,i.brk);G.frame(1/60)}G.R.render=rr;const r=G.run;const out={t:+r.t.toFixed(1),s:G.phys.s|0,st:G.state,crash:r.crash,cross:r.cross,maxL:r.maxL|0,g:r.grades,rum:g.rum};noPad();return out};

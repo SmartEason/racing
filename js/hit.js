@@ -32,6 +32,8 @@ X.each=(p,f)=>{const S=p.shape;if(!S)return false;const l=p.lean||0,c=Math.cos(l
 const face=(t,h,y)=>t===1?(y<=h?5.05+.16*h*Math.max(0,y+.5)/(h+.5):99):t===2?(y<=.78?4.92:99):t===3?(y<=.46?4.62:y<=1.18?4.68:99):99;
 /* 車身或騎士超出路側多少公尺（>0 表示碰到） */
 X.over=(p,sg,t,wallH,hr)=>{let m=-9;const a=p.h+(p.yaw||0)-hr,c=Math.cos(a)*sg,s=Math.sin(a)*sg,d=Math.abs(p.d);X.each(p,(x,y,z)=>{const q=d-x*c+z*-s-face(t,wallH,y);if(q>m)m=q;return false});return m};
+/* 是否碰到直立的桿子 q（世界座標 x,z、半徑 r） */
+X.post=(p,q)=>{const a=p.h+(p.yaw||0),c=Math.cos(a),s=Math.sin(a),R=(q.r+.03)**2;return X.each(p,(x,y,z)=>{const u=p.x+x*c+z*s-q.x,w=p.z-x*s+z*c-q.z;return u*u+w*w<R})};
 /* 玩家是否碰到車輛模型 g：回傳 {x,z}（接觸點在對方座標的平均位置）或 null */
 const M=new THREE.Matrix4(),N=new THREE.Matrix4(),E=new THREE.Euler(0,0,0,'YXZ');
 X.touch=(p,g,vol)=>{g.updateMatrixWorld(true);M.makeRotationFromEuler(E.set(-(p.slope||0),p.h+(p.yaw||0),0)).setPosition(p.x,p.y,p.z);N.copy(g.matrixWorld).invert().multiply(M);const e=N.elements;let n=0,sx=0,sz=0;

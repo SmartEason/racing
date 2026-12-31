@@ -32,7 +32,7 @@ I.update=(dt,ride,sens)=>{const hf=on('half'),h=hf?.5:1,hb=hf?HALF_BRAKE:1;
     if(d){const t=d*h;if(A.steer*d<0){A.steer=clampS(A.steer)+d*1.5*up*dt;if(A.steer*d>=0){A.steer=0;wait=.16}}else if(wait>0)wait-=dt;else if(Math.abs(A.steer)<Math.abs(t)||on('half'))A.steer=to(A.steer,t,ks,ks,dt)}}
   else A.steer=A.steer*d<0?A.steer+d*ks*2.2*dt:to(A.steer,d*h,ks,ks*1.6,dt);
   let thr=A.thr,b=A.b,r=A.r,st=A.steer;
-  const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
-  if(gp){const x=gp.axes[0]||0;if(Math.abs(x)>.1)st=Math.sign(x)*Math.pow((Math.abs(x)-.1)/.9,1.4);thr=Math.max(thr,gp.buttons[7]?.value||0);b=Math.max(b,gp.buttons[6]?.value||0)}
-  const linked=!ride.split||I.touch.brake;return{thr,bf:b,br:linked?Math.max(r,b*.3):r,steer:st,up}};
+  /* 搖桿：推多少就是多少，不做漸進；鍵盤正在壓車時以鍵盤為準 */
+  let ang;if(window.Pad&&Pad.on){const p=Pad.v;thr=Math.max(thr,p.gas);b=Math.max(b,p.brake);if(ride.split)r=Math.max(r,p.rear);if(Math.abs(A.steer)<.02&&(p.lean||Pad.used())){st=ang=p.lean}}
+  const linked=!ride.split||I.touch.brake;return{thr,bf:b,br:linked?Math.max(r,b*.3):r,steer:st,ang,up:ang===undefined?up:up*1.7}};
 })();

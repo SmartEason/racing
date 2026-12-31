@@ -137,7 +137,7 @@ W.init=function(sc,q,custom){scene=sc;W.setQuality(q,custom);
   geos.far={broad:treeGeo(2),bamboo:bambooGeo(2),palm:palmGeo(9.5,.11,4,2.5,.9,2),fern:palmGeo(4.6,.13,4,2.7,.55,2),banana:palmGeo(1.9,.12,4,2.3,.6,2),bush:bushGeo(1)}; // 遠樹只有幾十個像素高，用最省的外形
   for(const g of[geos,geos.low,geos.far]){g.broad2=g.broad;g.bush2=g.bush}mats.broad2=mats.broad;mats.bush=mats.broad;W.geosBase=geos;
   mats.roadStd=mats.road;mats.roadLam=L({map:mats.road.map});mats.road=Q.std?mats.roadStd:mats.roadLam;base={};for(const k of['road','ground','wall0','wall1','conc','tin','fac','side','broad','bamboo','palm','banana','grass','far','broad2','bush','hole'])base[k]=mats[k];
-  planSites();planSigns();planHoles();buildSky();buildFar();
+  planSites();planEdges();planSigns();planHoles();buildSky();buildFar();
   W.sun=new THREE.DirectionalLight('#fff',3);W.sun.shadow.bias=-.00012;W.sun.shadow.normalBias=.05;scene.add(W.sun,W.sun.target);
   W.hemi=new THREE.HemisphereLight('#fff','#777',1);scene.add(W.hemi);
   buildCity();
@@ -252,6 +252,23 @@ function planSites(){const S=T.sites=[],o={};
   // 建物旁不設護欄/牆
   for(const q of S){const a=Math.round(q.s/3),h=Math.ceil((q.r+1)/3),k=q.d>0?1:0;for(let i=a-h;i<=a+h;i++)if(T.side[k][i]!==3)T.side[k][i]=0}
 }
+/* ---------- 開放路側的邊界 ----------
+   沒有牆和護欄的地方，離路中心 5.95 公尺做一道看得到的水泥路緣；旁邊有房屋就以房屋正面為界；
+   放不下的地方（岔路、兩段路緊鄰）是草地，只會慢下來 */
+const CURB=5.95,FRONT={house:[q=>q.w/2+.15,3.75],tin:[q=>q.w/2+1,3.4],shop:[()=>4.6,3.7],shrine:[()=>2.6,3.1],bat:[()=>6.6,2.2],pavilion:[()=>7.2,6.7],stall:[()=>3,2.75]};
+function planEdges(){const n=T.n,N=Math.ceil(T.len)+2;T.curb=[new Uint8Array(n),new Uint8Array(n)];T.lim=[new Float32Array(N).fill(6.9),new Float32Array(N).fill(6.9)];T.ek=[new Uint8Array(N),new Uint8Array(N)];T.cb=[new Float32Array(N).fill(CURB),new Float32Array(N).fill(CURB)];
+  for(let q=0;q<2;q++){const sg=q?1:-1,C=T.curb[q],L=T.lim[q],E=T.ek[q];
+    for(let i=0;i<n-1;i++){if(T.side[q][i]||T.br[i]>=0||T.br[Math.min(n-1,i+1)]>=0)continue;let ok=1;for(const w of T.sites)if(w.d*sg>0&&Math.abs(w.s-(i+.5)*3)<w.r+2.5){ok=0;break}
+      if(ok)for(const e of[0,1]){const j=i+e,x=T.x[j]-Math.cos(T.h[j])*6.2*sg,z=T.z[j]+Math.sin(T.h[j])*6.2*sg;for(const m of T.near(x-9,z-9,x+9,z+9))if(Math.abs(m-i)>9){const u=Math.hypot(T.x[m]-x,T.z[m]-z);if(u<5.6){ok=0;break}}}
+      C[i]=ok}
+    for(let i=0;i<n;){let j=i;while(j<n&&C[j]===C[i])j++;if(C[i]&&j-i<3)C.fill(0,i,j);i=j}
+    for(let s=0;s<N;s++){const i=T.sideI(s);if(C[i]){L[s]=CURB-.2;E[s]=1}
+      else if(!T.side[q][i]){let m=6.9;const o=T.at(s,{}),x=o.x-Math.cos(o.h)*6*sg,z=o.z+Math.sin(o.h)*6*sg;for(const k of T.near(x-9,z-9,x+9,z+9))if(Math.abs(k-i)>9)m=Math.min(m,Math.max(5.2,Math.hypot(T.x[k]-o.x,T.z[k]-o.z)-5.2));L[s]=m}}
+    /* 接到牆、護欄、橋欄之前，路緣慢慢收進來，騎在路肩上不會突然被橫移 */
+    const K=T.cb[q],ty=s=>T.side[q][T.sideI(s)],D=new Float32Array(N).fill(99);let u=99;for(let s=0;s<N;s++){u=ty(s+.01)?ty(s+.01)===3?-3:0:u+1;D[s]=u}u=99;for(let s=N-1;s>=0;s--){u=ty(s-.01)?ty(s-.01)===3?-3:0:u+1;D[s]=Math.min(D[s],u)}
+    for(let s=0;s<N;s++){const c=Math.min(CURB,5.06+.11*D[s]);K[s]=c;L[s]=ty(s+.01)?4.86:Math.min(L[s],c-.2+(E[s]?0:.9*clamp(D[s]/8,0,1)))}
+    for(const w of T.sites){if(w.d*sg<=0)continue;const f=FRONT[w.type],h=f[0](w),l=Math.max(4.95,Math.abs(w.d)-f[1]-.35);for(let s=Math.max(0,Math.floor(w.s-h));s<=Math.min(N-1,Math.ceil(w.s+h));s++)if(!T.side[q][T.sideI(s)]&&l<6.9){L[s]=l;E[s]=2}}
+    for(const g of[1,-1])for(let s=g>0?1:N-2;s>0&&s<N-1;s+=g)if(!ty(s+.01)&&!E[s]&&!ty(s-g+.01))L[s]=Math.min(L[s],L[s-g]+.22)}} // 草地邊界不會突然跳一截
 /* ---------- 帶狀網格 ---------- */
 const _v=V();
 /* 路面破損：固定位置。k 0 大坑、1 雙坑、2 龜裂、3 補丁；d 離路中心、r 半徑、b 顛簸強度 */
@@ -267,11 +284,14 @@ function planSigns(){const L=T.signs=[],MR=T.mirrors=[],o={},n=T.n;
   const at=(s,sg,{hw,hh,l,yc,out,front})=>{if(s<8||s>T.len-8)return null;const i=Math.round(s/3);for(let k=-1;k<=1;k++){const j=clamp(i+k,0,n-1);if(T.br[j]>=0||T.side[sg>0?1:0][j]===3)return null}
     for(const q of L)if(q.sg===sg&&Math.abs(q.s-s)<q.l+l+.25)return null;
     const h=wall(s,sg,l);let d=out,y=yc,y0=0,dp=out;
-    if(h){if(h<=1.7&&!front){d=dp=5.05+.16*h+.21;y0=h-.35;y=Math.max(yc,h+.3+hh)}else{y=Math.max(yc,front?yc:2.12+hh);dp=4.97;d=Math.min(4.85,face(y-hh,h)-hw-.06)}}
-    else{let near=false;for(const q of T.sites)if(q.d*sg>0&&Math.abs(q.s-s)<q.r+l+.4){near=true;if(Math.abs(q.d)-4.3<4.75+hw*2)return null}if(near){d=dp=Math.min(out,4.78+hw);y=Math.max(yc,2.1+hh)}}
+    let arm=0,flush=0;const C=T.curb[sg>0?1:0],sd=T.side[sg>0?1:0][T.sideI(s)];
+    if(h){if(front&&h>1.25){flush=1;y=clamp(1.8,.5,h-hh-.06);d=dp=face(y,h)}
+      else if(h<=2.35||front){d=dp=5.05+.16*h+.21;y0=h-.35;y=Math.max(front?0:yc,h+(front?.12:.3)+hh)}
+      else{y=Math.max(yc,2.12+hh);if(y+.1>h){d=dp=5.05+.16*h+.21;y0=h-.35;y=h+.3+hh}else{arm=1;dp=face(y,h)+.05;d=face(y-hh,h)-hw-.06}}}
+    else{if(!sd&&C[T.sideI(s)]&&C[T.sideI(s-l)]&&C[T.sideI(s+l)]){d=dp=Math.max(out,CURB+.13+(yc-hh>1.95?0:hw));y0=-.55}let near=false;for(const q of T.sites)if(q.d*sg>0&&Math.abs(q.s-s)<q.r+l+.4){near=true;if(Math.abs(q.d)-4.3<4.75+hw*2)return null}if(near){d=dp=Math.min(out,4.78+hw);y=Math.max(yc,2.1+hh)}}
     if(d+hw>6.25&&poleSide(s)===sg&&Math.abs(s-Math.round(s/PS)*PS)<l+.5)return null;
     T.pos(s,(d+hw*.5)*sg,0,_v);for(const m of T.near(_v.x-9,_v.z-9,_v.x+9,_v.z+9))if(Math.abs(m-i)>9&&Math.hypot(T.x[m]-_v.x,T.z[m]-_v.z)<5.3+hw)return null;
-    return{s,sg,d,y,y0,dp,l,h}};
+    return{s,sg,d,y,y0,dp,l,h,arm,flush}};
   const put=(s,sg,off,z,e)=>{for(const k of off){const q=at(s+k,sg,z);if(q){L.push(Object.assign(q,e));return q}}return null};
   const J=[0,3,-3,6,-6,9,-9,12,-12,16,-16,20,-20];
   T.corners.forEach(c=>{if(c.R<22&&c.ang>62){const sg=c.left?1:-1,q=put(c.apex,sg,J.slice(0,7),{hw:.22,hh:.46,l:.95,yc:2.65,out:5.7},{k:'mirror'});if(q){T.at(q.s,o);T.pos(q.s,(q.d-.35)*sg,q.y,_v);MR.push({s:q.s,sg,x:_v.x,y:_v.y,z:_v.z,ry:o.h+sg*Math.PI/2})}}});
@@ -279,15 +299,25 @@ function planSigns(){const L=T.signs=[],MR=T.mirrors=[],o={},n=T.n;
     put(s,dir,J.map(x=>x*-dir),{hw:.475,hh:.475,l:.12,yc:2.05,out:5.6},{k:'warn',m:'w'+(left?'L':'R')+(ser?'s':c.ang>100&&c.R<24?'h':'c')})}});
   for(let k=1;k*1000<T.len;k++)for(const sg of[1,-1])put(k*1000,sg,J.slice(0,7),{hw:.31,hh:.465,l:.12,yc:1.75,out:5.55},{k:'km',n:k});
   for(const l of T.landmarks)for(const dir of[1,-1]){const s=l[1]-dir*70,e={k:'brown',n:l[0],hs:l[1],w:1};if(!put(s,dir,wall(s,dir,1)?[]:J.concat([26,-26,32,-32]),{hw:1,hh:.39,l:.15,yc:2.4,out:6.1},e))put(s,dir,J.concat([26,-26,32,-32]),{hw:.64,hh:.25,l:.15,yc:2.35,out:5.75},{...e,w:.64})}
-  T.corners.forEach(c=>{if(c.R>=34)return;const sg=c.left?1:-1;for(let s=c.s0+2;s<c.s1;s+=Math.max(5,c.R*.34))put(s,sg,[0,1.2,-1.2],{hw:.27,hh:.31,l:.3,yc:1.3,out:5.35,front:1},{k:'chev'})})}
+  T.corners.forEach(c=>{if(c.R>=34)return;const sg=c.left?1:-1;for(let s=c.s0+2;s<c.s1;s+=Math.max(5,c.R*.34))put(s,sg,[0,1.2,-1.2],{hw:.27,hh:.31,l:.3,yc:1.3,out:5.45,front:1},{k:'chev'})});
+  // 桿子站在騎得到的地方就要有碰撞；電線桿也是
+  for(const q of L){if(q.arm||q.flush||q.h||T.side[q.sg>0?1:0][T.sideI(q.s)])continue;for(const e of q.k==='brown'&&q.dp===q.d?[-.7*q.w,.7*q.w]:[0])T.addPost(q.s,(q.dp+e)*q.sg,.045,q.k==='mirror'?'反光鏡桿':'標誌桿')}
+  for(let s=PS;s<T.len-5;s+=PS){const sg=poleSide(s);if(!T.side[sg>0?1:0][T.sideI(s)]&&T.br[T.sideI(s)]<0)T.addPost(s,6.5*sg,.14,'電線桿')}
+  T.signXZ=L.map(q=>{T.pos(q.s,q.d*q.sg,0,_v);return[_v.x,_v.z]});T.signBin=new Map();L.forEach(q=>{const k=Math.floor(q.s/6)+(q.sg>0?.5:0);T.signBin.set(k,1)})}
+/* 標誌前後幾公尺不種高草，免得擋住牌面 */
+const signNear=(s,sg,w)=>{for(let k=Math.floor((s-w)/6);k<=Math.floor((s+w)/6);k++)if(T.signBin.has(k+(sg>0?.5:0)))return true;return false}
 function ribbon(prof,s0,s1,o={}){const st=o.st||3,N=Math.max(1,Math.round((s1-s0)/st)),m=prof.length,P=[],UV=[],I=[];let vacc=o.v0!==undefined?o.v0:s0;
   for(let i=0;i<=N;i++){const s=lerp(s0,s1,i/N);const pf=o.f?o.f(s):prof;let acc=0;for(let j=0;j<m;j++){const q=pf[j];T.pos(s,q[0],q[1],_v);P.push(_v.x,_v.y,_v.z);if(j)acc+=Math.hypot(q[0]-pf[j-1][0],q[1]-pf[j-1][1]);if(o.uv)UV.push(...o.uv(q,j,s,i/N,acc));else UV.push(s/(o.us||4),acc/(o.vs||4))}
     if(i<N)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+1,c=a+m,d=c+1;I.push(a,b,c,b,d,c)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));if(o.color){const c=[];for(let i=0;i<P.length/3;i++)c.push(...o.color(i%m,Math.floor(i/m)));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3))}g.setIndex(I);g.computeVertexNormals();return g}
+/* 斷面封口：prof 是 [d,y] 多邊形，兩面都看得到 */
+function cap(B,prof,s,mat,col){const o=T.at(s,{}),P=[],Nn=[],U=[],I=[];for(const f of[1,-1])for(const q of prof){T.pos(s,q[0],q[1],_v);P.push(_v.x,_v.y,_v.z);Nn.push(Math.sin(o.h)*f,.2,Math.cos(o.h)*f);U.push(q[0]/6,q[1]/3.2)}const n=prof.length;for(let i=1;i<n-1;i++)I.push(0,i,i+1,n,n+i+1,n+i);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);B.add(g,mat,IDM,col)}
+const IDM=new THREE.Matrix4();
 /* ---------- 道路區塊 ---------- */
 const CH=40;const chunks=new Map(),tiles=new Map();
 const texCache=new Map();const cached=(k,f)=>{let t=texCache.get(k);if(!t)texCache.set(k,t=W.fog(new THREE.MeshLambertMaterial({map:f(),side:THREE.DoubleSide,alphaTest:.3}),{back:1}));return t};
-function sideOf(s,sg){return T.side[sg>0?1:0][clamp(Math.round(s/3),0,T.n-1)]}
+function sideOf(s,sg){return T.side[sg>0?1:0][T.sideI(s)]}
 function buildChunk(ci){
   const G=new THREE.Group(),a=ci*CH,b=Math.min(T.n-1,a+CH),s0=a*3,s1=b*3,B=new Batch(),o={},I=M4(0,0,0);
   const add=(g,m,cast,recv=true)=>{const q=new THREE.Mesh(g,m);q.castShadow=!!cast;q.receiveShadow=recv;q.userData.own=1;G.add(q);return q};
@@ -307,18 +337,31 @@ function buildChunk(ci){
       else if(t===3){const R=p=>sg>0?p:p.map(v=>[-v[0],v[1]]).reverse(),cc=()=>[.62,.61,.57],red=()=>[.42,.05,.03];add(ribbon(R([[4.62,0],[4.62,.46],[4.62,.46],[4.97,.46],[4.97,.46],[4.97,-.9]]),q0,q1,{st:rs,us:3,vs:2.4,color:cc}),mats.conc,true);
         for(const y of[.66,.93])add(ribbon(R([[4.74,y],[4.74,y+.08],[4.84,y+.08],[4.84,y],[4.74,y]]),q0,q1,{st:rs,color:red}),mats.plain,false);
         for(let s=q0;s<=q1;s+=3){T.pos(s,4.79*sg,.55,_v);const h=T.at(s,o).h;B.add(BOX,mats.conc,M4(_v.x,_v.y,_v.z,h,.26,1.14,.26),'#c9c6bc');B.add(BOX,mats.conc,M4(_v.x,_v.y+.6,_v.z,h,.34,.07,.34),'#dedbd1')}}
+      else if(t===0){const CB=T.curb[sg>0?1:0];for(let e=i;e<j;){let f=e;while(f<j&&CB[f]===CB[e])f++;if(CB[e]){const a0=e*3,a1=f*3,R=p=>sg>0?p:p.map(v=>[-v[0],v[1]]).reverse(),cl=[[.46,.44,.37],[.60,.59,.54],[.52,.53,.44],[.40,.43,.28],[.42,.41,.33]];
+          const K=T.cb[sg>0?1:0],pf=s=>{const f=clamp(s,0,K.length-1.01),k=f|0,c=lerp(K[k],K[k+1],f-k),z=(CURB-c)*.36;return R([[c,-.7],[c+.03,-.12+z],[c+.06,-.02+z],[c+.26,-.02+z],[c+.34,-.9]])};
+          add(ribbon(pf(a0),a0,a1,{f:pf,st:rs,us:3,vs:2.4,color:(k,m)=>{const c=cl[sg>0?k:4-k],q=.8+.34*noise(m*.8+a0,k*3+sg);return[c[0]*q,c[1]*q,c[2]*q]}}),mats.conc,true);
+          for(const[s,on]of[[a0,CB[e-1]],[a1,CB[f]]])if(!on)cap(B,pf(s),s,mats.conc,'#8f8c80');
+          for(let s=Math.ceil(a0/12)*12;s<a1;s+=12){T.at(s,o);if(Math.abs(o.k)<1/90)continue;T.pos(s,(T.cb[sg>0?1:0][T.edgeI(s)]+.16)*sg,.05+(CURB-T.cb[sg>0?1:0][T.edgeI(s)])*.36,_v);const h=o.h;B.add(BOX,mats.plain,M4(_v.x,_v.y,_v.z,h,.09,.16,.05),'#5b5e60');for(const g of[-1,1])B.add(BOX,mats.plain,M4(_v.x+Math.sin(h)*.03*g,_v.y+.02,_v.z+Math.cos(h)*.03*g,h,.075,.09,.01),g*sg>0?'#e8a21a':'#e9ebea')}}e=f}}
+      // 牆和護欄的端點封口，不會看到空心或薄片
+      if(t){const W0=T.wallH[sg>0?1:0],mr=p=>sg>0?p:p.map(v=>[-v[0],v[1]]).reverse();for(const[s,m,on]of[[q0,i,i>0&&A[i-1]===t],[q1,j,j<T.n&&A[j]===t]]){if(on||m<=0||m>=T.n-1)continue;const h=W0[Math.min(m,T.n-1)]||1.1;
+        if(t===1){const kind=hash(Math.floor(i/90),sg)>.5?1:0;cap(B,mr([[5.05,-.6],[5.05+h*.16,h],[5.05+h*.16+.42,h],[6.6+h*.16,h*.55],[6.6+h*.16,-1.4]]),s,mats['wall'+kind])}
+        else if(t===2&&hash(Math.floor(i/60),sg+5)>.62)cap(B,mr([[4.90,-.08],[4.97,.16],[5.05,.40],[5.08,.74],[5.24,.74],[5.34,-.35]]),s,mats.conc,'#98958a');
+        else if(t===2){T.pos(s,5.0*sg,.42,_v);const h=T.at(s,o).h;B.add(CYL,mats.plain,M4(_v.x,_v.y,_v.z,h,.11,.86,.11),'#8f9596');B.add(CYL,mats.plain,M4(_v.x,_v.y+.17,_v.z,h,.114,.36,.114),'#e8b21a')}}}
       i=j}}
+  // 路旁落石與露岩
+  for(let s=s0+hash(ci,71)*9;s<s1;s+=7+hash(s|0,72)*20)for(const sg of[-1,1]){const t=sideOf(s,sg);if(t===3||t===2||hash(s|0,sg+73)>.34||siteNear(s,7*sg)||signNear(s,sg,2))continue;const n=1+(hash(s|0,74)*3|0);for(let e=0;e<n;e++){const r=hash(s|0,e*5+sg),z=.28+r*r*.95,w=t===1?T.wallH[sg>0?1:0][T.sideI(s)]:0,d=t===1?6.9+w*.16+r*1.2:7.0+z+r*2.2,S=s+e*1.3;T.pos(S,d*sg,0,_v);let bad=false;for(const m of T.near(_v.x-9,_v.z-9,_v.x+9,_v.z+9))if(Math.abs(m-T.sideI(S))>9&&Math.hypot(T.x[m]-_v.x,T.z[m]-_v.z)<6.5+z){bad=true;break}if(bad)continue;const y=T.ground(_v.x,_v.z);B.add(ROCK,mats.conc,M4(_v.x,y+z*.18,_v.z,r*9,z*1.2,z*.8,z,r-.5,e),['#8b8574','#a09a88','#77725f','#7f8468'][(r*97|0)%4])}}
   // 橋墩、橋名
-  T.bridges.forEach((br,bi)=>{if(br[1]>=s0&&br[1]<s1){for(const[s,sg]of[[br[1]+1,1],[br[2]-1,-1],[br[1]+1,-1],[br[2]-1,1]]){T.at(s,o);T.pos(s,4.8*sg,.75,_v);B.add(BOX,mats.plain,M4(_v.x,_v.y,_v.z,o.h,.5,1.6,.5),'#8c8a82');const f=s<(br[1]+br[2])/2?Math.PI:0;const m=cached('b'+br[0],()=>Tex.bridge(br[0]));B.add(PLANE,m,M4(_v.x-Math.sin(o.h)*(f?.27:-.27),_v.y+.05,_v.z-Math.cos(o.h)*(f?.27:-.27),o.h+f,.36,1.2,1))}
+  T.bridges.forEach((br,bi)=>{if(br[1]>=s0&&br[1]<s1){for(const[s,sg]of[[br[1]+1,1],[br[2]-1,-1],[br[1]+1,-1],[br[2]-1,1]]){T.at(s,o);T.pos(s,4.93*sg,.75,_v);B.add(BOX,mats.plain,M4(_v.x,_v.y,_v.z,o.h,.5,1.6,.5),'#8c8a82');const f=s<(br[1]+br[2])/2?Math.PI:0;const m=cached('b'+br[0],()=>Tex.bridge(br[0]));B.add(PLANE,m,M4(_v.x-Math.sin(o.h)*(f?.27:-.27),_v.y+.05,_v.z-Math.cos(o.h)*(f?.27:-.27),o.h+f,.36,1.2,1))}
       for(let s=br[1]+14;s<br[2]-9;s+=20){T.at(s,o);T.pos(s,0,-5.2,_v);B.add(BOX,mats.plain,M4(_v.x,_v.y,_v.z,o.h,6.4,9,1.1),'#8f8d85')}if(br[2]-br[1]>25)add(ribbon([[4.9,-.35],[4.2,-1.1],[-4.2,-1.1],[-4.9,-.35]],br[1],br[2],{color:()=>[.7,.7,.68]}),mats.conc)}});
   // 標誌、反光鏡、導引牌（位置在 planSigns 排好）
   for(const q of T.signs){if(q.s<s0||q.s>=s1)continue;const sg=q.sg;T.at(q.s,o);const c=Math.cos(o.h),sn=Math.sin(o.h),P=mats.plain,stand=(d,top,r=.035,col='#a5aaac')=>{T.pos(q.s,d*sg,0,_v);B.add(CYL,P,M4(_v.x,_v.y+(top+q.y0-.6)/2,_v.z,0,r,top-q.y0+.6,r),col)},wd=(q.dp-q.d);
     const face=(w,h,mat,g=PLANE)=>{T.pos(q.s,q.d*sg,q.y,_v);B.add(g,mat,M4(_v.x-sn*.055*sg,_v.y,_v.z-c*.055*sg,o.h+(sg>0?Math.PI:0),w,h,1));if(Math.abs(wd)>.05)for(const e of[-.3,.3]){T.pos(q.s,(q.dp+q.d)/2*sg,q.y+e*h,_v);B.add(BOX,P,M4(_v.x-sn*.03*sg,_v.y,_v.z-c*.03*sg,o.h,Math.abs(wd)+w*.5,.035,.03),'#8d9294')}};
-    if(q.k==='warn'){stand(q.dp,q.y+.4);face(.95,.95,mats[q.m])}
-    else if(q.k==='km'){stand(q.dp,q.y+.4);face(.62,.93,cached('km'+q.n,()=>Tex.km(q.n)))}
-    else if(q.k==='brown'){if(Math.abs(wd)>.05)stand(q.dp,q.y+.3,.04);else for(const e of[-.7,.7])stand(q.d+e*q.w,q.y+.34*q.w,.04);face(2*q.w,.78*q.w,cached('l'+q.n,()=>Tex.brown(q.n,q.n==='赤崁頂'?'海拔 '+Math.round(T.at(q.hs,{}).y)+' 公尺':'')))}
-    else if(q.k==='chev'){const d=q.h?4.9:q.d;q.dp=d;stand(d,q.y+.3);T.pos(q.s,d*sg,0,_v);for(const f of[0,1]){const ry=o.h+(f?0:Math.PI)+(f?-1:1)*sg*-.55;B.add((sg>0?-1:1)*(f?-1:1)<0?PLANEF:PLANE,mats.chev,M4(_v.x+c*.12*sg+Math.sin(ry)*.2,_v.y+q.y,_v.z-sn*.12*sg+Math.cos(ry)*.2,ry,.62,.62,1))}}
-    else if(q.k==='mirror'){stand(q.dp,q.y+.12,.05,'#e2701c');const ry0=o.h+sg*Math.PI/2;T.pos(q.s,(q.d-.05)*sg,q.y-.02,_v);B.add(BOX,P,M4(_v.x,_v.y,_v.z,o.h,.07,.07,1.1),'#e2701c');if(Math.abs(wd)>.05){T.pos(q.s,(q.dp+q.d)/2*sg,q.y-.02,_v);B.add(BOX,P,M4(_v.x,_v.y,_v.z,o.h,Math.abs(wd)+.1,.07,.07),'#e2701c')}
+    if(q.k==='warn'){q.arm||stand(q.dp,q.y+.4);face(.95,.95,mats[q.m])}
+    else if(q.k==='km'){q.arm||stand(q.dp,q.y+.4);face(.62,.93,cached('km'+q.n,()=>Tex.km(q.n)))}
+    else if(q.k==='brown'){if(Math.abs(wd)>.05)q.arm||stand(q.dp,q.y+.3,.04);else for(const e of[-.7,.7])stand(q.d+e*q.w,q.y+.34*q.w,.04);face(2*q.w,.78*q.w,cached('l'+q.n,()=>Tex.brown(q.n,q.n==='赤崁頂'?'海拔 '+Math.round(T.at(q.hs,{}).y)+' 公尺':'')))}
+    else if(q.k==='chev'&&q.flush){for(const f of[0,1]){T.pos(q.s+(f?.225:-.225),(q.d-.19)*sg,0,_v);const ry=o.h+(f?0:Math.PI)+(f?-1:1)*sg*-.92;B.add((sg>0?-1:1)*(f?-1:1)<0?PLANEF:PLANE,mats.chev,M4(_v.x,_v.y+q.y,_v.z,ry,.54,.62,1));B.add(BOX,P,M4(_v.x-Math.sin(ry)*.02,_v.y+q.y,_v.z-Math.cos(ry)*.02,ry,.54,.62,.02),'#8d9294')}}
+    else if(q.k==='chev'){const d=q.d;stand(d,q.y+.3);T.pos(q.s,d*sg,0,_v);for(const f of[0,1]){const ry=o.h+(f?0:Math.PI)+(f?-1:1)*sg*-.55;B.add((sg>0?-1:1)*(f?-1:1)<0?PLANEF:PLANE,mats.chev,M4(_v.x+c*.12*sg+Math.sin(ry)*.2,_v.y+q.y,_v.z-sn*.12*sg+Math.cos(ry)*.2,ry,.62,.62,1))}}
+    else if(q.k==='mirror'){q.arm||stand(q.dp,q.y+.12,.05,'#e2701c');const ry0=o.h+sg*Math.PI/2;T.pos(q.s,(q.d-.05)*sg,q.y-.02,_v);B.add(BOX,P,M4(_v.x,_v.y,_v.z,o.h,.07,.07,1.1),'#e2701c');if(Math.abs(wd)>.05){T.pos(q.s,(q.dp+q.d)/2*sg,q.y-.02,_v);B.add(BOX,P,M4(_v.x,_v.y,_v.z,o.h,Math.abs(wd)+.1,.07,.07),'#e2701c')}
       for(const f of[-1,1]){const ry=ry0+f*.42;T.pos(q.s-f*sg*.47,(q.d-.16)*sg,q.y,_v);const D=(g,mat,z,r,t,col)=>B.add(g,mat,M4(_v.x+Math.sin(ry)*z,_v.y,_v.z+Math.cos(ry)*z,ry,r,r,t),col);D(DISH,P,-.03,.46,1,'#e2701c');D(DOME,mats.mirror,.0225,.405,.405)}}}
   // 路面坑洞與補丁
   for(const q of T.holes){if(q.s<s0||q.s>=s1)continue;const cu=(q.k&1)*.5,cv=q.k>1?0:.5,cr=d=>.007+.015*Math.max(0,1-Math.abs(d)/2.4);B.add(ribbon([[0,0],[0,0],[0,0]],q.s-q.l,q.s+q.l,{st:.8,f:()=>[-1,0,1].map(e=>[q.d+e*q.r,cr(q.d+e*q.r)]),uv:(p,j,S,t)=>{let u=j/2,v=t;if(q.f&1)u=1-u;if(q.f&2)v=1-v;return[cu+.004+u*.492,cv+.004+v*.492]}}),mats.hole,I)}
@@ -326,7 +369,7 @@ function buildChunk(ci){
     if(h>(t===1?.12:.5)){const w=.95+h*.65,y=d=>d>4.7?-(d-4.7)*.22+.014:.012;B.add(ribbon([[0,0],[0,0],[0,0]],s,e,{st:rs,f:()=>mr([[5.2-w*1.05,y(5.2-w*1.05)],[4.72,y(4.72)],[5.2,y(5.2)]]),uv:(q,j,S)=>[clamp((Math.abs(q[0])-5.2+w*1.05)/(w*1.05),.02,.98),S/5.2+h]}),mats.litter,I)}
     if(t===1&&sideOf(s+1,sg)===1&&sideOf(e-1,sg)===1&&noise(s*.017+sg*30,4.2)>.46){const H=T.wallH[sg>0?1:0],hh=S=>{const f=clamp(S/3,0,T.n-1.01),k=f|0;return lerp(H[k]||1.1,H[k+1]||1.1,f-k)};B.add(ribbon([[0,0],[0,0],[0,0]],s,e,{st:rs,f:S=>{const h=hh(S),b=Math.max(.12,h-1.45),fx=y=>5.05+.16*h*clamp((y+.5)/(h+.5),0,1);return mr([[fx(b)-.05,b],[fx(h)-.05,h-.02],[fx(h)+.22,h+.05]])},uv:(q,j,S)=>{const k=sg>0?j:2-j,h=hh(S);return[S/4,k===2?.985:k===1?.87:Math.max(.01,.87-.87*Math.min(1,(h-.12)/1.45))]}}),mats.vine,I)}}
   // 開花的芒草
-  if(W.photo&&mats.plume&&Q.grass>0){const L=[],r=rng(ci+4400),e=new THREE.Object3D();for(let s=s0;s<s1;s+=1.5/Math.max(.3,Q.grass))for(const sg of[-1,1]){const t=sideOf(s,sg),nz=noise(s*.012+sg*17,9.1);if(t===3||nz<.47||r()>(nz-.35)*2.1)continue;const h=t===1?T.wallH[sg>0?1:0][clamp(Math.round(s/3),0,T.n-1)]:0,d=t===1?5.75+h*.16+r()*.9:(t===2?6.25:5.9)+r()*1.8;if(siteNear(s,d*sg))continue;T.pos(s,d*sg,t===1?h*(d>6.2+h*.16?.72:.95)-.1:-(d-4.7)*.40,_v);e.position.copy(_v);e.rotation.set((r()-.5)*.12,r()*6.28,(r()-.5)*.12);const z=.72+r()*.5;e.scale.set(z*(.9+r()*.3),z,z);e.updateMatrix();L.push(e.matrix.clone())}
+  if(W.photo&&mats.plume&&Q.grass>0){const L=[],r=rng(ci+4400),e=new THREE.Object3D();for(let s=s0;s<s1;s+=1.5/Math.max(.3,Q.grass))for(const sg of[-1,1]){const t=sideOf(s,sg),nz=noise(s*.012+sg*17,9.1);if(t===3||nz<.47||r()>(nz-.35)*2.1)continue;const h=t===1?T.wallH[sg>0?1:0][T.sideI(s)]:0,d=t===1?5.75+h*.16+r()*.9:(t===2?6.25:5.9)+r()*1.8;if(siteNear(s,d*sg)||signNear(s,sg,7))continue;T.pos(s,d*sg,t===1?h*(d>6.2+h*.16?.72:.95)-.1:-(d-4.7)*.40,_v);e.position.copy(_v);e.rotation.set((r()-.5)*.12,r()*6.28,(r()-.5)*.12);const z=.72+r()*.5;e.scale.set(z*(.9+r()*.3),z,z);e.updateMatrix();L.push(e.matrix.clone())}
     if(L.length){const im=new THREE.InstancedMesh(geos.plume,mats.plume,L.length);L.forEach((x,i)=>im.setMatrixAt(i,x));im.receiveShadow=true;im.computeBoundingSphere();G.add(im)}}
   // 路面「慢」字
   T.corners.forEach((c,ci)=>{if(c.R<40)for(const dir of[1,-1]){const s=dir>0?c.s0-48:c.s1+48;if(s<s0||s>=s1||s<10)continue;const pv=T.corners[ci-dir];if(pv&&Math.abs((dir>0?pv.s1:pv.s0)-s)<8&&pv.R<40)continue;
@@ -342,7 +385,7 @@ function buildChunk(ci){
   if(s0<7400)for(let s=Math.ceil(s0/54)*54+hash(ci,5)*20;s<s1;s+=54){const d=hash(s,9)>.5?2:-1.6;T.at(s,o);if(T.br[o.i]>=0)continue;T.pos(s,d,.012,_v);B.add(CYL,mats.plain,M4(_v.x,_v.y,_v.z,o.h,.4,.02,.4,-Math.atan(o.g)),'#47484a');B.add(CYL,mats.plain,M4(_v.x,_v.y+.004,_v.z,o.h,.33,.02,.33,-Math.atan(o.g)),'#6d6a66')}
   for(const q of T.sites)if(q.s>=s0&&q.s<s1)buildSite(B,q,G);
   // 芒草
-  if(Q.grass>0){const L=[],r=rng(ci+900),m=new THREE.Matrix4(),e=new THREE.Object3D(),cc=[];for(let s=s0;s<s1;s+=.62/Q.grass){for(const sg of[-1,1]){if(r()>.72)continue;const t=sideOf(s,sg);if(t===3)continue;if(noise(s*.05,sg*9)<.28)continue;const d=t===1?5.6+T.wallH[sg>0?1:0][Math.round(s/3)]*.16+r()*.5:5.15+r()*2.6;if(T.sites.length&&siteNear(s,d*sg))continue;const y=t===1?T.wallH[sg>0?1:0][Math.min(T.n-1,Math.round(s/3))]-.15:-(d-4.7)*.36;T.pos(s,d*sg,y-.05,_v);e.position.copy(_v);e.rotation.set((r()-.5)*.2,r()*6.28,(r()-.5)*.2);const z=.55+r()*r()*1.25;e.scale.set(z*(.9+r()*.4),z,z);e.updateMatrix();L.push(e.matrix.clone());const g=r();cc.push(new THREE.Color().setRGB(.55+g*.45,.6+g*.3,.38+g*.3))}}
+  if(Q.grass>0){const L=[],r=rng(ci+900),m=new THREE.Matrix4(),e=new THREE.Object3D(),cc=[];for(let s=s0;s<s1;s+=.62/Q.grass){for(const sg of[-1,1]){if(r()>.72)continue;const t=sideOf(s,sg);if(t===3)continue;if(noise(s*.05,sg*9)<.28)continue;const d=t===1?5.6+T.wallH[sg>0?1:0][T.sideI(s)]*.16+r()*.5:5.15+r()*2.6;if(t===0&&d>5.75&&d<6.35&&T.curb[sg>0?1:0][T.sideI(s)])continue;if(T.sites.length&&siteNear(s,d*sg))continue;const y=t===1?T.wallH[sg>0?1:0][T.sideI(s)]-.15:-(d-4.7)*.36;T.pos(s,d*sg,y-.05,_v);e.position.copy(_v);e.rotation.set((r()-.5)*.2,r()*6.28,(r()-.5)*.2);const z=.55+r()*r()*1.25;e.scale.set(z*(.9+r()*.4),z,z);e.updateMatrix();L.push(e.matrix.clone());const g=r();cc.push(new THREE.Color().setRGB(.55+g*.45,.6+g*.3,.38+g*.3))}}
     if(L.length){const im=new THREE.InstancedMesh(geos.grass,mats.grass,L.length);L.forEach((x,i)=>{im.setMatrixAt(i,x);im.setColorAt(i,W.photo?cc[i].setRGB(1+cc[i].r*.25,1+cc[i].g*.12,1):cc[i])});im.receiveShadow=true;im.computeBoundingSphere();G.add(im)}}
   B.build(G);
   G.traverse(q=>{q.updateMatrix();q.matrixAutoUpdate=false});scene.add(G);return G}
@@ -407,10 +450,10 @@ function buildTile(tx,tz){const G=new THREE.Group(),x0=tx*TS,z0=tz*TS,c=T.near(x
   const N=g.attributes.normal;for(let k=0;k<n*n;k++){const s=sstep(.82,.6,N.getY(k));if(s>0){const a=W.photo?[.86,.74,.56]:[.27,.23,.15];for(let q=0;q<3;q++)CO[k*3+q]=lerp(CO[k*3+q],a[q],s*.6)}}
   const m=new THREE.Mesh(g,mats.ground);m.receiveShadow=true;m.userData.own=1;G.add(m);
   // 植被
-  const LQ=[0,1,2,3].map(()=>({broad:[],bamboo:[],palm:[],fern:[],banana:[],bush:[],broad2:[],bush2:[]})),r=rng(tx*733+tz*9176+5),st=6.4/Math.sqrt(Q.dens*(W.photo?.78:1)),e=new THREE.Object3D(),si=T.sites.filter(q=>q.x>x0-9&&q.x<x0+TS+9&&q.z>z0-9&&q.z<z0+TS+9);
+  const LQ=[0,1,2,3].map(()=>({broad:[],bamboo:[],palm:[],fern:[],banana:[],bush:[],broad2:[],bush2:[]})),r=rng(tx*733+tz*9176+5),st=6.4/Math.sqrt(Q.dens*(W.photo?.78:1)),e=new THREE.Object3D(),si=T.sites.filter(q=>q.x>x0-9&&q.x<x0+TS+9&&q.z>z0-9&&q.z<z0+TS+9),sx=T.signXZ.filter(q=>q[0]>x0-9&&q[0]<x0+TS+9&&q[1]>z0-9&&q[1]<z0+TS+9);
   const yAt=(x,z)=>{const u=(x-x0)/5,v=(z-z0)/5,i=Math.min(TN-1,u|0),j=Math.min(TN-1,v|0),a=u-i,b=v-j,q=j*n+i;T.rd=RD[q]*(1-a)*(1-b)+RD[q+1]*a*(1-b)+RD[q+n]*(1-a)*b+RD[q+n+1]*a*b;return(P[q*3+1]*(1-a)+P[q*3+4]*a)*(1-b)+(P[(q+n)*3+1]*(1-a)+P[(q+n)*3+4]*a)*b};
   for(let z=z0+st/2;z<z0+TS;z+=st)for(let x=x0+st/2;x<x0+TS;x+=st){let X=x+(r()-.5)*st*.95,Z=z+(r()-.5)*st*.95;const q=r(),h=r(),y0=yAt(clamp(X,x0,x0+TS-.01),clamp(Z,z0,z0+TS-.01)),d=T.rd;
-    if(d<8.6)continue;let bad=false;for(const w of si)if(Math.hypot(w.x-X,w.z-Z)<w.r+3.2){bad=true;break}if(bad)continue;
+    if(d<8.6)continue;let bad=false;if(d<14)for(const w of sx)if(Math.hypot(w[0]-X,w[1]-Z)<5.6){bad=true;break}if(bad)continue;for(const w of si)if(Math.hypot(w.x-X,w.z-Z)<w.r+3.2){bad=true;break}if(bad)continue;
     const nb=noise(X*.011+50,Z*.011),np=noise(X*.009-20,Z*.009+80),ng=noise(X*.02+7,Z*.02-7);if(ng<.17&&d>14)continue;
     let k='broad',sc=.72+h*.75;
     if(np>.66&&y0<520){k='palm';X=x+(r()-.5)*1.4;Z=z+(r()-.5)*1.4;sc=.8+h*.45}else if(nb>.6)k='bamboo',sc=.8+h*.5;else if(q<.07)k='banana',sc=.8+h*.6;else if(q<.14)k='fern',sc=.7+h*.6;else if(q<.2)k='bamboo',sc=.7+h*.5;
@@ -419,7 +462,7 @@ function buildTile(tx,tz){const G=new THREE.Group(),x0=tx*TS,z0=tz*TS,c=T.near(x
     const cc=W.photo?[v*(.86+t*.24),v*(1.06-t*.04),v*(.92+.1*q)]:k==='broad'||k==='broad2'?(t>.86?[.95*v,.88*v,.5*v]:t>.5?[.62*v,.78*v,.5*v]:[.78*v,.92*v,.55*v]):k==='bamboo'?[.70*v,.80*v,.42*v]:[.85*v,.95*v,.68*v];LQ[(X>=x0+TS/2?1:0)+(Z>=z0+TS/2?2:0)][k].push([e.matrix.clone(),cc])}
   // 遠處整塊一次畫完；近處分四格，看不到的方向可以省略
   // 灌木：只種在路旁山坡，打破光禿的草皮
-  for(let i=0,n=(Q.grass>0?W.photo?7000:330:0)*Q.dens;i<n;i++){const X=x0+r()*TS,Z=z0+r()*TS,y0=yAt(Math.min(X,x0+TS-.01),Math.min(Z,z0+TS-.01)),d=T.rd,q=r(),h=r(),v=.62+r()*.5;if(d<6.6||d>(W.photo?38:52)||noise(X*.06,Z*.06)<(W.photo?.17:.3)||q>1.15-d/(W.photo?40:60))continue;let bad=false;for(const w of si)if(Math.hypot(w.x-X,w.z-Z)<w.r+.8){bad=true;break}if(bad)continue;
+  for(let i=0,n=(Q.grass>0?W.photo?7000:330:0)*Q.dens;i<n;i++){const X=x0+r()*TS,Z=z0+r()*TS,y0=yAt(Math.min(X,x0+TS-.01),Math.min(Z,z0+TS-.01)),d=T.rd,q=r(),h=r(),v=.62+r()*.5;if(d<6.6||d>(W.photo?38:52)||noise(X*.06,Z*.06)<(W.photo?.17:.3)||q>1.15-d/(W.photo?40:60))continue;let bad=false;if(d<9.5)for(const w of sx)if(Math.hypot(w[0]-X,w[1]-Z)<2.6){bad=true;break}if(bad)continue;for(const w of si)if(Math.hypot(w.x-X,w.z-Z)<w.r+.8){bad=true;break}if(bad)continue;
     e.position.set(X,y0-.1,Z);e.rotation.set((r()-.5)*.3,r()*6.283,(r()-.5)*.3);const s=W.photo?.85+h*h*1.35:.7+h*h*1.3;e.scale.set(s*(.9+r()*.5),s,s*(.9+r()*.5));e.updateMatrix();LQ[(X>=x0+TS/2?1:0)+(Z>=z0+TS/2?2:0)][h>.55?'bush2':'bush'].push([e.matrix.clone(),W.photo?[v*1.12,v*1.16,v*1.0]:q>.6?[.95*v,.9*v,.5*v]:[.62*v,.8*v,.46*v]])}
   const cc=new THREE.Color();m.renderOrder=.5;
   const put=(L,geo)=>{const ms=[];for(const k in L){const a=L[k];if(!a.length)continue;const im=new THREE.InstancedMesh(geo[k],mats[k==='fern'?'palm':k==='bush2'?'bush':k],a.length);a.forEach((q,i)=>{im.setMatrixAt(i,q[0]);im.setColorAt(i,cc.setRGB(...q[1]))});im.receiveShadow=true;im.computeBoundingSphere();im.userData.k=k;im.visible=false;G.add(im);ms.push(im)}return ms};
@@ -440,7 +483,7 @@ W.stream=function(px,pz,budget,lx=px,lz=pz){const R=Q.R,want=[],l0=Q.lod*(W.lite
   return want.length-n};
 W.update=function(cam,focus,dt){U.uTime.value+=dt;
   const s=W.sun;const tx=2*SH/(Q.shadow||1024);const f=focus.clone();f.x=Math.round(f.x/tx/8)*tx*8;f.z=Math.round(f.z/tx/8)*tx*8;f.y=Math.round(f.y/2)*2;s.target.position.copy(f);s.position.copy(f).addScaledVector(W.sunDir,200);s.target.updateMatrixWorld()};
-W.stats=()=>({chunks:chunks.size,tiles:tiles.size});
+W.stats=()=>({chunks:chunks.size,tiles:tiles.size});W.dbg={chunk:i=>buildChunk(i),tile:(a,b)=>buildTile(a,b),dispose:g=>dispose(g),CH,TS}; // 開發檢查用
 /* 起終點拱門 */
-W.gate=function(s,dir,t,sub,bg){const G=new THREE.Group(),B=new Batch(),o=T.at(s,{});for(const d of[-4.87,4.87]){T.pos(s,d,2.6,_v);B.add(BOX,mats.plain,M4(_v.x,_v.y,_v.z,o.h,.34,6.4,.34),'#d9d6cc')}T.pos(s,0,5.5,_v);B.add(BOX,mats.plain,M4(_v.x,_v.y,_v.z,o.h,11.4,1.7,.3),'#eceae2');const m=W.fog(new THREE.MeshLambertMaterial({map:Tex.banner(t,sub,bg)}));m.emissiveMap=m.map;m.emissive.set(W.time.night?'#999':'#6a6a6a');for(const f of[0,1])B.add(PLANE,m,M4(_v.x+Math.sin(o.h)*(f?.17:-.17),_v.y,_v.z+Math.cos(o.h)*(f?.17:-.17),o.h+(f?0:Math.PI),11,1.55,1));B.build(G);scene.add(G);return G};
+W.gate=function(s,dir,t,sub,bg){const G=new THREE.Group(),B=new Batch(),o=T.at(s,{});G.userData.posts=[];for(const d of[-5.4,5.4]){if(!T.side[d>0?1:0][T.sideI(s)])G.userData.posts.push(T.addPost(s,d,.2,'拱門柱'));T.pos(s,d,2.3,_v);B.add(BOX,mats.plain,M4(_v.x,_v.y,_v.z,o.h,.34,7,.34),'#d9d6cc')}T.pos(s,0,5.5,_v);B.add(BOX,mats.plain,M4(_v.x,_v.y,_v.z,o.h,11.4,1.7,.3),'#eceae2');const m=W.fog(new THREE.MeshLambertMaterial({map:Tex.banner(t,sub,bg)}));m.emissiveMap=m.map;m.emissive.set(W.time.night?'#999':'#6a6a6a');for(const f of[0,1])B.add(PLANE,m,M4(_v.x+Math.sin(o.h)*(f?.17:-.17),_v.y,_v.z+Math.cos(o.h)*(f?.17:-.17),o.h+(f?0:Math.PI),11,1.55,1));B.build(G);scene.add(G);return G};
 })();

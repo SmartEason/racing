@@ -42,7 +42,7 @@ class Phys{
        過坑回彈的瞬間荷重變小，抓地力也跟著變小 */
     const Ns=clamp(W*sp.wf-m*(this.axL+G*Math.sin(slope))*sp.hl,W*.02,W*.98),Nf=clamp(lerp(Ns,W*sp.wf*this.lF,F.sus),W*.02,W*1.25),Nr=clamp(lerp(W-Ns,W*(1-sp.wf)*this.lR,F.sus),W*.02,W*1.25),Nt=Nf+Nr,cf=mu*Nf,cr=mu*Nr,cb=cf*(sp.bk||1); // cb：前輪能承受的煞車力
     /* --- 側向需求（前輪離地時比較不聽話） --- */
-    let want=this.steer*this.acmd(v)*(1-Math.min(.25,this.wh*.8));
+    const am=this.acmd(v);let want=(inp.ang===undefined?this.steer*am:clamp(Math.tan(this.steer*(sp.lean+1)*DEG)*G,-am,am))*(1-Math.min(.25,this.wh*.8));
     if(o.assist>0&&v>1.5){const look=T.at(this.s+dir*v*.28,this._l||(this._l={})),kr=-look.k*dir,free=1-Math.abs(this.steer)*.45;want+=o.assist*free*(v*v*kr-clamp(e,-.6,.6)*v*3.2);
       if(o.assist>.5){const ln=clamp(this.d*dir-1.85,-3,3);want-=(o.assist-.5)*2*free*ln*.55*Math.min(v,14)*.32}
       const own=Math.abs(this.steer)*this.acmd(v),top=Math.max(own,Math.tan((sp.lean-6)*DEG)*G);want=clamp(want,-top,top)} // 輔助自己不會壓到底
@@ -100,11 +100,20 @@ class Phys{
     this.ax=lerp(this.ax,(nv-v)/dt,Math.min(1,dt*20));this.v=nv;this.thr=thr;this.bf=bf;this.br=br;this.brk=Math.max(bf,br);
     this.x+=Math.sin(this.h)*nv*dt;this.z+=Math.cos(this.h)*nv*dt;this.locate();
     /* --- 路側碰撞 --- */
-    const sg=this.d>0?1:-1,t=T.side[sg>0?1:0][clamp(this.i,0,T.n-1)],ad=Math.abs(this.d),lb=t&&this.shape?ad>2.8?Math.min(4.9,ad-Hit.over(this,sg,t,T.wallH[sg>0?1:0][clamp(this.i,0,T.n-1)],hr)):9:t===3?4.3:t?4.62:6.4; // 車身或騎士真的碰到牆才算
+    const sg=this.d>0?1:-1,qi=sg>0?1:0,si=T.sideI(this.s),t=T.side[qi][si],ad=Math.abs(this.d),ei=T.edgeI(this.s),ek=t?0:T.ek[qi][ei],out=Math.sin(e)*dir*sg*this.v;
+    const lb=t&&this.shape?ad>2.8?Math.min(4.9,ad-Hit.over(this,sg,t,T.wallH[qi][si],hr)):9:t===3?4.3:t?4.62:T.lim[qi][ei]; // 車身或騎士真的碰到牆才算
     this.scrape=Math.max(0,this.scrape-dt*3);this.off=ad>4.75;
-    if(ad>lb){const out=Math.sin(e)*dir*sg*this.v;T.pos(this.s,lb*sg,0,_t);this.x=_t.x;this.z=_t.z;this.d=lb*sg;
-      if(out>(t?5.2:7.5)*F.hit){this.why=t===1?'撞上擋土牆':t?'撞上護欄':'衝出路面';this.fall(sg*dir);this.event='crash';return}
-      if(out>0){this.h=hr+dir*sg*.045;this.v*=1-clamp(out*.05+.03,0,.4);this.scrape=1;this.lean*=.4;this.event='hit'}else if(t){this.v*=1-.35*dt;this.scrape=Math.max(this.scrape,.4)}}
+    const sf=Math.max(4.85,lb-1.3),back=()=>{const d=Math.max(lb,ad-(Math.max(0,out)+4)*dt);T.shift(this,d*sg)}; // 邊界往內縮時慢慢推回來，不會瞬間橫移
+    if(!t&&!ek&&ad>sf){ // 草地：越往外越陷，車子慢下來、車頭被帶回路的方向；沒有看不見的牆
+      const f=clamp((ad-sf)/Math.max(.1,lb-sf),0,1.5);this.v*=1-Math.min(.9,(.15+f*.55)*dt);if(out>0)this.h+=Math.atan2(Math.sin(hr-this.h),Math.cos(hr-this.h))*Math.min(1,dt*f*4.5);
+      if(ad>lb){back();if(out>9*F.hit){this.why='衝出路面';this.fall(sg*dir);this.event='crash';return}}}
+    else if(ad>lb){back();
+      if(out>(t?5.2:ek===2?5.2:7.5)*F.hit){this.why=t===1?'撞上擋土牆':t?'撞上護欄':ek===2?'撞上路邊房屋':'衝出路面';this.fall(sg*dir);this.event='crash';return}
+      if(out>0){this.h=hr+dir*sg*.045;this.v*=1-clamp(out*.05+.03*Math.min(1,out*1.5),0,.4);this.scrape=1;this.lean*=.4;this.event='hit'}else{this.v*=1-.35*dt;this.scrape=Math.max(this.scrape,.4)}}
+    /* 標誌桿、電線桿 */
+    if(ad>3.6&&this.shape)for(const k of[Math.floor(this.s/6)-1,Math.floor(this.s/6),Math.floor(this.s/6)+1]){const A=T.posts.get(k);if(A)for(const q of A)if(Math.abs(q.s-this.s)<1.5&&Math.abs(q.d-this.d)<1.5&&Hit.post(this,q)){const w=Math.abs(q.d)>lb-1?-1:Math.sign(Math.abs(this.d)-Math.abs(q.d))||-1;
+      if((q.s-this.s)*dir>.25&&this.v>7*F.hit){this.why='撞上'+q.name;this.fall(-w*sg*dir);this.event='crash';return}
+      if(this.v>2.5)this.event='hit';this.v=Math.min(this.v*(1-3*dt),(q.s-this.s)*dir>.25?1.6:99);const m=w*sg*2.4*dt;this.h=hr-dir*sg*w*.14;T.shift(this,this.d+m)}}
     if(this.s<4||this.s>T.len-4)this.v*=.9;
     const p=T.pos(this.s,this.d,0,_t);let gy=p.y;if(ad>4.7)gy-=(ad-4.7)*.3;this.y=lerp(this.y,gy,Math.min(1,dt*30));this.slope=lerp(this.slope,slope,Math.min(1,dt*10));
     this.suspend(dt,road?1:4,slope)}
@@ -123,7 +132,7 @@ class Phys{
   kick(f,front){this.vf+=f*.95;if(!front)this.hF=[.085,f];if(!front&&this.kr.length<4)this.kr.push([1.3,f*.95,f])}
   stepCrash(dt){const c=this.crash;this.wh=lerp(this.wh,0,Math.min(1,dt*8));c.t+=dt;this.event=null;this.v=Math.max(0,this.v-9*dt);c.w*=Math.exp(-dt*1.6);this.yaw+=c.w*Math.min(1,this.v*.25)*dt; // 倒地後邊滑邊轉
     this.x+=Math.sin(c.h)*this.v*dt;this.z+=Math.cos(c.h)*this.v*dt;this.locate();const lim=4.4;
-    if(Math.abs(this.d)>lim){T.pos(this.s,lim*Math.sign(this.d),0,_t);this.x=_t.x;this.z=_t.z;this.d=lim*Math.sign(this.d);this.v*=.93}
+    if(Math.abs(this.d)>lim){T.shift(this,lim*Math.sign(this.d));this.v*=.93}
     this.lean=lerp(this.lean,c.side*1.42,Math.min(1,dt*7));this.pitch=0;this.zf*=Math.exp(-dt*6);this.zr*=Math.exp(-dt*6);this.vf=this.vr=0;this.thr=this.bf=this.br=this.brk=0;this.rpm=lerp(this.rpm,this.sp.idle,Math.min(1,dt*3));this.y=T.pos(this.s,this.d,0,_t).y+.06}
   locate(){const q=T.project(this.x,this.z,this.i,this._o||(this._o={}));this.s=q.s;this.d=q.d;this.i=q.i}
   fall(side){if(this.crash)return;this.crash={t:0,side:side||1,h:this.h,v:this.v,w:-(side||1)*Math.min(3.2,this.v*.16)};this.slide=0;this.scrape=1}
