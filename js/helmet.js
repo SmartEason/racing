@@ -27,7 +27,7 @@ const GR={};function graphic(key,aero,col,dark){if(GR[key])return GR[key];const 
   else{poly([[100,-12],[180,4,140,-14],[180,-9],[100,-23,138,-26]],col);poly([[100,-25],[180,-11.5,138,-28],[180,-15],[104,-29.5,138,-32]],ink);poly([[98,17],[180,29,136,14],[180,24.5],[98,13,136,9]],ink);poly([[98,11],[180,22.5,136,7],[180,8],[98,-8,140,-6]],mid);poly([[106,7],[180,18,138,4],[180,12],[106,-3,140,-1]],ink);poly([[30,30.5],[92,36,60,36],[150,52,122,42],[90,41,122,47],[30,35,60,41]],col)}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const K_=Object.keys(GR);if(K_.length>7){GR[K_[0]].dispose();delete GR[K_[0]]}return GR[key]=t}
 const KT={};
-K.helmet=function(p,M,y=0,z=0,cast=true,style='round',lo=0){const aero=style==='aero',k=KT[style]||(KT[style]=kit(aero)),g=new THREE.Group();g.position.set(0,y,z);p.add(g);const a=(geo,m)=>{const q=new THREE.Mesh(geo,m);q.castShadow=cast&&m===M.helm;g.add(q);return q},A=M.hacc||M.jac2,LR=f=>{f(1);f(-1)};
+K.helmet=function(p,M,y=0,z=0,cast=true,style='round',lo=0){if(style==='round'&&!lo&&World.photo&&K.helmetR)return K.helmetR(p,M,y,z,cast);const aero=style==='aero',k=KT[style]||(KT[style]=kit(aero)),g=new THREE.Group();g.position.set(0,y,z);p.add(g);const a=(geo,m)=>{const q=new THREE.Mesh(geo,m);q.castShadow=cast&&m===M.helm;g.add(q);return q},A=M.hacc||M.jac2,LR=f=>{f(1);f(-1)};
   a(k.patch(0,360,low,90,0,lo?28:96,lo?14:46),M.helm);
   // 鏡片與膠條
   const vt=q=>25-7*Math.pow(q/80,2),vb=q=>-19+8*Math.pow(q/80,2),n=lo?14:30;a(k.patch(-84,84,q=>vb(q)-2.6,q=>vt(q)+2.4,.0014,n,6),M.blk);a(k.patch(-80,80,vb,vt,.0052,n,9),M.visor);if(!lo)a(k.patch(-79,79,vb,q=>vb(q)+1.1,.0066,n,1),M.blk);

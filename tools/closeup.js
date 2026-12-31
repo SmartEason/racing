@@ -4,3 +4,5 @@ window.closeup=(B,set='all',o={},cols)=>{const L=[];for(const b of B)for(const q
 window.bikeSize=()=>['scooter','street','sport'].map(k=>{let t=0,m=0;const b=Bike.build(k,false,{});b.root.traverse(q=>{if(q.isMesh){m++;t+=(q.geometry.index?q.geometry.index.count:q.geometry.attributes.position.count)/3}});return k+' '+Math.round(t)+'三角形 '+m+'網格'}).join('、');
 /* 安全帽近照：helm() */
 window.helm=(o={})=>{const q=(b,a,s,h)=>({bike:b,hang:0,a,L:1.0,h:(b==='sport'?1.52:1.70)+(h||0),ty:b==='sport'?1.50:1.655,tz:b==='sport'?.12:-.10,skin:{...(o.skin||{}),shell:s}});studio([q('scooter',.6,'round'),q('scooter',1.57,'round'),q('scooter',2.6,'round',.1),q('sport',.6,'aero'),q('sport',1.57,'aero'),q('sport',2.6,'aero',.1)],3)};
+/* 新安全帽各角度：helmR({color,acc}) */
+window.helmR=(o={})=>{const q=(a,h,x={})=>({bike:'scooter',hang:0,a,L:.95,h:1.68+h,ty:1.655,tz:-.06,skin:{...Garage.skin('scooter'),shell:'round',...o},...x});studio([q(0,.02),q(.7,.1),q(1.57,.02),q(2.5,.15),q(3.14,.1),q(.35,.62)],3)};

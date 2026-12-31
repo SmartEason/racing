@@ -33,16 +33,19 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車�
 | `js/traffic.js` | 車流：看到玩家或倒地的人會煞停、碰撞後停車、讓道、超車（`overtake`、`clearFor`） |
 | `js/npc.js` | 路上的車款表（`VAR`：外形、顏色）與電動機車、復古速克達、檔車、腳踏車的外形 |
 | `js/track.js` | 路線與高程解碼、曲率、彎道分析；路側邊界（`lim`、`ek`，由 `world.js` 的 `planEdges` 排好）與桿子（`posts`） |
-| `js/scooter.js` | 白牌速克達的車體，座標由實車照片描出（`panel` 折面工具） |
+| `js/scooter.js` | 白牌速克達：組裝車殼、燈、把手、避震等零件（`panel` 折面工具） |
+| `js/scbody.js` | 白牌車殼的控制網格（自動產生，不要手改）。要改外形就改 `tools/scooter/points.py`，再執行 `python tools/scooter/cage.py` |
+| `js/subdiv.js` | 細分曲面：把控制網格變成有銳利折線的車殼 |
 | `js/cars.js` | 路上四輪車的車身（`SPEC` 是各車尺寸與曲線） |
 | `js/engine.js` | 引擎聲合成：點火順序、排氣管長度、消音器共鳴都在 `KIND` |
-| `js/helmet.js` | 安全帽（圓弧款、空力款）與防風外套貼圖、字樣 |
+| `js/helmet2.js` | 安全帽「圓弧款」：帽殼、眼窗、內襯、鏡片、風口與彩繪（`livery`） |
+| `js/helmet.js` | 安全帽「空力款」、NPC 與「順暢」畫質用的安全帽、防風外套貼圖與字樣 |
 | `js/version.js` | 版本號與更新紀錄 |
 | `js/mirror.js` | 後照鏡與路口反光鏡的即時反射（「順暢」檔關閉） |
 | `js/textures.js`、`js/audio.js` | 程式產生的貼圖與音效（系統、介面、引擎、環境四組音量） |
 | `js/assets.js` | 實拍材質、植物、天空與騎士（自動產生）。「順暢」畫質不會載入 |
 | `tools/serve.py` | 開發用本機伺服器（不快取） |
-| `tools/simtest.js`、`uptest.js`、`powertest.js`、`sustest.js`、`closeup.js`、`ridertest.js`、`devtest.js`、`npctest.js`、`passtest.js`（超車）、`padtest.js`（模擬搖桿）、`envcheck.js`（全線空氣牆與穿模掃描）、`edgetest.js`（沿路側騎）、`soundtest.js`（引擎聲頻譜）、`bench.js`、`live.js`、`shots.js`、`mirrortest.js`、`look.js`、`refview.js`（`boot.js` 一次全部載入） | 在主控台載入的物理、操作、車流、效能、鏡面與音量測試，以及多角度外觀拼圖（`sheet`） |
+| `tools/simtest.js`、`uptest.js`、`powertest.js`、`sustest.js`、`closeup.js`、`ridertest.js`、`devtest.js`、`npctest.js`、`passtest.js`（超車）、`padtest.js`（模擬搖桿）、`envcheck.js`（全線空氣牆與穿模掃描）、`edgetest.js`（沿路側騎）、`soundtest.js`（引擎聲頻譜）、`overlay.js`（把白牌疊在參考照片上對位；照片不放進 git）、`bench.js`、`live.js`、`shots.js`、`mirrortest.js`、`look.js`、`refview.js`（`boot.js` 一次全部載入） | 在主控台載入的物理、操作、車流、效能、鏡面與音量測試，以及多角度外觀拼圖（`sheet`） |
 | `tools/make_materials.py`、`make_plants.py`、`make_sky.py`、`make_road.py`、`tools/bake/`、`build_assets.py`、`put_rider.py`（只換騎士） | 把下載的免費素材轉成 `js/assets.js` |
 | `tools/build_data.py` | 由 `data/` 重建 `js/data136.js` |
 

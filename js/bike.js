@@ -90,7 +90,7 @@ else{
     const hp=V(x*.095,J.hip.y-.005,J.hip.z+.02),kn=V(x*J.knee.x,J.knee.y,J.knee.z),ft=V(x*J.foot.x,J.foot.y,J.foot.z);limb(hp,kn,.102,.07,pant,rider,12);limb(kn,ft,.068,.048,pant,rider,12);ball(.058,blk,kn.x,kn.y+.004,kn.z+.026,rider,.92,1.2,.9);const sm=kn.clone().lerp(ft,.4);limb(kn.clone().lerp(ft,.52),ft,.072,.06,glove,rider,12);
     const bt=surf([[ft.z-.085,ft.y-.03,.03,.035,2.6],[ft.z-.03,ft.y-.03,.042,.048,2.6],[ft.z+.05,ft.y-.042,.044,.036,2.8],[ft.z+.125,ft.y-.052,.04,.026,2.8],[ft.z+.165,ft.y-.056,.02,.014,2.4]],{x:ft.x});put(bt.mesh(14,14),glove,rider);const so=surf([[ft.z-.09,ft.y-.072,.032,.009,4],[ft.z+.05,ft.y-.08,.045,.009,4],[ft.z+.165,ft.y-.074,.025,.007,3]],{x:ft.x});put(so.mesh(6,10),blk,rider)}
   if(!av)put(surf([[J.hip.z-.09,J.hip.y-.02,.12,.07,2.4],[J.hip.z+.02,J.hip.y,.155,.095,2.4],[J.hip.z+.12,J.hip.y-.005,.12,.07,2.4]]).mesh(10,18),pant,rider);
-  const head=new THREE.Group();const hp=L(J.head);head.position.copy(hp);up.add(head);K.helmet(head,M,0,0,!ghost,skin.shell||(sport?'aero':'round')).userData.static=1;
+  const head=new THREE.Group();const hp=L(J.head);head.position.copy(hp);up.add(head);K.helmet(head,M,0,0,!ghost,skin.shell||'round').userData.static=1;
   if(!av)limb(chest.clone().addScaledVector(cu,.05),hp.clone().add(V(0,-.09,-.01)),.06,.055,glove,up);
   else{ // 真人網格＋骨架（js/rider.js）
     up.position.set(0,0,0);rig=new K.Rig(av).solve(K.riderPose(type)).attach(rider);K.headAt(rig,head);cloth={value:new THREE.Vector4(0,0,1,0)};
@@ -104,7 +104,7 @@ else{
   const sus={fork,swing,shock,pv,sA,l0:d0.length(),b0:sB.clone().sub(pv),ax:sc?V(0,.913,-.408):V(0,.888,-.46),fz};
   for(const g of[steer,fork,swing,shock,fw,rw,body,rider,up,arms,head])merge(g);if(PH)K.bakeAO(root,type+(av?'a':'')+(skin.lo?'l':''));
   if(!ghost)root.add(World.contact(sc?1.75:1.95,.62,1));
-  return{rig,cloth,loose:jTex?1:sport?.12:.6,av:av?{a:av,mat:avBody.material,jk:jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'}:null,avBody,mats:M,root,lean,body,steer,sus,fw,rw,wr,rz,rider,up,arms,head,lampM,tailM,tailT,J,spec:sp,type,mirrorAt:mAt,shell:skin.shell||(sport?'aero':'round'),fpAt:sc?V(0,1.55,-.195):V(0,J.head.y+.02,J.head.z-.2),lampAt:sc?V(0,.693,.75):sport?V(0,.77,.80):V(0,.94,.64),eye:J.head.clone().add(V(0,.03,.1))}};
+  return{rig,cloth,loose:jTex?1:sport?.12:.6,av:av?{a:av,mat:avBody.material,jk:jTex||sport?'#ffffff':street?'#8d8f98':'#c9ccd6'}:null,avBody,mats:M,root,lean,body,steer,sus,fw,rw,wr,rz,rider,up,arms,head,lampM,tailM,tailT,J,spec:sp,type,mirrorAt:mAt,shell:skin.shell||'round',fpAt:sc?V(0,1.55,-.195):V(0,J.head.y+.02,J.head.z-.2),lampAt:sc?V(0,.693,.75):sport?V(0,.77,.80):V(0,.94,.64),eye:J.head.clone().add(V(0,.03,.1))}};
 /* 套用姿態 */
 const _d=V(0,0,0),_x=V(1,0,0),_n=V(0,-1,0);
 K.pose=function(b,st,dt){b.root.position.set(st.x,st.y,st.z);b.root.rotation.set(-st.slope,st.h+(st.yaw||0),0);
