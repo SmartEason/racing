@@ -1,0 +1,31 @@
+# 推送新版本後，把 js/version.js 新增的更新紀錄貼到 Discord。
+# Webhook 網址放在 GitHub 的 Secrets（DISCORD_WEBHOOK），不要寫進程式碼。
+name: Discord 更新通知
+on:
+  push:
+    branches: [main]
+    paths: [js/version.js]
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 補發最新幾個版本
+        default: '1'
+permissions:
+  contents: read
+concurrency:
+  group: discord-log
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: python3 tools/discord_log.py
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BEFORE: ${{ github.event.before }}
+          COUNT: ${{ inputs.count }}
+          SITE: https://smarteason.github.io/racing/

@@ -9,6 +9,16 @@ play: https://smarteason.github.io/racing/
 - 覺得卡：先把畫質改成「順暢」。電腦有獨立顯卡卻跑在內顯時，照遊戲主畫面右上角「怎麼切換？」的步驟改（網頁無法強制切換）。`tools/bench.js` 可以量顯示卡每格耗時。
 - 發新版時：在 `js/version.js` 最上面加一筆更新紀錄（第一筆就是目前版本），再執行 `python tools/bundle.py`。
 
+## Discord 更新通知
+
+推送的內容只要讓 `js/version.js` 多出新版本，GitHub 就會等網站更新完，自動把更新紀錄貼到 Discord（`.github/workflows/discord.yml`、`tools/discord_log.py`）。第一次要設定：
+
+1. Discord：頻道設定 → 整合 → Webhook → 新增 Webhook → 複製 Webhook 網址。
+2. GitHub：這個儲存庫的 Settings → Secrets and variables → Actions → New repository secret，名稱填 `DISCORD_WEBHOOK`，內容貼上網址。
+3. 補發或測試：Actions → 「Discord 更新通知」→ Run workflow，填要發最新幾個版本。
+
+Webhook 網址等於發文權限，不要寫進程式碼或貼給別人；外流了就到 Discord 刪掉重建。想先看訊息內容：`python tools/discord_log.py --print`。
+
 ## 操作（都能在「按鍵設定」改）
 
 W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車出一半、煞車約三成）、↑／↓ 進退檔（手排時）、C 視角、R 扶車、H 喇叭、F 閃大燈、L 切換大燈（自動／常開／常關）、Esc 暫停。前車只有聽到喇叭或看到閃燈才會靠邊讓道。
