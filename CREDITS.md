@@ -10,6 +10,8 @@
 | 樹、灌木、蕨、草 | Island Tree 02、Tree Small 02、Shrub 01、Shrub 04、Fern 02、Grass Medium 01 | Poly Haven | CC0 |
 | 天空 | Kloofendal 48d Partly Cloudy、Kloppenheim 06、Wasteland Clouds（Pure Sky） | Poly Haven | CC0 |
 | 騎士 | Microsoft Rocketbox：Male_Adult_10、Male_Adult_18 | [microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | MIT（全文如下） |
+| 儀表文字（字形外框） | Montserrat Bold Italic | [JulietaUla/Montserrat](https://github.com/JulietaUla/Montserrat) | SIL OFL 1.1 |
+| 儀表文字（字形外框） | Roboto Bold | [googlefonts/roboto-2](https://github.com/googlefonts/roboto-2) | Apache 2.0 |
 | 3D 引擎 | three.js r160 | [mrdoob/three.js](https://github.com/mrdoob/three.js) | MIT |
 | 路線 | OpenStreetMap contributors | [openstreetmap.org](https://www.openstreetmap.org/copyright) | ODbL |
 | 高程 | Terrain Tiles（AWS Open Data） | [registry.opendata.aws](https://registry.opendata.aws/terrain-tiles/) | 依來源標示 |

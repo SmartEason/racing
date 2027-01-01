@@ -28,7 +28,7 @@ function interp(a){if(!view||Object.getPrototypeOf(view)!==phys)view=Object.crea
 let auto=false;const playing=()=>G.state==='ride'||G.state==='count';
 const muteBtn=()=>{$('snd').textContent=Sound.toggle()?'音效 開':'音效 關'},nextCam=()=>{camMode=(camMode+1)%3};
 const horn=()=>{if(playing()){Sound.horn();Traffic.signal(phys)}};
-let beamT=0;const flash=()=>{if(playing()){beamT=.62;Sound.tick();Traffic.signal(phys)}}; // 閃兩下大燈
+let beamT=0,odo=store.get('odo',0);const flash=()=>{if(playing()){beamT=.62;Sound.tick();Traffic.signal(phys)}}; // 閃兩下大燈
 /* 大燈：自動（夜間才亮）、常開、常關 */
 const lightOn=()=>S.light==='on'||S.light!=='off'&&!!World.time.night,lightName=()=>Settings.LIGHT.find(l=>l[0]===S.light)[1];
 const nextLight=()=>{const L=Settings.LIGHT.map(l=>l[0]);S.light=L[(L.indexOf(S.light)+1)%L.length];save();if(playing())pop('大燈 '+lightName(),'',S.light==='auto'?'夜間才會亮':'')};
@@ -79,7 +79,7 @@ async function start(){if(G.busy)return;G.busy=1;Sound.init();Sound.time(S.time)
   const key=recKey(c.id,S.bike),trial=!Garage.owned(S.bike),best=trial?null:store.get('best.'+key,null);ghost=trial?null:store.get('ghost.'+key,null);if(ghostBike)scene.remove(ghostBike.root);ghostBike=null;if(ghost){ghostBike=Bike.build(S.bike,true,Garage.skin(S.bike));ghostBike.root.visible=false;scene.add(ghostBike.root)}
   const cs=T.corners.filter(q=>dir>0?q.s0>c.a+15&&q.s1<c.b-5:q.s1<c.a-15&&q.s0>c.b+5);if(dir<0)cs.reverse();
   run=G.run={trial:!Garage.owned(S.bike),ride:{...S.ride},c,dir,key,best,t:0,cd:3.4,cs,ci:0,cur:null,money:0,inc:{corner:0,clean:0,finish:0,medal:0,pb:0},combo:0,maxCombo:0,grades:{S:0,A:0,B:0,C:0},cross:0,crossT:0,line:{t:0,off:9,on:false,lvl:0,pass:false},cleanS:c.a,crash:0,maxV:0,maxL:0,rec:[],recT:0,par:par(c,S.bike)*.97,len:Math.abs(c.b-c.a),wrong:0,group:groupText()};
-  camH=phys.h;camP.set(phys.x-Math.sin(phys.h)*9,phys.y+3.4,phys.z-Math.cos(phys.h)*9);buildProfile();hudStatic();$('load').classList.add('off');show('hud');G.state='count';G.busy=0;tipped=false;beamT=0;arReset();last=performance.now()}
+  camH=phys.h;camP.set(phys.x-Math.sin(phys.h)*9,phys.y+3.4,phys.z-Math.cos(phys.h)*9);buildProfile();hudStatic();$('load').classList.add('off');show('hud');G.state='count';G.busy=0;tipped=false;beamT=0;Bike.cluster.boot();arReset();last=performance.now()}
 G.start=start;
 /* 撞車用的假人先編譯一次著色器（每種畫質和天色各一次） */
 const warmed=new Set();function warmCrash(){const k=S.q+S.time+World.photo+S.bike;if(warmed.has(k))return;warmed.add(k);const L=[Bike.dummy(bike).root];if(S.traffic)L.push(Traffic.dummyFor('cyclist'),Traffic.dummyFor('moped'));for(const r of L){r.position.set(phys.x,phys.y+1,phys.z);scene.add(r)}cam.position.set(phys.x+4,phys.y+2,phys.z+4);cam.lookAt(phys.x,phys.y+1,phys.z);R.compile(scene,cam);R.render(scene,cam);for(const r of L){scene.remove(r);r.traverse(q=>q.geometry&&!q.userData.shared&&q.geometry.dispose())}}
@@ -127,7 +127,7 @@ function render(dt){const p=view;potholes(p,dt);
   Bike.pose(bike,{x:p.x,y:p.y,z:p.z,h:p.h,yaw:p.yaw,lean:p.lean,slope:p.slope,zf:p.zf,zr:p.zr,wh:p.wh,v:p.lockF&&p.lockR?0:p.v,steerVis:p.steer*(p.v<6?1.6:.5)+clamp(phys.vf*.35,-.25,.25),brk:p.brk,bump,lit:lightOn(),pre:curveAhead(p)},dt);if(!p.crash)bike.shape.update();
   const on=lightOn(),ng=!!World.time.night,fpv=camMode===2&&playing()&&!p.crash;bike.lampM.color.set(on?'#fffbe8':ng?'#17181b':'#a3a29c');camera(dt);
   beamT=Math.max(0,beamT-dt);const lit=beamT>.38||beamT>0&&beamT<.24;beam.visible=lit||on&&!fpv;if(lit){beam.scale.setScalar(1.5);beam.position.set(p.x+Math.sin(p.h)*1.15,p.y+.9,p.z+Math.cos(p.h)*1.15)}else if(on){beam.scale.setScalar(ng?.95:.6);bike.root.updateMatrixWorld(true);bike.body.localToWorld(beam.position.copy(bike.lampAt))}$('beam').classList.toggle('on',lit);$('beam').classList.toggle('lo',on&&!lit);
-  dashT+=dt;if(dashT>.12){dashT=0;Bike.dash(Math.round(p.v*3.6),p.rpm/p.sp.red)}
+  dashT+=dt;if(bike.type==='scooter'){if(dashT>.032){const c=cfg();if(G.state==='ride'){const o=odo;odo+=p.v*dashT/1000;if(!auto&&(odo*10|0)!==(o*10|0))store.set('odo',odo)}dashT=0;Bike.dashS({kmh:p.v*3.6,rpm:p.rpm,beam:lit,abs:c.abs,tcs:c.tcs,absOn:p.absOn>0,tcsOn:p.tcsOn>0,km:odo})}}else if(dashT>.12){dashT=0;Bike.dash(Math.round(p.v*3.6),p.rpm/p.sp.red)}
   if(head.visible){head.intensity=lit?1500:on?520:0;const f=v3.set(Math.sin(p.h),0,Math.cos(p.h));head.position.set(p.x,p.y+1,p.z).addScaledVector(f,.7);const hh=p.h-p.lean*.35;head.target.position.set(p.x+Math.sin(hh)*22,p.y+Math.sin(p.slope)*22-.6,p.z+Math.cos(hh)*22);head.target.updateMatrixWorld()}
   World.update(cam,v3.set(p.x+Math.sin(p.h)*26,p.y,p.z+Math.cos(p.h)*26),dt);R.render(scene,cam);fpN++;World.Mirror.update({R,scene,cam,p,bike,fp:camMode===2&&playing()&&!p.crash},dt)}
 const v3=new THREE.Vector3();

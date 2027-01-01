@@ -43,6 +43,7 @@ W 油門、S 煞車、A／D 傾車、空白鍵半力（按住時油門和傾車�
 | `js/traffic.js` | 車流：看到玩家或倒地的人會煞停、碰撞後停車、讓道、超車（`overtake`、`clearFor`） |
 | `js/npc.js` | 路上的車款表（`VAR`：外形、顏色）與電動機車、復古速克達、檔車、腳踏車的外形 |
 | `js/track.js` | 路線與高程解碼、曲率、彎道分析；路側邊界（`lim`、`ek`，由 `world.js` 的 `planEdges` 排好）與桿子（`posts`） |
+| `js/cluster.js` | 白牌的液晶儀表：外框、畫面與開機自檢（`tools/clusterview.js` 可和影片截圖對照） |
 | `js/scooter.js` | 白牌速克達：組裝車殼、燈、把手、避震等零件（`panel` 折面工具） |
 | `js/scbody.js` | 白牌車殼的控制網格（自動產生，不要手改）。要改外形就改 `tools/scooter/points.py`，再執行 `python tools/scooter/cage.py` |
 | `js/subdiv.js` | 細分曲面：把控制網格變成有銳利折線的車殼 |
